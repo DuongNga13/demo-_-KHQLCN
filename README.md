@@ -286,3 +286,4 @@ Sao chép thư mục `.agents`, file `AGENTS.md` và `.mcp.json` vào thư mục
 
 Agent sẽ tự động đọc từng task, tra cứu kiến thức qua RAG, viết code theo đúng chuẩn, tự chạy kiểm tra biên dịch, commit vào git và cập nhật tiến độ cho đến khi toàn bộ bài toán hoàn thành.
 "# KHQLCN" 
+"# KHQLCN" 
