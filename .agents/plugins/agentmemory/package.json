@@ -1,6 +1,0 @@
-{
-  "dependencies": {
-    "@agentmemory/agentmemory": "^0.9.31",
-    "@agentmemory/mcp": "^0.9.31"
-  }
-}
