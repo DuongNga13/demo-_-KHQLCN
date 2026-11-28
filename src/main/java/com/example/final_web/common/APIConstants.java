@@ -16,6 +16,7 @@ public final class APIConstants {
     public static final String DASHBOARD_API = API_PREFIX + "/dashboard";
     public static final String LECTURERS_API = API_PREFIX + "/lecturers";
     public static final String CANDIDATES_API = API_PREFIX + "/candidates";
+    public static final String NOTIFICATIONS_API = API_PREFIX + "/notifications";
 
     public static final String DEFAULT_PAGE_NUMBER = "0";
     public static final String DEFAULT_PAGE_SIZE = "10";

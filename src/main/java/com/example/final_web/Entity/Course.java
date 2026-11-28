@@ -1,9 +1,9 @@
-package com.example.final_web.Entity;
+package com.example.final_web.entity;
+import com.example.final_web.dto.CourseRequestDTO;
+import com.example.final_web.dto.CourseResponseDTO;
 
 import jakarta.persistence.*;
 import lombok.*;
-import com.example.final_web.dto.CourseRequestDTO;
-import com.example.final_web.dto.CourseResponseDTO;
 
 @Entity
 @Table(name = "courses")
@@ -33,25 +33,6 @@ public class Course {
     @Column(name = "is_deleted", nullable = false)
     @Builder.Default
     private Boolean isDeleted = Boolean.FALSE;
-
-    // Explicit Getters and Setters
-    public String getCourseCode() { return courseCode; }
-    public void setCourseCode(String courseCode) { this.courseCode = courseCode; }
-
-    public Boolean getIsDeleted() { return isDeleted; }
-    public void setIsDeleted(Boolean isDeleted) { this.isDeleted = isDeleted; }
-
-    public String getCourseName() { return courseName; }
-    public void setCourseName(String courseName) { this.courseName = courseName; }
-
-    public String getEducationLevel() { return educationLevel; }
-    public void setEducationLevel(String educationLevel) { this.educationLevel = educationLevel; }
-
-    public String getAcademicYear() { return academicYear; }
-    public void setAcademicYear(String academicYear) { this.academicYear = academicYear; }
-
-    public String getEvaluationNotes() { return evaluationNotes; }
-    public void setEvaluationNotes(String evaluationNotes) { this.evaluationNotes = evaluationNotes; }
 
     // ==================== MAPPER METHODS ====================
     public static Course toEntity(CourseRequestDTO dto) {

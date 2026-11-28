@@ -1,8 +1,8 @@
-package com.example.final_web.Entity;
+package com.example.final_web.entity;
+import com.example.final_web.dto.DoctoralCandidateDTO;
 
 import jakarta.persistence.*;
 import lombok.*;
-import com.example.final_web.dto.DoctoralCandidateDTO;
 
 @Entity
 @Table(name = "doctoral_candidates")
@@ -52,43 +52,6 @@ public class DoctoralCandidate {
     @Column(name = "is_deleted", nullable = false)
     @Builder.Default
     private Boolean isDeleted = Boolean.FALSE;
-
-    // Explicit Getters and Setters
-    public Integer getCandidateId() { return candidateId; }
-    public void setCandidateId(Integer candidateId) { this.candidateId = candidateId; }
-
-    public Boolean getIsDeleted() { return isDeleted; }
-    public void setIsDeleted(Boolean isDeleted) { this.isDeleted = isDeleted; }
-
-    public String getCandidateName() { return candidateName; }
-    public void setCandidateName(String candidateName) { this.candidateName = candidateName; }
-
-    public String getDissertationTitle() { return dissertationTitle; }
-    public void setDissertationTitle(String dissertationTitle) { this.dissertationTitle = dissertationTitle; }
-
-    public String getAcademicYearCohort() { return academicYearCohort; }
-    public void setAcademicYearCohort(String academicYearCohort) { this.academicYearCohort = academicYearCohort; }
-
-    public String getDegreeLevel() { return degreeLevel; }
-    public void setDegreeLevel(String degreeLevel) { this.degreeLevel = degreeLevel; }
-
-    public String getResearchStatus() { return researchStatus; }
-    public void setResearchStatus(String researchStatus) { this.researchStatus = researchStatus; }
-
-    public String getDepartment() { return department; }
-    public void setDepartment(String department) { this.department = department; }
-
-    public String getTrainingInstitution() { return trainingInstitution; }
-    public void setTrainingInstitution(String trainingInstitution) { this.trainingInstitution = trainingInstitution; }
-
-    public User getPrimaryAdvisor() { return primaryAdvisor; }
-    public void setPrimaryAdvisor(User primaryAdvisor) { this.primaryAdvisor = primaryAdvisor; }
-
-    public String getAdvisorNames() { return advisorNames; }
-    public void setAdvisorNames(String advisorNames) { this.advisorNames = advisorNames; }
-
-    public String getNotes() { return notes; }
-    public void setNotes(String notes) { this.notes = notes; }
 
     // ==================== MAPPER METHODS ====================
     public static DoctoralCandidate toEntity(DoctoralCandidateDTO dto, User primaryAdvisor) {

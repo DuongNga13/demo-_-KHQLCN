@@ -5,6 +5,7 @@ import "@/styles/login.css";
 
 import { authService } from "@/services/authService";
 import type { Role, User } from "@/services/authService";
+import { DashboardPage } from "@/components/dashboard/DashboardPage";
 
 import {
   AdminIcon,
@@ -12,6 +13,7 @@ import {
   CheckCircleIcon,
   EyeIcon,
   EyeOffIcon,
+  GoogleIcon,
   LockIcon,
   LogoutIcon,
   PhoneIcon,
@@ -26,17 +28,17 @@ type Step = "roles" | Role | "forgot" | "otp" | "reset" | "authenticated";
 const IMG = "https://api.builder.io/api/v1/image/assets/TEMP";
 
 const SCENE = {
-  ground: `${IMG}/a3e936430f2fda9660e24c569d6728b654836e3c?width=1626`,
-  pond: `${IMG}/7833e0ce8cb72faf826eb58beb19babde88c8f08?width=776`,
-  fish: `${IMG}/824b4985c2276e7aff6e7a85149112508c900a19?width=197`,
-  branch: `${IMG}/a9e77573916d73001191c1b982b7f2e1a5604296?width=694`,
-  bloom: `${IMG}/bac7f2c1fdf178f4f71417037d0a200566a1b686?width=193`,
-  stem: `${IMG}/8751bf80f28b2478d925a2629bd4ed18ac0ee4a8?width=100`,
-  hillsRoles: `${IMG}/208cdf7f059d831e198078ddea45cbb7afe45876?width=1218`,
-  hills: `${IMG}/5534979665c5f867cdc34ed6efc97ad5c6ef90dd?width=1218`,
-  reeds: `${IMG}/5477b0284bb0ea2a4972353213844bc56fcba7e9?width=495`,
-  reedsTeacher: `${IMG}/170afb604042cec34ee55a8d2525d5d66f6772ea?width=495`,
-  reedsRecovery: `${IMG}/32194eb32c03383c1e5ea68662491d074cc1e61d?width=495`,
+  ground: `${IMG}/a3e936430f2fda9660e24c569d6728b654836e3c?width=2400`,
+  pond: `${IMG}/7833e0ce8cb72faf826eb58beb19babde88c8f08?width=1200`,
+  fish: `${IMG}/824b4985c2276e7aff6e7a85149112508c900a19?width=400`,
+  branch: `${IMG}/a9e77573916d73001191c1b982b7f2e1a5604296?width=1200`,
+  bloom: `${IMG}/bac7f2c1fdf178f4f71417037d0a200566a1b686?width=400`,
+  stem: `${IMG}/8751bf80f28b2478d925a2629bd4ed18ac0ee4a8?width=240`,
+  hillsRoles: `${IMG}/208cdf7f059d831e198078ddea45cbb7afe45876?width=1800`,
+  hills: `${IMG}/5534979665c5f867cdc34ed6efc97ad5c6ef90dd?width=1800`,
+  reeds: `${IMG}/5477b0284bb0ea2a4972353213844bc56fcba7e9?width=800`,
+  reedsTeacher: `${IMG}/170afb604042cec34ee55a8d2525d5d66f6772ea?width=800`,
+  reedsRecovery: `${IMG}/32194eb32c03383c1e5ea68662491d074cc1e61d?width=800`,
 };
 
 const LOGO = `${IMG}/c77277e559dc06d5c7bceac4eedfd00fd03dcf64?width=60`;
@@ -89,30 +91,31 @@ const USERNAME_PLACEHOLDERS: Record<Role, string> = {
   teacher: "Nhập mã GV (VD: teacher hoặc GV0012)",
 };
 
-function sceneFor(step: Step, role: Role = "admin") {
-  if (step === "roles") return { hills: SCENE.hillsRoles, reeds: SCENE.reeds };
-  if (step === "teacher" || (step === "authenticated" && role === "teacher")) {
-    return { hills: SCENE.hills, reeds: SCENE.reedsTeacher };
+function sceneFor(step: Step, _role: Role = "admin") {
+  if (step === "teacher") {
+    return { hills: SCENE.hillsRoles, reeds: SCENE.reedsTeacher };
   }
   if (step === "forgot" || step === "otp" || step === "reset") {
-    return { hills: SCENE.hills, reeds: SCENE.reedsRecovery };
+    return { hills: SCENE.hillsRoles, reeds: SCENE.reedsRecovery };
   }
-  return { hills: SCENE.hills, reeds: SCENE.reeds };
+  return { hills: SCENE.hillsRoles, reeds: SCENE.reeds };
 }
 
 function Backdrop({ step, role }: { step: Step; role: Role }) {
   const { hills, reeds } = sceneFor(step, role);
   return (
     <div className="login-backdrop" aria-hidden="true">
-      <div className="login-scene">
-        <img className="scene-img scene-ground" src={SCENE.ground} alt="" />
-        <img className="scene-img scene-pond" src={SCENE.pond} alt="" />
-        <img className="scene-img scene-fish" src={SCENE.fish} alt="" />
-        <img className="scene-img scene-reeds" src={reeds} alt="" />
-        <img className="scene-img scene-branch" src={SCENE.branch} alt="" />
-        <img className="scene-img scene-hills" src={hills} alt="" />
-        <img className="scene-img scene-bloom" src={SCENE.bloom} alt="" />
-        <img className="scene-img scene-stem" src={SCENE.stem} alt="" />
+      <div className="login-backdrop-cover">
+        <div className="login-scene">
+          <img className="scene-img scene-ground" src={SCENE.ground} alt="" />
+          <img className="scene-img scene-pond" src={SCENE.pond} alt="" />
+          <img className="scene-img scene-fish" src={SCENE.fish} alt="" />
+          <img className="scene-img scene-reeds" src={reeds} alt="" />
+          <img className="scene-img scene-branch" src={SCENE.branch} alt="" />
+          <img className="scene-img scene-hills" src={hills} alt="" />
+          <img className="scene-img scene-bloom" src={SCENE.bloom} alt="" />
+          <img className="scene-img scene-stem" src={SCENE.stem} alt="" />
+        </div>
       </div>
     </div>
   );
@@ -130,7 +133,13 @@ function Brand() {
   );
 }
 
-function RoleSelect({ onSelect }: { onSelect: (role: Role) => void }) {
+function RoleSelect({
+  onSelect,
+  onGoogleLogin,
+}: {
+  onSelect: (role: Role) => void;
+  onGoogleLogin: (role: Role) => void;
+}) {
   return (
     <section className="login-card login-card--roles">
       <h1 className="roles-title">Đăng nhập hệ thống</h1>
@@ -154,6 +163,20 @@ function RoleSelect({ onSelect }: { onSelect: (role: Role) => void }) {
         ))}
       </ul>
       <p className="roles-hint">– Chọn vai trò của bạn để tiếp tục đăng nhập –</p>
+
+      <div className="login-divider" style={{ width: "100%", margin: "4px 0 2px" }}>
+        <span>Hoặc</span>
+      </div>
+
+      <button
+        type="button"
+        className="google-login-btn"
+        style={{ width: "100%" }}
+        onClick={() => onGoogleLogin("student")}
+      >
+        <GoogleIcon />
+        Đăng nhập với Google (@vju.edu.vn)
+      </button>
     </section>
   );
 }
@@ -182,17 +205,17 @@ function Field({
   autoComplete,
 }: {
   label: string;
-  required?: boolean;
+  required?: boolean | undefined;
   icon: ReactNode;
-  type?: string;
+  type?: string | undefined;
   placeholder: string;
-  toggle?: boolean;
+  toggle?: boolean | undefined;
   name: string;
-  value?: string;
-  onChange?: (e: ChangeEvent<HTMLInputElement>) => void;
-  error?: string;
-  disabled?: boolean;
-  autoComplete?: string;
+  value?: string | undefined;
+  onChange?: ((e: ChangeEvent<HTMLInputElement>) => void) | undefined;
+  error?: string | undefined;
+  disabled?: boolean | undefined;
+  autoComplete?: string | undefined;
 }) {
   const [visible, setVisible] = useState(false);
 
@@ -246,13 +269,14 @@ function CredentialsForm({
 }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [errors, setErrors] = useState<{ username?: string; password?: string; general?: string }>({});
+  const [errors, setErrors] = useState<{ username?: string | undefined; password?: string | undefined; general?: string | undefined }>({});
   const [isLoading, setIsLoading] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
-    const newErrors: { username?: string; password?: string; general?: string } = {};
+    const newErrors: { username?: string | undefined; password?: string | undefined; general?: string | undefined } = {};
 
     if (!username.trim()) {
       newErrors.username = "Vui lòng nhập tên đăng nhập hoặc mã số";
@@ -291,6 +315,23 @@ function CredentialsForm({
     }
   };
 
+  const handleGoogleLogin = async () => {
+    setErrors({});
+    setIsGoogleLoading(true);
+    try {
+      const response = await authService.loginWithGoogle(role);
+      if (response.success && response.data) {
+        onSuccess(response.data);
+      } else {
+        setErrors({ general: response.message || "Xác thực Google thất bại." });
+      }
+    } catch {
+      setErrors({ general: "Lỗi kết nối máy chủ xác thực Google." });
+    } finally {
+      setIsGoogleLoading(false);
+    }
+  };
+
   const handleFillDemo = () => {
     const creds = authService.getDemoCredentials(role);
     setUsername(creds.username);
@@ -301,7 +342,20 @@ function CredentialsForm({
   return (
     <section className="login-card login-card--form">
       <BackButton label="Chọn vai trò khác" onClick={onBack} />
-      <h1 className="form-title">{ROLE_TITLES[role]}</h1>
+      <h1 className="form-title">
+        {role === "student" ? (
+          <>
+            Đăng nhập <span style={{ color: "#00B5D8" }}>Sinh viên</span>
+          </>
+        ) : role === "teacher" ? (
+          <>
+            Đăng nhập <span style={{ color: "#22C55E" }}>Giảng viên</span>
+          </>
+        ) : (
+          "Đăng nhập Quản trị viên"
+        )}
+      </h1>
+      <p className="form-subtitle">Nhập tên đăng nhập và truy cập hệ thống quản lý</p>
 
       {noticeMessage && (
         <div className="form-alert form-alert--success">{noticeMessage}</div>
@@ -315,17 +369,17 @@ function CredentialsForm({
         <div className="field-list">
           <Field
             name="username"
-            label={USERNAME_LABELS[role]}
+            label="Tên đăng nhập"
             required
             icon={<UserIcon />}
-            placeholder={USERNAME_PLACEHOLDERS[role]}
+            placeholder="Nhập tên đăng nhập"
             value={username}
             onChange={(e) => {
               setUsername(e.target.value);
               if (errors.username) setErrors((prev) => ({ ...prev, username: undefined }));
             }}
             error={errors.username}
-            disabled={isLoading}
+            disabled={isLoading || isGoogleLoading}
             autoComplete="username"
           />
           <Field
@@ -342,7 +396,7 @@ function CredentialsForm({
               if (errors.password) setErrors((prev) => ({ ...prev, password: undefined }));
             }}
             error={errors.password}
-            disabled={isLoading}
+            disabled={isLoading || isGoogleLoading}
             autoComplete="current-password"
           />
         </div>
@@ -350,7 +404,7 @@ function CredentialsForm({
         <button
           type="submit"
           className={`submit-button submit-button--${role}`}
-          disabled={isLoading}
+          disabled={isLoading || isGoogleLoading}
         >
           {isLoading ? (
             <span className="submit-button-content">
@@ -362,11 +416,25 @@ function CredentialsForm({
           )}
         </button>
 
+        <div className="login-divider">
+          <span>Hoặc</span>
+        </div>
+
+        <button
+          type="button"
+          className="google-login-btn"
+          onClick={handleGoogleLogin}
+          disabled={isLoading || isGoogleLoading}
+        >
+          <GoogleIcon />
+          {isGoogleLoading ? "Đang xác thực Google..." : "Tài khoản Google (@vju.edu.vn)"}
+        </button>
+
         <button
           type="button"
           className="forgot-link"
           onClick={onForgot}
-          disabled={isLoading}
+          disabled={isLoading || isGoogleLoading}
         >
           Quên mật khẩu?
         </button>
@@ -398,7 +466,7 @@ function ForgotForm({
 }) {
   const [account, setAccount] = useState("");
   const [phone, setPhone] = useState("");
-  const [errors, setErrors] = useState<{ account?: string; phone?: string; general?: string }>({});
+  const [errors, setErrors] = useState<{ account?: string | undefined; phone?: string | undefined; general?: string | undefined }>({});
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
@@ -743,7 +811,7 @@ function ResetForm({
 }) {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [errors, setErrors] = useState<{ newPassword?: string; confirmPassword?: string; general?: string }>({});
+  const [errors, setErrors] = useState<{ newPassword?: string | undefined; confirmPassword?: string | undefined; general?: string | undefined }>({});
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
@@ -856,61 +924,17 @@ function ResetForm({
   );
 }
 
-function AuthenticatedCard({
-  user,
-  onLogout,
-}: {
-  user: User;
-  onLogout: () => void;
-}) {
-  return (
-    <section className="login-card login-card--success">
-      <div className="success-icon-wrap">
-        <CheckCircleIcon />
-      </div>
-
-      <h1 className="success-title">Đăng nhập thành công</h1>
-      <span className={`success-badge success-badge--${user.role}`}>
-        {user.roleTitle}
-      </span>
-
-      <div className="success-details">
-        <div className="success-detail-row">
-          <span className="success-detail-label">Họ và tên:</span>
-          <span className="success-detail-value">{user.fullName}</span>
-        </div>
-        <div className="success-detail-row">
-          <span className="success-detail-label">Mã định danh:</span>
-          <span className="success-detail-value">{user.code}</span>
-        </div>
-        <div className="success-detail-row">
-          <span className="success-detail-label">Email:</span>
-          <span className="success-detail-value">{user.email}</span>
-        </div>
-        <div className="success-detail-row">
-          <span className="success-detail-label">Đơn vị / Lớp:</span>
-          <span className="success-detail-value">{user.department}</span>
-        </div>
-        {user.lastLogin && (
-          <div className="success-detail-row">
-            <span className="success-detail-label">Giờ đăng nhập:</span>
-            <span className="success-detail-value">{user.lastLogin}</span>
-          </div>
-        )}
-      </div>
-
-      <button type="button" className="logout-button" onClick={onLogout}>
-        <LogoutIcon />
-        Đăng xuất khỏi hệ thống
-      </button>
-    </section>
-  );
-}
-
 export function LoginPage() {
-  const [step, setStep] = useState<Step>("roles");
-  const [role, setRole] = useState<Role>("admin");
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [currentUser, setCurrentUser] = useState<User | null>(() => authService.getCurrentUser());
+  const [step, setStep] = useState<Step>(() => {
+    const saved = authService.getCurrentUser();
+    return saved ? "authenticated" : "roles";
+  });
+  const [role, setRole] = useState<Role>(() => {
+    const saved = authService.getCurrentUser();
+    return saved ? saved.role : "admin";
+  });
+
   const [recoveryData, setRecoveryData] = useState<{
     account: string;
     phone: string;
@@ -931,8 +955,21 @@ export function LoginPage() {
 
   const handleLoginSuccess = (user: User) => {
     setCurrentUser(user);
+    setRole(user.role);
     setStep("authenticated");
     setNoticeMessage(null);
+  };
+
+  const handleGoogleQuickLogin = async (selectedRole: Role) => {
+    setRole(selectedRole);
+    try {
+      const response = await authService.loginWithGoogle(selectedRole);
+      if (response.success && response.data) {
+        handleLoginSuccess(response.data);
+      }
+    } catch {
+      alert("Không thể kết nối máy chủ Google OAuth. Vui lòng thử lại.");
+    }
   };
 
   const handleLogout = async () => {
@@ -942,12 +979,22 @@ export function LoginPage() {
     setNoticeMessage(null);
   };
 
+  // Nếu người dùng đã xác thực, hiển thị toàn bộ Cổng thông tin / Dashboard
+  if (step === "authenticated" && currentUser) {
+    return <DashboardPage user={currentUser} onLogout={handleLogout} />;
+  }
+
   return (
     <div className="login-page">
       <Backdrop step={step} role={role} />
       <Brand />
       <main className="login-main">
-        {step === "roles" && <RoleSelect onSelect={pickRole} />}
+        {step === "roles" && (
+          <RoleSelect
+            onSelect={pickRole}
+            onGoogleLogin={handleGoogleQuickLogin}
+          />
+        )}
 
         {(step === "admin" || step === "student" || step === "teacher") && (
           <CredentialsForm
@@ -999,10 +1046,6 @@ export function LoginPage() {
               setStep(role);
             }}
           />
-        )}
-
-        {step === "authenticated" && currentUser && (
-          <AuthenticatedCard user={currentUser} onLogout={handleLogout} />
         )}
       </main>
     </div>

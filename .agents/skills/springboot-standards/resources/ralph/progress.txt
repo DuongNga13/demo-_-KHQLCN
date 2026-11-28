@@ -1,0 +1,2 @@
+# Ralph Loop Activity & Progress Log
+# Format: [YYYY-MM-DD HH:mm:ss] [TASK-ID] [COMMIT-HASH] Description

@@ -14,7 +14,10 @@ public final class MessageConstants {
     public static final String MSG_LOGIN_SUCCESS = "Đăng nhập thành công.";
     public static final String MSG_OTP_SENT = "Mã OTP xác thực đã được gửi.";
     public static final String MSG_OTP_VERIFIED = "Xác thực mã OTP thành công.";
-    public static final String MSG_PASSWORD_RESET = "Đổi mật khẩu thành công.";
+    public static final String MSG_PASSWORD_RESET = "Mật khẩu được đặt lại thành công.";
+    public static final String MSG_PROFILE_UPDATED = "Cập nhật thông tin cá nhân thành công.";
+    public static final String MSG_PERMISSION_UPDATED = "Cập nhật phân quyền tài khoản thành công.";
+    public static final String MSG_NOTIF_READ_ALL = "Đã đánh dấu tất cả thông báo là đã đọc.";
 
     // Nhóm lỗi hệ thống chung (ERR_SYS_xxx)
     public static final String ERR_SYS_001 = "ERR_SYS_001: Lỗi kết nối cơ sở dữ liệu.";
@@ -29,12 +32,16 @@ public final class MessageConstants {
     public static final String ERR_AUTH_004 = "ERR_AUTH_004: Email đã được sử dụng bởi tài khoản khác.";
     public static final String ERR_AUTH_005 = "ERR_AUTH_005: Mã OTP không chính xác hoặc đã hết hạn.";
     public static final String ERR_AUTH_006 = "ERR_AUTH_006: Mật khẩu xác nhận không khớp.";
+    public static final String ERR_AUTH_007 = "ERR_AUTH_007: Mật khẩu hiện tại không chính xác.";
 
-    // Nhóm lỗi Quản lý Đề tài (ERR_DT_xxx)
+    // Nhóm lỗi Quản lý Đề tài/Môn học (ERR_DT_xxx)
     public static final String ERR_DT_001 = "ERR_DT_001: Không tìm thấy đề tài trong hệ thống.";
     public static final String ERR_DT_002 = "ERR_DT_002: Mã đề tài đã tồn tại, vui lòng chọn mã khác.";
     public static final String ERR_DT_003 = "ERR_DT_003: Đề tài đang trong quá trình thực hiện, không thể xóa.";
     public static final String ERR_DT_004 = "ERR_DT_004: Trạng thái đề tài không cho phép nộp báo cáo.";
+    public static final String ERR_DT_005 = "ER_DT_005: Mã đề tài không được để trống.";
+    public static final String ERR_DT_006 = "ER_DT_006: Mã môn học không được để trống.";
+    public static final String ERR_DT_007 = "ER_DT_007: Môn học đã bị xóa, không thể cập nhật";
 
     // Nhóm lỗi Sinh viên & Giảng viên (ERR_EDU_xxx)
     public static final String ERR_EDU_001 = "ERR_EDU_001: Không tìm thấy thông tin sinh viên.";
@@ -50,4 +57,6 @@ public final class MessageConstants {
     // Nhóm lỗi Hội đồng khoa học & Công bố (ERR_PUB_xxx)
     public static final String ERR_PUB_001 = "ERR_PUB_001: Không tìm thấy công bố khoa học / bài báo.";
     public static final String ERR_CONF_001 = "ERR_CONF_001: Không tìm thấy thông tin hội thảo quốc tế.";
+    public static final String ERR_NOTIF_001 = "ERR_NOTIF_001: Không tìm thấy thông báo.";
+    public static final String ERR_PERM_001 = "ERR_PERM_001: Mã phân hệ phân quyền không hợp lệ.";
 }

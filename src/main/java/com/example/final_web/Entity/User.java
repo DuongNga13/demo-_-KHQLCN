@@ -1,7 +1,7 @@
-package com.example.final_web.Entity;
-
+package com.example.final_web.entity;
 import com.example.final_web.dto.UserRequestDTO;
 import com.example.final_web.dto.UserResponseDTO;
+
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -52,43 +52,6 @@ public class User {
     @Column(name = "is_deleted", nullable = false)
     @Builder.Default
     private Boolean isDeleted = Boolean.FALSE;
-
-    // Explicit Getters and Setters for robust compilation
-    public Integer getUserId() { return userId; }
-    public void setUserId(Integer userId) { this.userId = userId; }
-
-    public Boolean getIsDeleted() { return isDeleted; }
-    public void setIsDeleted(Boolean isDeleted) { this.isDeleted = isDeleted; }
-
-    public String getUsername() { return username; }
-    public void setUsername(String username) { this.username = username; }
-
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
-
-    public String getPasswordHash() { return passwordHash; }
-    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
-
-    public String getFullName() { return fullName; }
-    public void setFullName(String fullName) { this.fullName = fullName; }
-
-    public String getRole() { return role; }
-    public void setRole(String role) { this.role = role; }
-
-    public String getAvatarUrl() { return avatarUrl; }
-    public void setAvatarUrl(String avatarUrl) { this.avatarUrl = avatarUrl; }
-
-    public String getPhoneNumber() { return phoneNumber; }
-    public void setPhoneNumber(String phoneNumber) { this.phoneNumber = phoneNumber; }
-
-    public String getDepartment() { return department; }
-    public void setDepartment(String department) { this.department = department; }
-
-    public String getIdentifierCode() { return identifierCode; }
-    public void setIdentifierCode(String identifierCode) { this.identifierCode = identifierCode; }
-
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
 
     // ==================== MAPPER METHODS ====================
     public static User toEntity(UserRequestDTO dto) {

@@ -1,10 +1,10 @@
-package com.example.final_web.Entity;
+package com.example.final_web.entity;
+import com.example.final_web.dto.StudentRequestDTO;
+import com.example.final_web.dto.StudentResponseDTO;
 
 import jakarta.persistence.*;
 import lombok.*;
 import java.math.BigDecimal;
-import com.example.final_web.dto.StudentRequestDTO;
-import com.example.final_web.dto.StudentResponseDTO;
 
 @Entity
 @Table(name = "students")
@@ -44,34 +44,6 @@ public class Student {
     @Column(name = "is_deleted", nullable = false)
     @Builder.Default
     private Boolean isDeleted = Boolean.FALSE;
-
-    // Explicit Getters and Setters
-    public String getStudentCode() { return studentCode; }
-    public void setStudentCode(String studentCode) { this.studentCode = studentCode; }
-
-    public Boolean getIsDeleted() { return isDeleted; }
-    public void setIsDeleted(Boolean isDeleted) { this.isDeleted = isDeleted; }
-
-    public User getUser() { return user; }
-    public void setUser(User user) { this.user = user; }
-
-    public String getClassName() { return className; }
-    public void setClassName(String className) { this.className = className; }
-
-    public String getCohort() { return cohort; }
-    public void setCohort(String cohort) { this.cohort = cohort; }
-
-    public String getMajor() { return major; }
-    public void setMajor(String major) { this.major = major; }
-
-    public String getScheduleInfo() { return scheduleInfo; }
-    public void setScheduleInfo(String scheduleInfo) { this.scheduleInfo = scheduleInfo; }
-
-    public BigDecimal getGpa() { return gpa; }
-    public void setGpa(BigDecimal gpa) { this.gpa = gpa; }
-
-    public String getGraduationRequirements() { return graduationRequirements; }
-    public void setGraduationRequirements(String graduationRequirements) { this.graduationRequirements = graduationRequirements; }
 
     // ==================== MAPPER METHODS ====================
     public static Student toEntity(StudentRequestDTO dto, User user) {

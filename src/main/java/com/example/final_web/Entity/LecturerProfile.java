@@ -1,10 +1,10 @@
-package com.example.final_web.Entity;
+package com.example.final_web.entity;
+import com.example.final_web.dto.LecturerProfileDTO;
+import com.example.final_web.dto.PedagogicalCertificateDTO;
 
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
-import com.example.final_web.dto.LecturerProfileDTO;
-import com.example.final_web.dto.PedagogicalCertificateDTO;
 
 @Entity
 @Table(name = "lecturer_profiles")
@@ -76,65 +76,8 @@ public class LecturerProfile {
     @Builder.Default
     private Boolean isDeleted = Boolean.FALSE;
 
-    // Explicit Getters and Setters
-    public Integer getProfileId() { return profileId; }
-    public void setProfileId(Integer profileId) { this.profileId = profileId; }
-
-    public Boolean getIsDeleted() { return isDeleted; }
-    public void setIsDeleted(Boolean isDeleted) { this.isDeleted = isDeleted; }
-
-    public User getUser() { return user; }
-    public void setUser(User user) { this.user = user; }
-
-    public String getAcademicTitle() { return academicTitle; }
-    public void setAcademicTitle(String academicTitle) { this.academicTitle = academicTitle; }
-
-    public String getEnglishCertificate() { return englishCertificate; }
-    public void setEnglishCertificate(String englishCertificate) { this.englishCertificate = englishCertificate; }
-
-    public LocalDate getEnglishCertDate() { return englishCertDate; }
-    public void setEnglishCertDate(LocalDate englishCertDate) { this.englishCertDate = englishCertDate; }
-
-    public String getItCertificate() { return itCertificate; }
-    public void setItCertificate(String itCertificate) { this.itCertificate = itCertificate; }
-
-    public LocalDate getItCertDate() { return itCertDate; }
-    public void setItCertDate(LocalDate itCertDate) { this.itCertDate = itCertDate; }
-
-    public Integer getMainAuthorBookCount() { return mainAuthorBookCount; }
-    public void setMainAuthorBookCount(Integer mainAuthorBookCount) { this.mainAuthorBookCount = mainAuthorBookCount; }
-
-    public Integer getCoAuthorBookCount() { return coAuthorBookCount; }
-    public void setCoAuthorBookCount(Integer coAuthorBookCount) { this.coAuthorBookCount = coAuthorBookCount; }
-
-    public Integer getPhdGuidanceCount() { return phdGuidanceCount; }
-    public void setPhdGuidanceCount(Integer phdGuidanceCount) { this.phdGuidanceCount = phdGuidanceCount; }
-
-    public Integer getBscGuidanceCount() { return bscGuidanceCount; }
-    public void setBscGuidanceCount(Integer bscGuidanceCount) { this.bscGuidanceCount = bscGuidanceCount; }
-
-    public Integer getLeadProjectCount() { return leadProjectCount; }
-    public void setLeadProjectCount(Integer leadProjectCount) { this.leadProjectCount = leadProjectCount; }
-
-    public Integer getJoinProjectCount() { return joinProjectCount; }
-    public void setJoinProjectCount(Integer joinProjectCount) { this.joinProjectCount = joinProjectCount; }
-
-    public String getLecturerRank() { return lecturerRank; }
-    public void setLecturerRank(String lecturerRank) { this.lecturerRank = lecturerRank; }
-
-    public String getPassportFullName() { return passportFullName; }
-    public void setPassportFullName(String passportFullName) { this.passportFullName = passportFullName; }
-
-    public String getPassportType() { return passportType; }
-    public void setPassportType(String passportType) { this.passportType = passportType; }
-
-    public String getPassportReturnPlace() { return passportReturnPlace; }
-    public void setPassportReturnPlace(String passportReturnPlace) { this.passportReturnPlace = passportReturnPlace; }
-
-    public LocalDate getPassportDate() { return passportDate; }
-    public void setPassportDate(LocalDate passportDate) { this.passportDate = passportDate; }
-
     //mapper
+
     // ==================== MAPPER METHODS ====================
     public static LecturerProfile toEntity(LecturerProfileDTO dto, User user) {
         if (dto == null) return null;

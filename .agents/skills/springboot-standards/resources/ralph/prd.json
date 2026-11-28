@@ -1,0 +1,56 @@
+{
+  "project": "Spring Boot Enterprise Refactor Project",
+  "version": "1.0",
+  "objective": "Tái cấu trúc toàn bộ dự án Spring Boot theo chuẩn Enterprise Generic DAO, Lập trình phòng vệ, và Chuẩn hóa API Map",
+  "totalTasks": 6,
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "priority": 1,
+      "layer": "common",
+      "description": "Tạo ValidationException.java và thiết lập toàn bộ hằng số trong MessageConstants.java, ApiConstants.java",
+      "status": "PENDING",
+      "verification": "./mvnw clean test-compile"
+    },
+    {
+      "id": "TASK-002",
+      "priority": 2,
+      "layer": "common",
+      "description": "Cập nhật GlobalExceptionHandler.java bắt ValidationException trả về HTTP 400 Bad Request dạng JSON Map",
+      "status": "PENDING",
+      "verification": "./mvnw clean test-compile"
+    },
+    {
+      "id": "TASK-003",
+      "priority": 3,
+      "layer": "dao",
+      "description": "Tạo IGenericDao, IPaginationSortingDao, HibernateGenericDao, HibernatePaginationSortingDao",
+      "status": "PENDING",
+      "verification": "./mvnw clean test-compile"
+    },
+    {
+      "id": "TASK-004",
+      "priority": 4,
+      "layer": "entity",
+      "description": "Bổ sung @FilterDef và @Filter trên các Entity và kế thừa BaseAuditEntity nếu cần",
+      "status": "PENDING",
+      "verification": "./mvnw clean test-compile"
+    },
+    {
+      "id": "TASK-005",
+      "priority": 5,
+      "layer": "service",
+      "description": "Refactor các Service sang Lập trình phòng vệ: logger.info, findByPk, ValidationException, và thêm các hàm Map delete/update/count",
+      "status": "PENDING",
+      "verification": "./mvnw clean test-compile"
+    },
+    {
+      "id": "TASK-006",
+      "priority": 6,
+      "layer": "rest",
+      "description": "Bổ sung POST /delete và POST /update nhận Map body, cập nhật /count trả về Map, giữ song song endpoint cũ",
+      "status": "PENDING",
+      "verification": "./mvnw clean test-compile"
+    }
+  ]
+}

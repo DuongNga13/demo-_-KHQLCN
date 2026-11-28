@@ -1,10 +1,10 @@
-package com.example.final_web.Entity;
+package com.example.final_web.entity;
+import com.example.final_web.dto.InternationalConferenceRequestDTO;
+import com.example.final_web.dto.InternationalConferenceResponseDTO;
 
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
-import com.example.final_web.dto.InternationalConferenceRequestDTO;
-import com.example.final_web.dto.InternationalConferenceResponseDTO;
 
 @Entity
 @Table(name = "international_conferences")
@@ -50,40 +50,6 @@ public class InternationalConference {
     @Column(name = "is_deleted", nullable = false)
     @Builder.Default
     private Boolean isDeleted = Boolean.FALSE;
-
-    // Explicit Getters and Setters
-    public Integer getConferenceId() { return conferenceId; }
-    public void setConferenceId(Integer conferenceId) { this.conferenceId = conferenceId; }
-
-    public Boolean getIsDeleted() { return isDeleted; }
-    public void setIsDeleted(Boolean isDeleted) { this.isDeleted = isDeleted; }
-
-    public String getConferenceName() { return conferenceName; }
-    public void setConferenceName(String conferenceName) { this.conferenceName = conferenceName; }
-
-    public LocalDate getSubmissionDeadline() { return submissionDeadline; }
-    public void setSubmissionDeadline(LocalDate submissionDeadline) { this.submissionDeadline = submissionDeadline; }
-
-    public LocalDate getStartDate() { return startDate; }
-    public void setStartDate(LocalDate startDate) { this.startDate = startDate; }
-
-    public LocalDate getEndDate() { return endDate; }
-    public void setEndDate(LocalDate endDate) { this.endDate = endDate; }
-
-    public String getLocation() { return location; }
-    public void setLocation(String location) { this.location = location; }
-
-    public String getField() { return field; }
-    public void setField(String field) { this.field = field; }
-
-    public String getResolutionStatus() { return resolutionStatus; }
-    public void setResolutionStatus(String resolutionStatus) { this.resolutionStatus = resolutionStatus; }
-
-    public String getAcademicYear() { return academicYear; }
-    public void setAcademicYear(String academicYear) { this.academicYear = academicYear; }
-
-    public String getNotes() { return notes; }
-    public void setNotes(String notes) { this.notes = notes; }
 
     // ==================== MAPPER METHODS ====================
     public static InternationalConference toEntity(InternationalConferenceRequestDTO dto) {

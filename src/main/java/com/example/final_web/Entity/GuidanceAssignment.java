@@ -1,11 +1,11 @@
-package com.example.final_web.Entity;
+package com.example.final_web.entity;
+import com.example.final_web.dto.GuidanceAssignmentRequestDTO;
+import com.example.final_web.dto.GuidanceAssignmentResponseDTO;
 
 import jakarta.persistence.*;
 import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import com.example.final_web.dto.GuidanceAssignmentRequestDTO;
-import com.example.final_web.dto.GuidanceAssignmentResponseDTO;
 
 @Entity
 @Table(name = "guidance_assignments")
@@ -76,61 +76,6 @@ public class GuidanceAssignment {
     @Column(name = "is_deleted", nullable = false)
     @Builder.Default
     private Boolean isDeleted = Boolean.FALSE;
-
-    // Explicit Getters and Setters
-    public Integer getAssignmentId() { return assignmentId; }
-    public void setAssignmentId(Integer assignmentId) { this.assignmentId = assignmentId; }
-
-    public Boolean getIsDeleted() { return isDeleted; }
-    public void setIsDeleted(Boolean isDeleted) { this.isDeleted = isDeleted; }
-
-    public User getAdvisor() { return advisor; }
-    public void setAdvisor(User advisor) { this.advisor = advisor; }
-
-    public Student getStudent() { return student; }
-    public void setStudent(Student student) { this.student = student; }
-
-    public ResearchProject getProject() { return project; }
-    public void setProject(ResearchProject project) { this.project = project; }
-
-    public Course getCourse() { return course; }
-    public void setCourse(Course course) { this.course = course; }
-
-    public String getGuidanceType() { return guidanceType; }
-    public void setGuidanceType(String guidanceType) { this.guidanceType = guidanceType; }
-
-    public String getTopicTitle() { return topicTitle; }
-    public void setTopicTitle(String topicTitle) { this.topicTitle = topicTitle; }
-
-    public LocalDate getDeadline() { return deadline; }
-    public void setDeadline(LocalDate deadline) { this.deadline = deadline; }
-
-    public LocalDate getDefenseDate() { return defenseDate; }
-    public void setDefenseDate(LocalDate defenseDate) { this.defenseDate = defenseDate; }
-
-    public LocalDate getAssignmentDate() { return assignmentDate; }
-    public void setAssignmentDate(LocalDate assignmentDate) { this.assignmentDate = assignmentDate; }
-
-    public LocalDate getAdvisorAssignDate() { return advisorAssignDate; }
-    public void setAdvisorAssignDate(LocalDate advisorAssignDate) { this.advisorAssignDate = advisorAssignDate; }
-
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
-
-    public String getLanguage() { return language; }
-    public void setLanguage(String language) { this.language = language; }
-
-    public String getAcademicYear() { return academicYear; }
-    public void setAcademicYear(String academicYear) { this.academicYear = academicYear; }
-
-    public Integer getProgress() { return progress; }
-    public void setProgress(Integer progress) { this.progress = progress; }
-
-    public BigDecimal getScore() { return score; }
-    public void setScore(BigDecimal score) { this.score = score; }
-
-    public String getEvaluationNotes() { return evaluationNotes; }
-    public void setEvaluationNotes(String evaluationNotes) { this.evaluationNotes = evaluationNotes; }
 
     // ==================== MAPPER METHODS ====================
     public static GuidanceAssignment toEntity(GuidanceAssignmentRequestDTO dto, User advisor, Student student, ResearchProject project, Course course) {

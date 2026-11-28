@@ -1,10 +1,10 @@
-package com.example.final_web.Entity;
+package com.example.final_web.entity;
+import com.example.final_web.dto.UpcomingTaskRequestDTO;
+import com.example.final_web.dto.UpcomingTaskResponseDTO;
 
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
-import com.example.final_web.dto.UpcomingTaskRequestDTO;
-import com.example.final_web.dto.UpcomingTaskResponseDTO;
 
 @Entity
 @Table(name = "upcoming_tasks")
@@ -45,34 +45,6 @@ public class UpcomingTask {
     @Column(name = "is_deleted", nullable = false)
     @Builder.Default
     private Boolean isDeleted = Boolean.FALSE;
-
-    // Explicit Getters and Setters
-    public Integer getTaskId() { return taskId; }
-    public void setTaskId(Integer taskId) { this.taskId = taskId; }
-
-    public Boolean getIsDeleted() { return isDeleted; }
-    public void setIsDeleted(Boolean isDeleted) { this.isDeleted = isDeleted; }
-
-    public String getTaskName() { return taskName; }
-    public void setTaskName(String taskName) { this.taskName = taskName; }
-
-    public String getManagementModule() { return managementModule; }
-    public void setManagementModule(String managementModule) { this.managementModule = managementModule; }
-
-    public User getAssignedTo() { return assignedTo; }
-    public void setAssignedTo(User assignedTo) { this.assignedTo = assignedTo; }
-
-    public String getAssignedPersonName() { return assignedPersonName; }
-    public void setAssignedPersonName(String assignedPersonName) { this.assignedPersonName = assignedPersonName; }
-
-    public LocalDate getDueDate() { return dueDate; }
-    public void setDueDate(LocalDate dueDate) { this.dueDate = dueDate; }
-
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
-
-    public String getNotes() { return notes; }
-    public void setNotes(String notes) { this.notes = notes; }
 
     // ==================== MAPPER METHODS ====================
     public static UpcomingTask toEntity(UpcomingTaskRequestDTO dto, User assignedTo) {

@@ -1,0 +1,112 @@
+{
+  "project": "CBRN Reconnaissance & Dispersion Spring Boot Enterprise Backend",
+  "version": "1.1.0",
+  "objective": "Chuyển đổi và nâng cấp toàn bộ CBRN backend sang Java 21 Spring Boot 3.3.4 tuân thủ nghiêm ngặt 11 Quy tắc Vàng Enterprise (Generic Hibernate DAO, Lập trình phòng vệ Service, Chuẩn hóa REST API Map, Zero-Hardcode Common, Hibernate Session Filters, Pure Utility Standards, Security RBAC & AES-256 AttributeConverter, OpenAPI Swagger, MinIO Document Management)",
+  "totalTasks": 13,
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "priority": 1,
+      "layer": "common",
+      "description": "Tạo cấu trúc Common: MessageConstants, ApiConstants, BaseAuditEntity, ValidationException, GlobalExceptionHandler, ResponseUtil",
+      "status": "COMPLETED",
+      "verification": "./mvnw.cmd clean test-compile"
+    },
+    {
+      "id": "TASK-002",
+      "priority": 2,
+      "layer": "dao-hierarchy",
+      "description": "Thiết lập cây kế thừa Generic DAO: IGenericDao, IPaginationSortingDao, HibernateGenericDao, HibernatePaginationSortingDao với Hibernate Session unwrap và Filter support",
+      "status": "COMPLETED",
+      "verification": "./mvnw.cmd clean test-compile"
+    },
+    {
+      "id": "TASK-003",
+      "priority": 3,
+      "layer": "entity",
+      "description": "Tạo 18 Domain Entities: User, AuditEvent, CbrnMeasurement, CbrnAlert, GateRecord, TelemetryPoint, Heatmap, OgcResource, SafeRoute, SystemSetting, SystemSettingLog, AermodRunLog, ConnectedSystem... với @FilterDef, @Filter, BaseAuditEntity, JPA indexes",
+      "status": "COMPLETED",
+      "verification": "./mvnw.cmd clean test-compile"
+    },
+    {
+      "id": "TASK-004",
+      "priority": 4,
+      "layer": "dao",
+      "description": "Tạo các DAO Interfaces trong com.cbrn.dao và DAO Implementations trong com.cbrn.dao.impl cho tất cả Domain Entities",
+      "status": "COMPLETED",
+      "verification": "./mvnw.cmd clean test-compile"
+    },
+    {
+      "id": "TASK-005",
+      "priority": 5,
+      "layer": "service",
+      "description": "Tạo tầng Service (Interface com.cbrn.service và Impl com.cbrn.service.impl) theo chuẩn Lập trình phòng vệ (logger.info, findByPk, ValidationException, Map operations). Bao gồm RBAC 9 permissions, Gate A/B sensor logic (A->B = IN, B->A = OUT), 3-Tier Safety Reset (CONFIG, CONNECTIONS, OPERATIONAL DATA với User/Audit immunity), và SafeRoute pathfinding",
+      "status": "COMPLETED",
+      "verification": "./mvnw.cmd clean test-compile"
+    },
+    {
+      "id": "TASK-006",
+      "priority": 6,
+      "layer": "rest",
+      "description": "Tạo tầng REST (Interface com.cbrn.rest và Impl com.cbrn.rest.impl) hỗ trợ Dual-Endpoint (chuẩn hóa Map POST /delete & POST /update, GET /count) song song các route REST chuẩn /api/v1/... cùng Spring Security JWT filter",
+      "status": "COMPLETED",
+      "verification": "./mvnw.cmd clean test-compile"
+    },
+    {
+      "id": "TASK-007",
+      "priority": 7,
+      "layer": "integration",
+      "description": "Tích hợp Tactical Rock 5T HMAC-SHA256 v2 (auth_nonce, auth_timestamp_ms <= 30s) & WebRTC signaling, Live WebSocket (/ws/telemetry, /ws/cbrn, /control), và Kafka KRaft event publisher/listeners",
+      "status": "COMPLETED",
+      "verification": "./mvnw.cmd clean test-compile"
+    },
+    {
+      "id": "TASK-008",
+      "priority": 8,
+      "layer": "config-openapi",
+      "description": "Cấu hình OpenAPI 3.0 / Swagger UI (springdoc-openapi-starter-webmvc-ui 2.6.0) với Bearer JWT security scheme và bổ sung whitelist URL swagger vào SecurityConfig",
+      "status": "COMPLETED",
+      "verification": "./mvnw.cmd clean test-compile"
+    },
+    {
+      "id": "TASK-009",
+      "priority": 9,
+      "layer": "common-util",
+      "description": "Chuẩn hóa Quy tắc Vàng 9 Utility Standards: Bổ sung RoleConstants và các Technical Utility Classes (AESUtil, DateTimeUtil, FileUtil, StringUtil, SecurityUtil) vào com.cbrn.common.util (final class, private throwing constructor, pure static, null-safe)",
+      "status": "COMPLETED",
+      "verification": "./mvnw.cmd clean test-compile"
+    },
+    {
+      "id": "TASK-010",
+      "priority": 10,
+      "layer": "encryption-converter",
+      "description": "Chuẩn hóa Quy tắc Vàng 10 Mã hóa dữ liệu AES-256 PBKDF2: Tạo AesEncryptConverter implements AttributeConverter<String, String> và gắn @Convert vào các trường nhạy cảm (ConnectedSystemEntity.apiKeySecret, SystemSettingEntity.settingValue)",
+      "status": "COMPLETED",
+      "verification": "./mvnw.cmd clean test-compile"
+    },
+    {
+      "id": "TASK-011",
+      "priority": 11,
+      "layer": "rest-rbac-openapi",
+      "description": "Chuẩn hóa Phân quyền RBAC qua @PreAuthorize(RoleConstants.HAS_...) và gắn OpenAPI @Tag, @Operation, @ApiResponse trên các REST Controller Interfaces",
+      "status": "COMPLETED",
+      "verification": "./mvnw.cmd clean test-compile"
+    },
+    {
+      "id": "TASK-012",
+      "priority": 12,
+      "layer": "document-minio",
+      "description": "Chuẩn hóa Quản lý Tài liệu & MinIO Object Storage (DocumentEntity với @FilterDef, IDocumentDao, MinioStorageService, IDocumentService với auto-versioning v+1.0 và soft-delete/restore)",
+      "status": "COMPLETED",
+      "verification": "./mvnw.cmd clean test-compile"
+    },
+    {
+      "id": "TASK-013",
+      "priority": 13,
+      "layer": "frontend-api-contract",
+      "description": "Chuẩn hóa Hợp đồng Map API & Xử lý lỗi theo Reference 16 (validationErrors map trong GlobalExceptionHandler, bổ sung POST /restore nhận Map body cho Document và User, và xuất tài liệu FRONTEND_API_CONTRACT.md)",
+      "status": "COMPLETED",
+      "verification": "./mvnw.cmd clean test-compile"
+    }
+  ]
+}

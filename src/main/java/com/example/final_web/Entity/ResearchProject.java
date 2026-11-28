@@ -1,10 +1,10 @@
-package com.example.final_web.Entity;
+package com.example.final_web.entity;
+import com.example.final_web.dto.ResearchProjectRequestDTO;
+import com.example.final_web.dto.ResearchProjectResponseDTO;
 
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
-import com.example.final_web.dto.ResearchProjectRequestDTO;
-import com.example.final_web.dto.ResearchProjectResponseDTO;
 
 @Entity
 @Table(name = "research_projects")
@@ -82,71 +82,8 @@ public class ResearchProject {
     @Builder.Default
     private Boolean isDeleted = Boolean.FALSE;
 
-    // Explicit Getters and Setters
-    public Integer getProjectId() { return projectId; }
-    public void setProjectId(Integer projectId) { this.projectId = projectId; }
-
-    public Boolean getIsDeleted() { return isDeleted; }
-    public void setIsDeleted(Boolean isDeleted) { this.isDeleted = isDeleted; }
-
-    public String getProjectCode() { return projectCode; }
-    public void setProjectCode(String projectCode) { this.projectCode = projectCode; }
-
-    public String getProjectTitle() { return projectTitle; }
-    public void setProjectTitle(String projectTitle) { this.projectTitle = projectTitle; }
-
-    public String getResearchField() { return researchField; }
-    public void setResearchField(String researchField) { this.researchField = researchField; }
-
-    public User getLeadResearcher() { return leadResearcher; }
-    public void setLeadResearcher(User leadResearcher) { this.leadResearcher = leadResearcher; }
-
-    public String getMemberList() { return memberList; }
-    public void setMemberList(String memberList) { this.memberList = memberList; }
-
-    public String getProjectType() { return projectType; }
-    public void setProjectType(String projectType) { this.projectType = projectType; }
-
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
-
-    public LocalDate getStartDate() { return startDate; }
-    public void setStartDate(LocalDate startDate) { this.startDate = startDate; }
-
-    public LocalDate getEndDate() { return endDate; }
-    public void setEndDate(LocalDate endDate) { this.endDate = endDate; }
-
-    public LocalDate getExpectedReportDate() { return expectedReportDate; }
-    public void setExpectedReportDate(LocalDate expectedReportDate) { this.expectedReportDate = expectedReportDate; }
-
-    public String getLanguage() { return language; }
-    public void setLanguage(String language) { this.language = language; }
-
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-
-    public String getRanking() { return ranking; }
-    public void setRanking(String ranking) { this.ranking = ranking; }
-
-    public String getHostingUnit() { return hostingUnit; }
-    public void setHostingUnit(String hostingUnit) { this.hostingUnit = hostingUnit; }
-
-    public String getProjectProgram() { return projectProgram; }
-    public void setProjectProgram(String projectProgram) { this.projectProgram = projectProgram; }
-
-    public String getAwardForm() { return awardForm; }
-    public void setAwardForm(String awardForm) { this.awardForm = awardForm; }
-
-    public LocalDate getAcceptanceDate() { return acceptanceDate; }
-    public void setAcceptanceDate(LocalDate acceptanceDate) { this.acceptanceDate = acceptanceDate; }
-
-    public String getNotes() { return notes; }
-    public void setNotes(String notes) { this.notes = notes; }
-
-    public String getAttachmentUrls() { return attachmentUrls; }
-    public void setAttachmentUrls(String attachmentUrls) { this.attachmentUrls = attachmentUrls; }
-
     //mapper
+
     // ==================== MAPPER METHODS ====================
     public static ResearchProject toEntity(ResearchProjectRequestDTO dto, User leadResearcher) {
         if (dto == null) return null;
