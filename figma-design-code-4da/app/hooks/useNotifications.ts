@@ -22,11 +22,17 @@ export function useNotifications(enabled = true) {
     onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.notifications }),
   });
 
+  const removeMutation = useMutation({
+    mutationFn: (id: string) => notificationsApi.remove(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.notifications }),
+  });
+
   return {
     items: query.data?.items ?? [],
     unreadCount: query.data?.unreadCount ?? 0,
     isLoading: query.isLoading,
     markRead: (id: string) => markReadMutation.mutateAsync(id),
     markAllRead: () => markAllReadMutation.mutateAsync(),
+    remove: (id: string) => removeMutation.mutateAsync(id),
   };
 }

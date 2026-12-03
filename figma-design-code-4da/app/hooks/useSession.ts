@@ -74,6 +74,14 @@ export function useSession() {
     if (user?.role === "admin") {
       return { create: true, edit: true, delete: true, approve: true, scope: "GLOBAL" };
     }
+    // SRS: tài khoản & phân quyền chỉ dành cho Admin.
+    if (moduleKey === "accounts") {
+      return FALLBACK_PERM;
+    }
+    // SRS: Sinh viên chỉ được tra cứu Công bố khoa học (read-only).
+    if (moduleKey === "publications" && user?.role === "student") {
+      return FALLBACK_PERM;
+    }
     return effectivePerms?.modules?.[moduleKey] ?? FALLBACK_PERM;
   };
 

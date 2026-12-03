@@ -18,7 +18,6 @@ const MODULE_KEYS: PermissionModuleKey[] = [
   "lecturer-topics",
   "phd",
   "lecturer-info",
-  "certificate",
   "accounts",
   "conference",
 ];
@@ -39,7 +38,6 @@ function buildRolePreset(role: Role): RolePermissionMap {
       "lecturer-topics": { ...editOnly },
       phd: { ...readOnly },
       "lecturer-info": { ...readOnly },
-      certificate: { ...readOnly },
       accounts: { ...readOnly },
       conference: { ...readOnly },
     },
@@ -53,7 +51,6 @@ function buildRolePreset(role: Role): RolePermissionMap {
       "lecturer-topics": { ...readOnly },
       phd: { ...readOnly },
       "lecturer-info": { ...readOnly },
-      certificate: { ...readOnly },
       accounts: { ...readOnly },
       conference: { ...readOnly },
     },
@@ -106,7 +103,6 @@ export function PermissionMatrixModal({
     "lecturer-topics": t.nav.lecturerTopics,
     phd: t.nav.phd,
     "lecturer-info": t.nav.lecturerInfo,
-    certificate: t.nav.certificate,
     accounts: t.nav.accounts,
     conference: t.nav.conference,
   };

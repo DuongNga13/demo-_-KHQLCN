@@ -1,6 +1,6 @@
 import type { PermissionModuleKey } from "@/types";
 
-export const API_BASE = "/api/v1";
+export const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080/api/v1";
 
 export const API_ROUTES = {
   auth: {
@@ -13,10 +13,34 @@ export const API_ROUTES = {
     logout: "/auth/logout",
     changePassword: "/auth/change-password",
     me: "/auth/me",
+    updateProfile: "/auth/profile",
   },
   users: {
-    myProfile: "/users/me/profile",
+    list: "/users",
+    detail: (id: string) => `/users/${id}`,
+    status: (id: string) => `/users/${id}/status`,
+    permissions: (id: string) => `/users/${id}/permissions`,
     myEffectivePermissions: "/users/me/effective-permissions",
+  },
+  dashboard: {
+    overview: "/dashboard/overview",
+    tasks: "/dashboard/tasks",
+    task: (id: string) => `/dashboard/tasks/${id}`,
+  },
+  resources: {
+    courses: "/courses",
+    course: (code: string) => `/courses/${code}`,
+    publications: "/publications",
+    publication: (id: string) => `/publications/${id}`,
+    conferences: "/conferences",
+    conference: (id: string) => `/conferences/${id}`,
+    lecturerProfiles: "/lecturers/profiles",
+    lecturerProfile: (userId: string) => `/lecturers/profiles/${userId}`,
+    projects: "/projects",
+    project: (id: string) => `/projects/${id}`,
+    projectSubmit: (id: string) => `/projects/${id}/submit`,
+    guidance: "/guidance",
+    guidanceItem: (id: string) => `/guidance/${id}`,
   },
   accounts: {
     list: "/accounts",
@@ -37,6 +61,7 @@ export const API_ROUTES = {
     list: "/notifications",
     readAll: "/notifications/read-all",
     read: (id: string) => `/notifications/${id}/read`,
+    remove: (id: string) => `/notifications/${id}`,
   },
   statistics: {
     overview: "/statistics/overview",

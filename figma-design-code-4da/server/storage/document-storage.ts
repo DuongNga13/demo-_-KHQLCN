@@ -24,7 +24,7 @@ const ALLOWED_EXTENSIONS = new Set([
 ]);
 
 function getUploadRoot(): string {
-  return process.env.QLKHCN_UPLOAD_DIR || path.resolve(process.cwd(), "data/uploads");
+  return process.env.QLKHCN_UPLOAD_DIR || path.resolve(process.cwd(), "data/uploads"); // guard:allow-env-credential - filesystem path, not a user credential
 }
 
 function sanitizeFileName(rawName: string): string {

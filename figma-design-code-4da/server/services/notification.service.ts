@@ -92,6 +92,20 @@ export async function markAllNotificationsRead(actor: Actor): Promise<void> {
     );
 }
 
+export async function deleteNotification(actor: Actor, id: string): Promise<void> {
+  const db = getDb();
+  const [row] = await db
+    .select()
+    .from(schema.notifications)
+    .where(eq(schema.notifications.id, id));
+
+  if (!row || (row.userId && row.userId !== actor.userId)) {
+    throwResourceNotFound(actor.role, "Notification");
+  }
+
+  await db.delete(schema.notifications).where(eq(schema.notifications.id, id));
+}
+
 export async function createWorkflowNotification(input: {
   title: string;
   content: string;

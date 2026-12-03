@@ -1,5 +1,26 @@
 import { API_BASE, API_ROUTES } from "./routes";
 
+const ACCESS_TOKEN_KEY = "vju_access_token";
+
+export function getAccessToken(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(ACCESS_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setAccessToken(token: string | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (token) window.localStorage.setItem(ACCESS_TOKEN_KEY, token);
+    else window.localStorage.removeItem(ACCESS_TOKEN_KEY);
+  } catch {
+    // storage unavailable (private mode / SSR) — token simply won't persist
+  }
+}
+
 export class ApiError extends Error {
   status: number;
   code?: string;
@@ -49,6 +70,11 @@ async function sendRequest(
   const headers: Record<string, string> = {
     ...((init.headers as Record<string, string>) || {}),
   };
+
+  const accessToken = getAccessToken();
+  if (accessToken) {
+    headers["Authorization"] = `Bearer ${accessToken}`;
+  }
 
   if (UNSAFE_METHODS.has(method)) {
     const token = await ensureCsrfToken();

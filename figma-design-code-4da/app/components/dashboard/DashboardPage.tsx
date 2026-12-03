@@ -59,7 +59,7 @@ export function DashboardPage({
 
   const notificationsHook = useNotifications(true);
   const statsQuery = useOverviewStats(currentView === "overview");
-  const accountsHook = useAccountsModule();
+  const accountsHook = useAccountsModule(user.role === "admin");
 
   const showToast = (msg: string) => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -184,7 +184,7 @@ export function DashboardPage({
           <div className="figma-interactive-layer">
             {currentView === "home" && <div className="home-canvas-view" />}
 
-            {currentView === "accounts" && (
+            {currentView === "accounts" && user.role === "admin" && (
               <AccountsModuleView
                 user={user}
                 lang={lang}

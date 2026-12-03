@@ -12,7 +12,6 @@ import {
   STUDENT_RESEARCH_CONFIG,
 } from "./research-faculty.config";
 import {
-  CERTIFICATE_CONFIG,
   CONFERENCE_CONFIG,
   LECTURER_INFO_CONFIG,
 } from "./faculty-cert-conf.config";
@@ -30,6 +29,5 @@ export const ACADEMIC_MODULE_REGISTRY: Record<
   "lecturer-topics": LECTURER_TOPICS_CONFIG,
   phd: PHD_CONFIG,
   "lecturer-info": LECTURER_INFO_CONFIG,
-  certificate: CERTIFICATE_CONFIG,
   conference: CONFERENCE_CONFIG,
 };

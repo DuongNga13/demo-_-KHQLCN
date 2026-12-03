@@ -10,7 +10,6 @@ export type PermissionModuleKey =
   | "lecturer-topics"
   | "phd"
   | "lecturer-info"
-  | "certificate"
   | "accounts"
   | "conference";
 

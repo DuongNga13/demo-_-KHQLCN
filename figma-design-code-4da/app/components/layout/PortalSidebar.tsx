@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import {
   AccountNavIcon,
   BachelorGuideNavIcon,
-  CertificateNavIcon,
   ConferenceNavIcon,
   CoursesNavIcon,
   HomeNavIcon,
@@ -30,7 +29,6 @@ export function getSidebarItems(role: Role, t: TranslationDictionary) {
     "lecturer-topics": { label: t.nav.lecturerTopics, icon: <LecturerTopicNavIcon /> },
     phd: { label: t.nav.phd, icon: <PhdCandidateNavIcon /> },
     "lecturer-info": { label: t.nav.lecturerInfo, icon: <LecturerInfoNavIcon /> },
-    certificate: { label: t.nav.certificate, icon: <CertificateNavIcon /> },
     accounts: { label: t.nav.accounts, icon: <AccountNavIcon /> },
     conference: { label: t.nav.conference, icon: <ConferenceNavIcon /> },
   };

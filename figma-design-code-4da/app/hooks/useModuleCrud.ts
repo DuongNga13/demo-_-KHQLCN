@@ -63,13 +63,14 @@ export function useAcademicModule<T extends { id?: string; stt: string }>(
   };
 }
 
-export function useAccountsModule() {
+export function useAccountsModule(enabled = true) {
   const qc = useQueryClient();
   const listKey = queryKeys.accounts();
 
   const query = useQuery({
     queryKey: listKey,
     queryFn: () => accountsApi.list({ limit: 200 }),
+    enabled,
   });
 
   const invalidate = () => {

@@ -8,10 +8,12 @@ export const notificationsApi = {
     ),
   markRead: (id: string) =>
     api<{ item: NotificationItem }>(API_ROUTES.notifications.read(id), {
-      method: "POST",
+      method: "PATCH",
     }),
   markAllRead: () =>
     api<{ updated: boolean }>(API_ROUTES.notifications.readAll, {
-      method: "POST",
+      method: "PATCH",
     }),
+  remove: (id: string) =>
+    api<void>(API_ROUTES.notifications.remove(id), { method: "DELETE" }),
 };

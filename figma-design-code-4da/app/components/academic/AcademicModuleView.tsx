@@ -47,13 +47,25 @@ export function AcademicModuleView({
 
   const ctx = { t, lang, user, stats };
   const isConference = moduleKey === "conference";
-  const canCreate = isConference ? user.role === "admin" : permission.create;
-  const canDelete = isConference ? user.role === "admin" : permission.delete;
-  const canEdit = isConference
-    ? user.role === "admin"
-    : cfg.canEditRow
-      ? (row: { id?: string; stt: string }) => Boolean(permission.edit && cfg.canEditRow!(row, user))
-      : permission.edit;
+  // SRS: Sinh viên chỉ được tra cứu Công bố khoa học (read-only).
+  const readOnlyPublications = moduleKey === "publications" && user.role === "student";
+  const canCreate = readOnlyPublications
+    ? false
+    : isConference
+      ? user.role === "admin"
+      : permission.create;
+  const canDelete = readOnlyPublications
+    ? false
+    : isConference
+      ? user.role === "admin"
+      : permission.delete;
+  const canEdit = readOnlyPublications
+    ? false
+    : isConference
+      ? user.role === "admin"
+      : cfg.canEditRow
+        ? (row: { id?: string; stt: string }) => Boolean(permission.edit && cfg.canEditRow!(row, user))
+        : permission.edit;
 
   return (
     <TableList

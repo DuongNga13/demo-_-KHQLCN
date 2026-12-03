@@ -1,4 +1,4 @@
-import { api, API_ROUTES } from "@/lib/api";
+import { api, API_ROUTES, setAccessToken } from "@/lib/api";
 import type {
   EffectivePermissionsResponse,
   LoginCredentials,
@@ -12,16 +12,22 @@ import type {
 export const authApi = {
   csrf: () => api<{ token: string }>(API_ROUTES.auth.csrf),
   me: () => api<{ user: User }>(API_ROUTES.auth.me),
-  login: (credentials: LoginCredentials) =>
-    api<{ user: User }>(API_ROUTES.auth.login, {
+  login: async (credentials: LoginCredentials) => {
+    const res = await api<{ user: User; token?: string }>(API_ROUTES.auth.login, {
       method: "POST",
       body: JSON.stringify(credentials),
-    }),
-  loginWithGoogle: (role: Role, email?: string) =>
-    api<{ user: User }>(API_ROUTES.auth.google, {
+    });
+    if (res?.token) setAccessToken(res.token);
+    return res;
+  },
+  loginWithGoogle: async (role: Role, email?: string) => {
+    const res = await api<{ user: User; token?: string }>(API_ROUTES.auth.google, {
       method: "POST",
       body: JSON.stringify({ role, email }),
-    }),
+    });
+    if (res?.token) setAccessToken(res.token);
+    return res;
+  },
   logout: () => api<void>(API_ROUTES.auth.logout, { method: "POST" }),
   requestOtp: (payload: RequestOtpPayload) =>
     api<{ otpPreview?: string }>(API_ROUTES.auth.forgotPassword, {
@@ -44,8 +50,8 @@ export const authApi = {
       body: JSON.stringify({ currentPassword, newPassword }),
     }),
   updateMyProfile: (patch: Partial<Pick<User, "fullName" | "email" | "phone" | "department">>) =>
-    api<{ user: User }>(API_ROUTES.users.myProfile, {
-      method: "PATCH",
+    api<{ user: User }>(API_ROUTES.auth.updateProfile, {
+      method: "PUT",
       body: JSON.stringify(patch),
     }),
   myEffectivePermissions: () =>
