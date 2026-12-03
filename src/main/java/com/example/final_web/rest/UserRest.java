@@ -74,6 +74,26 @@ public class UserRest {
         return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_UPDATED, response));
     }
 
+    @GetMapping("/pending")
+    public ResponseEntity<ApiResponse<PageResponse<UserResponseDTO>>> getPendingLecturers(
+            @RequestParam(defaultValue = APIConstants.DEFAULT_PAGE_NUMBER) int page,
+            @RequestParam(defaultValue = APIConstants.DEFAULT_PAGE_SIZE) int size) {
+        PageResponse<UserResponseDTO> response = userService.getPendingLecturers(page, size);
+        return ResponseEntity.ok(ApiResponse.ok(response));
+    }
+
+    @PatchMapping("/{id}/approve")
+    public ResponseEntity<ApiResponse<UserResponseDTO>> approveLecturer(@PathVariable Integer id) {
+        UserResponseDTO response = userService.approveLecturer(id);
+        return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_USER_APPROVED, response));
+    }
+
+    @PatchMapping("/{id}/reject")
+    public ResponseEntity<ApiResponse<UserResponseDTO>> rejectLecturer(@PathVariable Integer id) {
+        UserResponseDTO response = userService.rejectLecturer(id);
+        return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_USER_REJECTED, response));
+    }
+
     @GetMapping("/{id}/permissions")
     public ResponseEntity<ApiResponse<UserPermissionResponseDTO>> getUserPermissions(@PathVariable Integer id) {
         UserPermissionResponseDTO response = userPermissionService.getUserPermissions(id);

@@ -1,14 +1,16 @@
 package com.example.final_web.service.impl;
-import com.example.final_web.dao.UserCrudDao;
 
-import com.example.final_web.common.exception.DuplicateResourceException;
 import com.example.final_web.common.MessageConstants;
 import com.example.final_web.common.PageResponse;
+import com.example.final_web.common.exception.BadRequestException;
+import com.example.final_web.common.exception.DuplicateResourceException;
+import com.example.final_web.common.exception.ForbiddenException;
 import com.example.final_web.common.exception.ResourceNotFoundException;
-import com.example.final_web.repository.UserDAO;
+import com.example.final_web.dao.UserCrudDao;
 import com.example.final_web.dto.UserRequestDTO;
 import com.example.final_web.dto.UserResponseDTO;
 import com.example.final_web.entity.User;
+import com.example.final_web.repository.UserDAO;
 import com.example.final_web.service.UserService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -22,6 +24,9 @@ import java.util.List;
 @Service
 @Transactional
 public class UserServiceImpl implements UserService {
+
+    private static final String SOLE_ADMIN_USERNAME = "admin";
+    private static final String ROLE_ADMIN = "Admin";
 
     private final UserDAO userRepository;
     private final UserCrudDao userCrudDao;
@@ -44,26 +49,26 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(readOnly = true)
-    public UserResponseDTO getUserById(Integer userId) {
-        if (userId == null) {
-            throw new ResourceNotFoundException("ID người dùng không được để trống.");
-        }
-        User user = userCrudDao.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng với ID: " + userId));
+    public PageResponse<UserResponseDTO> getPendingLecturers(int page, int size) {
+        return getUsers(null, null, "Lecturer", AuthServiceImpl.STATUS_PENDING, page, size);
+    }
 
-        if (Boolean.TRUE.equals(user.getIsDeleted())) {
-            throw new ResourceNotFoundException("Người dùng với ID " + userId + " đã bị xóa khỏi hệ thống.");
-        }
-        return User.toDTO(user);
+    @Override
+    @Transactional(readOnly = true)
+    public UserResponseDTO getUserById(Integer userId) {
+        return User.toDTO(findActiveUserById(userId));
     }
 
     @Override
     public UserResponseDTO createUser(UserRequestDTO request) {
+        if (ROLE_ADMIN.equalsIgnoreCase(request.getRole())) {
+            throw new ForbiddenException(MessageConstants.ERR_AUTH_013);
+        }
         if (userRepository.existsByUsername(request.getUsername())) {
-            throw new DuplicateResourceException(MessageConstants.ERR_AUTH_003 + " (Tên đăng nhập '" + request.getUsername() + "' đã tồn tại)");
+            throw new DuplicateResourceException(MessageConstants.ERR_AUTH_003);
         }
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new DuplicateResourceException(MessageConstants.ERR_AUTH_004 + " (Email '" + request.getEmail() + "' đã tồn tại)");
+            throw new DuplicateResourceException(MessageConstants.ERR_AUTH_004);
         }
 
         User user = User.toEntity(request);
@@ -74,25 +79,21 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserResponseDTO updateUser(Integer userId, UserRequestDTO request) {
-        if (userId == null) {
-            throw new ResourceNotFoundException("ID người dùng không được để trống.");
-        }
-        User user = userCrudDao.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng với ID: " + userId));
+        User user = findActiveUserById(userId);
 
-        if (Boolean.TRUE.equals(user.getIsDeleted())) {
-            throw new ResourceNotFoundException("Người dùng với ID " + userId + " đã bị xóa, không thể cập nhật.");
+        boolean isSoleAdmin = SOLE_ADMIN_USERNAME.equalsIgnoreCase(user.getUsername());
+        if (!isSoleAdmin && request.getRole() != null && ROLE_ADMIN.equalsIgnoreCase(request.getRole())) {
+            throw new ForbiddenException(MessageConstants.ERR_AUTH_013);
         }
 
-        // Check if updating username/email conflicts with another user
         if (request.getUsername() != null && !request.getUsername().equals(user.getUsername())) {
             if (userRepository.existsByUsername(request.getUsername())) {
-                throw new DuplicateResourceException(MessageConstants.ERR_AUTH_003 + " (Tên đăng nhập '" + request.getUsername() + "' đã được sử dụng)");
+                throw new DuplicateResourceException(MessageConstants.ERR_AUTH_003);
             }
         }
         if (request.getEmail() != null && !request.getEmail().equals(user.getEmail())) {
             if (userRepository.existsByEmail(request.getEmail())) {
-                throw new DuplicateResourceException(MessageConstants.ERR_AUTH_004 + " (Email '" + request.getEmail() + "' đã được sử dụng)");
+                throw new DuplicateResourceException(MessageConstants.ERR_AUTH_004);
             }
         }
 
@@ -103,17 +104,9 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void deleteUser(Integer userId) {
-        if (userId == null) {
-            throw new ResourceNotFoundException("ID người dùng không được để trống.");
-        }
-        User user = userCrudDao.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng với ID: " + userId));
+        User user = findActiveUserById(userId);
+        ensureNotSoleAdmin(user);
 
-        if (Boolean.TRUE.equals(user.getIsDeleted())) {
-            throw new ResourceNotFoundException("Người dùng với ID " + userId + " đã bị xóa trước đó.");
-        }
-
-        // Soft Delete (Xóa mềm)
         user.setIsDeleted(Boolean.TRUE);
         user.setStatus("Đã xóa");
         userCrudDao.save(user);
@@ -121,17 +114,52 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserResponseDTO changeStatus(Integer userId, String status) {
-        if (userId == null) {
-            throw new ResourceNotFoundException("ID người dùng không được để trống.");
-        }
-        User user = userCrudDao.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng với ID: " + userId));
-
-        if (Boolean.TRUE.equals(user.getIsDeleted())) {
-            throw new ResourceNotFoundException("Người dùng với ID " + userId + " đã bị xóa, không thể đổi trạng thái.");
+        User user = findActiveUserById(userId);
+        if (!AuthServiceImpl.STATUS_ACTIVE.equalsIgnoreCase(status)) {
+            ensureNotSoleAdmin(user);
         }
 
         user.setStatus(status);
         return User.toDTO(userCrudDao.save(user));
+    }
+
+    @Override
+    public UserResponseDTO approveLecturer(Integer userId) {
+        User user = findActiveUserById(userId);
+        if (!AuthServiceImpl.STATUS_PENDING.equalsIgnoreCase(user.getStatus())) {
+            throw new BadRequestException(MessageConstants.ERR_AUTH_012);
+        }
+        user.setStatus(AuthServiceImpl.STATUS_ACTIVE);
+        return User.toDTO(userCrudDao.save(user));
+    }
+
+    @Override
+    public UserResponseDTO rejectLecturer(Integer userId) {
+        User user = findActiveUserById(userId);
+        if (!AuthServiceImpl.STATUS_PENDING.equalsIgnoreCase(user.getStatus())) {
+            throw new BadRequestException(MessageConstants.ERR_AUTH_012);
+        }
+        user.setStatus(AuthServiceImpl.STATUS_REJECTED);
+        return User.toDTO(userCrudDao.save(user));
+    }
+
+    private User findActiveUserById(Integer userId) {
+        if (userId == null) {
+            throw new BadRequestException(MessageConstants.ERR_COMMON_ID_REQUIRED);
+        }
+        User user = userCrudDao.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_USER_NOT_FOUND_ID, userId)));
+
+        if (Boolean.TRUE.equals(user.getIsDeleted())) {
+            throw new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_USER_DELETED_ID, userId));
+        }
+        return user;
+    }
+
+    private void ensureNotSoleAdmin(User user) {
+        if (SOLE_ADMIN_USERNAME.equalsIgnoreCase(user.getUsername())
+                || ROLE_ADMIN.equalsIgnoreCase(user.getRole())) {
+            throw new ForbiddenException(MessageConstants.ERR_AUTH_014);
+        }
     }
 }

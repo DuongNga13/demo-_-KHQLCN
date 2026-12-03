@@ -1,5 +1,6 @@
 package com.example.final_web.service.impl;
 import com.example.final_web.dao.UserCrudDao;
+import com.example.final_web.common.MessageConstants;
 import com.example.final_web.dao.DoctoralCandidateCrudDao;
 
 import com.example.final_web.common.exception.DuplicateResourceException;
@@ -50,34 +51,18 @@ public class DoctoralCandidateServiceImpl implements DoctoralCandidateService {
     @Override
     @Transactional(readOnly = true)
     public DoctoralCandidateDTO getCandidateById(Integer candidateId) {
-        if (candidateId == null) {
-            throw new ResourceNotFoundException("ID nghiên cứu sinh không được để trống.");
-        }
-        DoctoralCandidate candidate = candidateCrudDao.findById(candidateId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nghiên cứu sinh với ID: " + candidateId));
-
-        if (Boolean.TRUE.equals(candidate.getIsDeleted())) {
-            throw new ResourceNotFoundException("Nghiên cứu sinh với ID " + candidateId + " đã bị xóa khỏi hệ thống.");
-        }
-        return DoctoralCandidate.toDTO(candidate);
+        return DoctoralCandidate.toDTO(findActiveCandidate(candidateId));
     }
 
     @Override
     public DoctoralCandidateDTO createCandidate(DoctoralCandidateDTO request) {
         if (request.getCandidateName() != null && request.getDissertationTitle() != null) {
             if (candidateRepository.existsByNameAndDissertation(request.getCandidateName().trim(), request.getDissertationTitle().trim())) {
-                throw new DuplicateResourceException("Nghiên cứu sinh '" + request.getCandidateName() + "' với đề tài '" + request.getDissertationTitle() + "' đã tồn tại.");
+                throw new DuplicateResourceException(MessageConstants.ERR_PHD_DUPLICATE);
             }
         }
 
-        User primaryAdvisor = null;
-        if (request.getPrimaryAdvisorId() != null) {
-            primaryAdvisor = userCrudDao.findById(request.getPrimaryAdvisorId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy cán bộ hướng dẫn chính với ID: " + request.getPrimaryAdvisorId()));
-            if (Boolean.TRUE.equals(primaryAdvisor.getIsDeleted())) {
-                throw new ResourceNotFoundException("Cán bộ hướng dẫn chính với ID " + request.getPrimaryAdvisorId() + " đã bị xóa.");
-            }
-        }
+        User primaryAdvisor = findActiveAdvisorIfPresent(request.getPrimaryAdvisorId());
         DoctoralCandidate candidate = DoctoralCandidate.toEntity(request, primaryAdvisor);
         candidate.setIsDeleted(Boolean.FALSE);
         return DoctoralCandidate.toDTO(candidateCrudDao.save(candidate));
@@ -85,43 +70,41 @@ public class DoctoralCandidateServiceImpl implements DoctoralCandidateService {
 
     @Override
     public DoctoralCandidateDTO updateCandidate(Integer candidateId, DoctoralCandidateDTO request) {
-        if (candidateId == null) {
-            throw new ResourceNotFoundException("ID nghiên cứu sinh không được để trống.");
-        }
-        DoctoralCandidate candidate = candidateCrudDao.findById(candidateId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nghiên cứu sinh với ID: " + candidateId));
-
-        if (Boolean.TRUE.equals(candidate.getIsDeleted())) {
-            throw new ResourceNotFoundException("Nghiên cứu sinh với ID " + candidateId + " đã bị xóa, không thể cập nhật.");
-        }
-
-        User primaryAdvisor = null;
-        if (request.getPrimaryAdvisorId() != null) {
-            primaryAdvisor = userCrudDao.findById(request.getPrimaryAdvisorId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy cán bộ hướng dẫn chính với ID: " + request.getPrimaryAdvisorId()));
-            if (Boolean.TRUE.equals(primaryAdvisor.getIsDeleted())) {
-                throw new ResourceNotFoundException("Cán bộ hướng dẫn chính với ID " + request.getPrimaryAdvisorId() + " đã bị xóa.");
-            }
-        }
+        DoctoralCandidate candidate = findActiveCandidate(candidateId);
+        User primaryAdvisor = findActiveAdvisorIfPresent(request.getPrimaryAdvisorId());
         DoctoralCandidate.updateEntity(candidate, request, primaryAdvisor);
         return DoctoralCandidate.toDTO(candidateCrudDao.save(candidate));
     }
 
     @Override
     public void deleteCandidate(Integer candidateId) {
-        if (candidateId == null) {
-            throw new ResourceNotFoundException("ID nghiên cứu sinh không được để trống.");
-        }
-        DoctoralCandidate candidate = candidateCrudDao.findById(candidateId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nghiên cứu sinh với ID: " + candidateId));
-
-        if (Boolean.TRUE.equals(candidate.getIsDeleted())) {
-            throw new ResourceNotFoundException("Nghiên cứu sinh với ID " + candidateId + " đã bị xóa trước đó.");
-        }
-
-        // Soft delete (Xóa mềm)
+        DoctoralCandidate candidate = findActiveCandidate(candidateId);
         candidate.setIsDeleted(Boolean.TRUE);
         candidate.setResearchStatus("Đã xóa");
         candidateCrudDao.save(candidate);
+    }
+
+    private DoctoralCandidate findActiveCandidate(Integer candidateId) {
+        if (candidateId == null) {
+            throw new ResourceNotFoundException(MessageConstants.ERR_COMMON_ID_REQUIRED);
+        }
+        DoctoralCandidate candidate = candidateCrudDao.findById(candidateId)
+                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_PHD_001, candidateId)));
+        if (Boolean.TRUE.equals(candidate.getIsDeleted())) {
+            throw new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_PHD_DELETED_ID, candidateId));
+        }
+        return candidate;
+    }
+
+    private User findActiveAdvisorIfPresent(Integer advisorId) {
+        if (advisorId == null) {
+            return null;
+        }
+        User advisor = userCrudDao.findById(advisorId)
+                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_EDU_007, advisorId)));
+        if (Boolean.TRUE.equals(advisor.getIsDeleted())) {
+            throw new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_USER_DELETED_ID, advisorId));
+        }
+        return advisor;
     }
 }

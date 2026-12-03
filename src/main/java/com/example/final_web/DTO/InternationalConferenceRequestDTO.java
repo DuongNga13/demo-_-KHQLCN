@@ -1,5 +1,6 @@
 package com.example.final_web.dto;
 
+import com.example.final_web.common.MessageConstants;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 import java.time.LocalDate;
@@ -11,7 +12,7 @@ import java.time.LocalDate;
 @Builder
 public class InternationalConferenceRequestDTO {
 
-    @NotBlank(message = "Tên hội nghị không được để trống")
+    @NotBlank(message = MessageConstants.VAL_CONFERENCE_NAME_REQUIRED)
     private String conferenceName;
 
     private LocalDate submissionDeadline;

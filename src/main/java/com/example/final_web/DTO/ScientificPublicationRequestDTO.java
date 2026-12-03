@@ -1,5 +1,6 @@
 package com.example.final_web.dto;
 
+import com.example.final_web.common.MessageConstants;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 import java.math.BigDecimal;
@@ -12,7 +13,7 @@ import java.time.LocalDate;
 @Builder
 public class ScientificPublicationRequestDTO {
 
-    @NotBlank(message = "Tên bài báo / công bố không được để trống")
+    @NotBlank(message = MessageConstants.VAL_PUB_TITLE_REQUIRED)
     private String title;
 
     private Integer authorCount;

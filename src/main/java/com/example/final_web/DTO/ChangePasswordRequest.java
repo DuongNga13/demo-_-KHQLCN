@@ -1,5 +1,6 @@
 package com.example.final_web.dto;
 
+import com.example.final_web.common.MessageConstants;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
@@ -11,16 +12,16 @@ import lombok.*;
 @Builder
 public class ChangePasswordRequest {
 
-    @NotBlank(message = "Tên đăng nhập không được để trống")
+    @NotBlank(message = MessageConstants.VAL_USERNAME_REQUIRED)
     private String username;
 
-    @NotBlank(message = "Mật khẩu hiện tại không được để trống")
+    @NotBlank(message = MessageConstants.VAL_OLD_PASSWORD_REQUIRED)
     private String oldPassword;
 
-    @NotBlank(message = "Mật khẩu mới không được để trống")
-    @Size(min = 6, max = 100, message = "Mật khẩu mới phải có từ 6 đến 100 ký tự")
+    @NotBlank(message = MessageConstants.VAL_NEW_PASSWORD_REQUIRED)
+    @Size(min = 6, max = 100, message = MessageConstants.VAL_NEW_PASSWORD_SIZE)
     private String newPassword;
 
-    @NotBlank(message = "Xác nhận mật khẩu không được để trống")
+    @NotBlank(message = MessageConstants.VAL_CONFIRM_PASSWORD_REQUIRED)
     private String confirmPassword;
 }

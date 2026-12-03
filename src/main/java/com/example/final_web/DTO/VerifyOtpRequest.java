@@ -1,5 +1,6 @@
 package com.example.final_web.dto;
 
+import com.example.final_web.common.MessageConstants;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
@@ -11,10 +12,10 @@ import lombok.*;
 @Builder
 public class VerifyOtpRequest {
 
-    @NotBlank(message = "Tên tài khoản không được để trống")
+    @NotBlank(message = MessageConstants.VAL_ACCOUNT_REQUIRED)
     private String username;
 
-    @NotBlank(message = "Mã OTP không được để trống")
-    @Size(min = 5, max = 6, message = "Mã OTP phải có 5 hoặc 6 chữ số")
+    @NotBlank(message = MessageConstants.VAL_OTP_REQUIRED)
+    @Size(min = 5, max = 6, message = MessageConstants.VAL_OTP_SIZE)
     private String otpCode;
 }

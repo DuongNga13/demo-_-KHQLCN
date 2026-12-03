@@ -1,5 +1,6 @@
 package com.example.final_web.dto;
 
+import com.example.final_web.common.MessageConstants;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -13,21 +14,21 @@ import lombok.*;
 @Builder
 public class UpdateProfileRequest {
 
-    @NotBlank(message = "Tên đăng nhập không được để trống")
+    @NotBlank(message = MessageConstants.VAL_USERNAME_REQUIRED)
     private String username;
 
-    @NotBlank(message = "Họ và tên không được để trống")
-    @Size(max = 100, message = "Họ và tên tối đa 100 ký tự")
+    @NotBlank(message = MessageConstants.VAL_FULLNAME_REQUIRED)
+    @Size(max = 100, message = MessageConstants.VAL_FULLNAME_MAX)
     private String fullName;
 
-    @NotBlank(message = "Email không được để trống")
-    @Email(message = "Email không đúng định dạng")
-    @Size(max = 100, message = "Email tối đa 100 ký tự")
+    @NotBlank(message = MessageConstants.VAL_EMAIL_REQUIRED)
+    @Email(message = MessageConstants.VAL_EMAIL_INVALID)
+    @Size(max = 100, message = MessageConstants.VAL_EMAIL_MAX)
     private String email;
 
-    @Pattern(regexp = "^$|^(0|\\+84)[0-9]{9,10}$", message = "Số điện thoại không đúng định dạng")
+    @Pattern(regexp = "^$|^(0|\\+84)[0-9]{9,10}$", message = MessageConstants.VAL_PHONE_INVALID)
     private String phone;
 
-    @Size(max = 100, message = "Đơn vị công tác tối đa 100 ký tự")
+    @Size(max = 100, message = MessageConstants.VAL_DEPARTMENT_MAX)
     private String department;
 }

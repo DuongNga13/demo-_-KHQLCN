@@ -1,5 +1,6 @@
 package com.example.final_web.dto;
 
+import com.example.final_web.common.MessageConstants;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
@@ -11,16 +12,16 @@ import lombok.*;
 @Builder
 public class ResetPasswordRequest {
 
-    @NotBlank(message = "Tên tài khoản không được để trống")
+    @NotBlank(message = MessageConstants.VAL_ACCOUNT_REQUIRED)
     private String username;
 
-    @NotBlank(message = "Mã xác thực OTP không được để trống")
+    @NotBlank(message = MessageConstants.VAL_OTP_REQUIRED)
     private String otpCode;
 
-    @NotBlank(message = "Mật khẩu mới không được để trống")
-    @Size(min = 6, message = "Mật khẩu phải từ 6 ký tự trở lên")
+    @NotBlank(message = MessageConstants.VAL_NEW_PASSWORD_REQUIRED)
+    @Size(min = 6, message = MessageConstants.VAL_NEW_PASSWORD_MIN)
     private String newPassword;
 
-    @NotBlank(message = "Xác nhận mật khẩu không được để trống")
+    @NotBlank(message = MessageConstants.VAL_CONFIRM_PASSWORD_REQUIRED)
     private String confirmPassword;
 }

@@ -46,16 +46,7 @@ public class CourseServiceImpl implements CourseService {
     @Override
     @Transactional(readOnly = true)
     public CourseResponseDTO getCourseByCode(String courseCode) {
-        if (courseCode == null || courseCode.trim().isEmpty()) {
-            throw new ResourceNotFoundException(MessageConstants.ERR_DT_005);
-        }
-        Course course = courseCrudDao.findById(courseCode)
-                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.ERR_EDU_003 + ": " + courseCode));
-
-        if (Boolean.TRUE.equals(course.getIsDeleted())) {
-            throw new ResourceNotFoundException("Môn học với mã " + courseCode + " đã bị xóa khỏi hệ thống.");
-        }
-        return Course.toDTO(course);
+        return Course.toDTO(findActiveCourse(courseCode));
     }
 
     @Override
@@ -73,35 +64,28 @@ public class CourseServiceImpl implements CourseService {
 
     @Override
     public CourseResponseDTO updateCourse(String courseCode, CourseRequestDTO request) {
-        if (courseCode == null || courseCode.trim().isEmpty()) {
-            throw new ResourceNotFoundException(MessageConstants.ERR_DT_006);
-        }
-        Course course = courseCrudDao.findById(courseCode)
-                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.ERR_EDU_003 + ": " + courseCode));
-
-        if (Boolean.TRUE.equals(course.getIsDeleted())) {
-            throw new ResourceNotFoundException(MessageConstants.ERR_DT_007);
-        }
-
+        Course course = findActiveCourse(courseCode);
         Course.updateEntity(course, request);
         return Course.toDTO(courseCrudDao.save(course));
     }
 
     @Override
     public void deleteCourse(String courseCode) {
+        Course course = findActiveCourse(courseCode);
+        course.setIsDeleted(Boolean.TRUE);
+        courseCrudDao.save(course);
+    }
+
+    private Course findActiveCourse(String courseCode) {
         if (courseCode == null || courseCode.trim().isEmpty()) {
             throw new ResourceNotFoundException(MessageConstants.ERR_DT_006);
         }
         Course course = courseCrudDao.findById(courseCode)
-                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.ERR_EDU_003 + ": " + courseCode));
-
+                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_EDU_003, courseCode)));
         if (Boolean.TRUE.equals(course.getIsDeleted())) {
-            throw new ResourceNotFoundException("Môn học với mã " + courseCode + " đã bị xóa trước đó.");
+            throw new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_DT_007, courseCode));
         }
-
-        // Soft Delete (Xóa mềm)
-        course.setIsDeleted(Boolean.TRUE);
-        courseCrudDao.save(course);
+        return course;
     }
 
     @Override

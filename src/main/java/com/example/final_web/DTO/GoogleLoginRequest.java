@@ -1,5 +1,6 @@
 package com.example.final_web.dto;
 
+import com.example.final_web.common.MessageConstants;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Size;
 import lombok.*;
@@ -11,13 +12,13 @@ import lombok.*;
 @Builder
 public class GoogleLoginRequest {
 
-    @Email(message = "Email Google không đúng định dạng")
+    @Email(message = MessageConstants.VAL_EMAIL_INVALID)
     private String email;
 
-    @Size(max = 20, message = "Vai trò tối đa 20 ký tự")
+    @Size(max = 20, message = MessageConstants.VAL_ROLE_MAX)
     private String role;
 
-    @Size(max = 100, message = "Họ và tên tối đa 100 ký tự")
+    @Size(max = 100, message = MessageConstants.VAL_FULLNAME_MAX)
     private String fullName;
 
     private String idToken;

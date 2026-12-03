@@ -51,16 +51,7 @@ public class StudentServiceImpl implements StudentService {
     @Override
     @Transactional(readOnly = true)
     public StudentResponseDTO getStudentByCode(String studentCode) {
-        if (studentCode == null || studentCode.trim().isEmpty()) {
-            throw new ResourceNotFoundException("Mã sinh viên không được để trống.");
-        }
-        Student student = studentCrudDao.findById(studentCode)
-                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.ERR_EDU_001 + ": " + studentCode));
-
-        if (Boolean.TRUE.equals(student.getIsDeleted())) {
-            throw new ResourceNotFoundException("Sinh viên với mã " + studentCode + " đã bị xóa khỏi hệ thống.");
-        }
-        return Student.toDTO(student);
+        return Student.toDTO(findActiveStudent(studentCode));
     }
 
     @Override
@@ -68,16 +59,10 @@ public class StudentServiceImpl implements StudentService {
         if (studentCrudDao.existsById(request.getStudentCode())) {
             Student existing = studentCrudDao.findById(request.getStudentCode()).orElse(null);
             if (existing != null && !Boolean.TRUE.equals(existing.getIsDeleted())) {
-                throw new DuplicateResourceException(MessageConstants.ERR_EDU_002 + " (Mã sinh viên '" + request.getStudentCode() + "' đã tồn tại)");
+                throw new DuplicateResourceException(MessageConstants.withId(MessageConstants.ERR_EDU_002, request.getStudentCode()));
             }
         }
-        User user = userCrudDao.findById(request.getUserId())
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng liên kết với ID: " + request.getUserId()));
-
-        if (Boolean.TRUE.equals(user.getIsDeleted())) {
-            throw new ResourceNotFoundException("Người dùng liên kết với ID " + request.getUserId() + " đã bị xóa.");
-        }
-
+        User user = findActiveUser(request.getUserId());
         Student student = Student.toEntity(request, user);
         student.setIsDeleted(Boolean.FALSE);
         return Student.toDTO(studentCrudDao.save(student));
@@ -85,42 +70,40 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public StudentResponseDTO updateStudent(String studentCode, StudentRequestDTO request) {
-        if (studentCode == null || studentCode.trim().isEmpty()) {
-            throw new ResourceNotFoundException("Mã sinh viên không được để trống.");
-        }
-        Student student = studentCrudDao.findById(studentCode)
-                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.ERR_EDU_001 + ": " + studentCode));
-
-        if (Boolean.TRUE.equals(student.getIsDeleted())) {
-            throw new ResourceNotFoundException("Sinh viên với mã " + studentCode + " đã bị xóa, không thể cập nhật.");
-        }
-
-        User user = null;
-        if (request.getUserId() != null) {
-            user = userCrudDao.findById(request.getUserId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng với ID: " + request.getUserId()));
-            if (Boolean.TRUE.equals(user.getIsDeleted())) {
-                throw new ResourceNotFoundException("Người dùng liên kết với ID " + request.getUserId() + " đã bị xóa.");
-            }
-        }
+        Student student = findActiveStudent(studentCode);
+        User user = request.getUserId() != null ? findActiveUser(request.getUserId()) : null;
         Student.updateEntity(student, request, user);
         return Student.toDTO(studentCrudDao.save(student));
     }
 
     @Override
     public void deleteStudent(String studentCode) {
-        if (studentCode == null || studentCode.trim().isEmpty()) {
-            throw new ResourceNotFoundException("Mã sinh viên không được để trống.");
-        }
-        Student student = studentCrudDao.findById(studentCode)
-                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.ERR_EDU_001 + ": " + studentCode));
-
-        if (Boolean.TRUE.equals(student.getIsDeleted())) {
-            throw new ResourceNotFoundException("Sinh viên với mã " + studentCode + " đã bị xóa trước đó.");
-        }
-
-        // Soft Delete (Xóa mềm)
+        Student student = findActiveStudent(studentCode);
         student.setIsDeleted(Boolean.TRUE);
         studentCrudDao.save(student);
+    }
+
+    private Student findActiveStudent(String studentCode) {
+        if (studentCode == null || studentCode.trim().isEmpty()) {
+            throw new ResourceNotFoundException(MessageConstants.ERR_COMMON_ID_REQUIRED);
+        }
+        Student student = studentCrudDao.findById(studentCode)
+                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_EDU_001, studentCode)));
+        if (Boolean.TRUE.equals(student.getIsDeleted())) {
+            throw new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_EDU_STUDENT_DELETED_CODE, studentCode));
+        }
+        return student;
+    }
+
+    private User findActiveUser(Integer userId) {
+        if (userId == null) {
+            throw new ResourceNotFoundException(MessageConstants.ERR_COMMON_ID_REQUIRED);
+        }
+        User user = userCrudDao.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_USER_NOT_FOUND_ID, userId)));
+        if (Boolean.TRUE.equals(user.getIsDeleted())) {
+            throw new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_USER_DELETED_ID, userId));
+        }
+        return user;
     }
 }

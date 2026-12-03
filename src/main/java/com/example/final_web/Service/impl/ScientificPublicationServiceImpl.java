@@ -53,94 +53,67 @@ public class ScientificPublicationServiceImpl implements ScientificPublicationSe
     @Override
     @Transactional(readOnly = true)
     public ScientificPublicationResponseDTO getPublicationById(Integer publicationId) {
-        if (publicationId == null) {
-            throw new ResourceNotFoundException("ID bài báo / công bố không được để trống.");
-        }
-        ScientificPublication pub = publicationCrudDao.findById(publicationId)
-                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.ERR_PUB_001 + ": " + publicationId));
-
-        if (Boolean.TRUE.equals(pub.getIsDeleted())) {
-            throw new ResourceNotFoundException("Công bố khoa học với ID " + publicationId + " đã bị xóa khỏi hệ thống.");
-        }
-        return ScientificPublication.toDTO(pub);
+        return ScientificPublication.toDTO(findActivePublication(publicationId));
     }
 
     @Override
     public ScientificPublicationResponseDTO createPublication(ScientificPublicationRequestDTO request) {
         if (request.getTitle() != null && !request.getTitle().trim().isEmpty()) {
             if (publicationRepository.existsByTitle(request.getTitle().trim())) {
-                throw new DuplicateResourceException("Công bố khoa học / bài báo với tiêu đề '" + request.getTitle() + "' đã tồn tại.");
+                throw new DuplicateResourceException(MessageConstants.ERR_PUB_DUPLICATE);
             }
         }
 
-        ResearchProject project = null;
-        if (request.getProjectId() != null) {
-            project = projectCrudDao.findById(request.getProjectId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đề tài liên kết với ID: " + request.getProjectId()));
-            if (Boolean.TRUE.equals(project.getIsDeleted())) {
-                throw new ResourceNotFoundException("Đề tài liên kết với ID " + request.getProjectId() + " đã bị xóa.");
-            }
-        }
+        ResearchProject project = findActiveProjectIfPresent(request.getProjectId());
         ScientificPublication pub = ScientificPublication.toEntity(request, project);
         pub.setIsDeleted(Boolean.FALSE);
-
-        // Quy tắc BA: có file minh chứng thì "Đã cập nhật", chưa có thì "Cần bổ sung"
-        if (pub.getEvidenceFileUrl() != null && !pub.getEvidenceFileUrl().trim().isEmpty()) {
-            pub.setStatus("Đã cập nhật");
-        } else {
-            pub.setStatus("Cần bổ sung");
-        }
+        pub.setStatus((pub.getEvidenceFileUrl() != null && !pub.getEvidenceFileUrl().trim().isEmpty())
+                ? "Đã cập nhật" : "Cần bổ sung");
 
         return ScientificPublication.toDTO(publicationCrudDao.save(pub));
     }
 
     @Override
     public ScientificPublicationResponseDTO updatePublication(Integer publicationId, ScientificPublicationRequestDTO request) {
-        if (publicationId == null) {
-            throw new ResourceNotFoundException("ID bài báo / công bố không được để trống.");
-        }
-        ScientificPublication pub = publicationCrudDao.findById(publicationId)
-                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.ERR_PUB_001 + ": " + publicationId));
-
-        if (Boolean.TRUE.equals(pub.getIsDeleted())) {
-            throw new ResourceNotFoundException("Công bố khoa học với ID " + publicationId + " đã bị xóa, không thể cập nhật.");
-        }
-
-        ResearchProject project = null;
-        if (request.getProjectId() != null) {
-            project = projectCrudDao.findById(request.getProjectId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đề tài liên kết với ID: " + request.getProjectId()));
-            if (Boolean.TRUE.equals(project.getIsDeleted())) {
-                throw new ResourceNotFoundException("Đề tài liên kết với ID " + request.getProjectId() + " đã bị xóa.");
-            }
-        }
+        ScientificPublication pub = findActivePublication(publicationId);
+        ResearchProject project = findActiveProjectIfPresent(request.getProjectId());
         ScientificPublication.updateEntity(pub, request, project);
 
-        // Quy tắc BA: cập nhật trạng thái minh chứng
-        if (pub.getEvidenceFileUrl() != null && !pub.getEvidenceFileUrl().trim().isEmpty()) {
-            pub.setStatus("Đã cập nhật");
-        } else {
-            pub.setStatus("Cần bổ sung");
-        }
+        pub.setStatus((pub.getEvidenceFileUrl() != null && !pub.getEvidenceFileUrl().trim().isEmpty())
+                ? "Đã cập nhật" : "Cần bổ sung");
 
         return ScientificPublication.toDTO(publicationCrudDao.save(pub));
     }
 
     @Override
     public void deletePublication(Integer publicationId) {
-        if (publicationId == null) {
-            throw new ResourceNotFoundException("ID bài báo / công bố không được để trống.");
-        }
-        ScientificPublication pub = publicationCrudDao.findById(publicationId)
-                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.ERR_PUB_001 + ": " + publicationId));
-
-        if (Boolean.TRUE.equals(pub.getIsDeleted())) {
-            throw new ResourceNotFoundException("Công bố khoa học với ID " + publicationId + " đã bị xóa trước đó.");
-        }
-
-        // Soft Delete (Xóa mềm)
+        ScientificPublication pub = findActivePublication(publicationId);
         pub.setIsDeleted(Boolean.TRUE);
         pub.setStatus("Đã xóa");
         publicationCrudDao.save(pub);
+    }
+
+    private ScientificPublication findActivePublication(Integer publicationId) {
+        if (publicationId == null) {
+            throw new ResourceNotFoundException(MessageConstants.ERR_COMMON_ID_REQUIRED);
+        }
+        ScientificPublication pub = publicationCrudDao.findById(publicationId)
+                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_PUB_001, publicationId)));
+        if (Boolean.TRUE.equals(pub.getIsDeleted())) {
+            throw new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_PUB_DELETED_ID, publicationId));
+        }
+        return pub;
+    }
+
+    private ResearchProject findActiveProjectIfPresent(Integer projectId) {
+        if (projectId == null) {
+            return null;
+        }
+        ResearchProject project = projectCrudDao.findById(projectId)
+                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_DT_001, projectId)));
+        if (Boolean.TRUE.equals(project.getIsDeleted())) {
+            throw new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_DT_DELETED_ID, projectId));
+        }
+        return project;
     }
 }

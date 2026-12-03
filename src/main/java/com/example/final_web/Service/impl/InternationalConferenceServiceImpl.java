@@ -45,23 +45,14 @@ public class InternationalConferenceServiceImpl implements InternationalConferen
     @Override
     @Transactional(readOnly = true)
     public InternationalConferenceResponseDTO getConferenceById(Integer conferenceId) {
-        if (conferenceId == null) {
-            throw new ResourceNotFoundException("ID hội thảo quốc tế không được để trống.");
-        }
-        InternationalConference conf = conferenceCrudDao.findById(conferenceId)
-                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.ERR_CONF_001 + ": " + conferenceId));
-
-        if (Boolean.TRUE.equals(conf.getIsDeleted())) {
-            throw new ResourceNotFoundException("Hội thảo quốc tế với ID " + conferenceId + " đã bị xóa khỏi hệ thống.");
-        }
-        return InternationalConference.toDTO(conf);
+        return InternationalConference.toDTO(findActiveConference(conferenceId));
     }
 
     @Override
     public InternationalConferenceResponseDTO createConference(InternationalConferenceRequestDTO request) {
         if (request.getConferenceName() != null && request.getStartDate() != null) {
             if (conferenceRepository.existsByNameAndStartDate(request.getConferenceName().trim(), request.getStartDate())) {
-                throw new DuplicateResourceException("Hội thảo quốc tế '" + request.getConferenceName() + "' tổ chức vào ngày " + request.getStartDate() + " đã tồn tại.");
+                throw new DuplicateResourceException(MessageConstants.ERR_CONF_DUPLICATE);
             }
         }
         InternationalConference conf = InternationalConference.toEntity(request);
@@ -71,35 +62,28 @@ public class InternationalConferenceServiceImpl implements InternationalConferen
 
     @Override
     public InternationalConferenceResponseDTO updateConference(Integer conferenceId, InternationalConferenceRequestDTO request) {
-        if (conferenceId == null) {
-            throw new ResourceNotFoundException("ID hội thảo quốc tế không được để trống.");
-        }
-        InternationalConference conf = conferenceCrudDao.findById(conferenceId)
-                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.ERR_CONF_001 + ": " + conferenceId));
-
-        if (Boolean.TRUE.equals(conf.getIsDeleted())) {
-            throw new ResourceNotFoundException("Hội thảo quốc tế với ID " + conferenceId + " đã bị xóa, không thể cập nhật.");
-        }
-
+        InternationalConference conf = findActiveConference(conferenceId);
         InternationalConference.updateEntity(conf, request);
         return InternationalConference.toDTO(conferenceCrudDao.save(conf));
     }
 
     @Override
     public void deleteConference(Integer conferenceId) {
-        if (conferenceId == null) {
-            throw new ResourceNotFoundException("ID hội thảo quốc tế không được để trống.");
-        }
-        InternationalConference conf = conferenceCrudDao.findById(conferenceId)
-                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.ERR_CONF_001 + ": " + conferenceId));
-
-        if (Boolean.TRUE.equals(conf.getIsDeleted())) {
-            throw new ResourceNotFoundException("Hội thảo quốc tế với ID " + conferenceId + " đã bị xóa trước đó.");
-        }
-
-        // Soft Delete (Xóa mềm)
+        InternationalConference conf = findActiveConference(conferenceId);
         conf.setIsDeleted(Boolean.TRUE);
         conf.setResolutionStatus("Đã xóa");
         conferenceCrudDao.save(conf);
+    }
+
+    private InternationalConference findActiveConference(Integer conferenceId) {
+        if (conferenceId == null) {
+            throw new ResourceNotFoundException(MessageConstants.ERR_COMMON_ID_REQUIRED);
+        }
+        InternationalConference conf = conferenceCrudDao.findById(conferenceId)
+                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_CONF_001, conferenceId)));
+        if (Boolean.TRUE.equals(conf.getIsDeleted())) {
+            throw new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_CONF_DELETED_ID, conferenceId));
+        }
+        return conf;
     }
 }

@@ -1,5 +1,6 @@
 package com.example.final_web.dto;
 
+import com.example.final_web.common.MessageConstants;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
@@ -13,17 +14,17 @@ import java.time.LocalDate;
 @Builder
 public class GuidanceAssignmentRequestDTO {
 
-    @NotNull(message = "Giảng viên hướng dẫn không được để trống")
+    @NotNull(message = MessageConstants.VAL_ADVISOR_REQUIRED)
     private Integer advisorId;
 
-    @NotBlank(message = "Mã sinh viên không được để trống")
+    @NotBlank(message = MessageConstants.VAL_STUDENT_CODE_REQUIRED)
     private String studentCode;
 
     private Integer projectId;
 
     private String courseCode;
 
-    @NotBlank(message = "Loại hướng dẫn không được để trống")
+    @NotBlank(message = MessageConstants.VAL_GUIDANCE_TYPE_REQUIRED)
     private String guidanceType; // Hướng dẫn Cao học, Hướng dẫn Đại học
 
     private String topicTitle; // Tên luận văn / Đồ án

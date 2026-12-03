@@ -2,6 +2,7 @@ package com.example.final_web.service.impl;
 import com.example.final_web.dao.UserCrudDao;
 import com.example.final_web.dao.UpcomingTaskCrudDao;
 
+import com.example.final_web.common.MessageConstants;
 import com.example.final_web.common.PageResponse;
 import com.example.final_web.common.exception.ResourceNotFoundException;
 import com.example.final_web.repository.*;
@@ -99,14 +100,7 @@ public class DashboardServiceImpl implements DashboardService {
 
     @Override
     public UpcomingTaskResponseDTO createUpcomingTask(UpcomingTaskRequestDTO request) {
-        User assignedTo = null;
-        if (request.getAssignedToId() != null) {
-            assignedTo = userCrudDao.findById(request.getAssignedToId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người phụ trách với ID: " + request.getAssignedToId()));
-            if (Boolean.TRUE.equals(assignedTo.getIsDeleted())) {
-                throw new ResourceNotFoundException("Người phụ trách với ID " + request.getAssignedToId() + " đã bị xóa.");
-            }
-        }
+        User assignedTo = findActiveUserIfPresent(request.getAssignedToId());
         UpcomingTask task = UpcomingTask.toEntity(request, assignedTo);
         task.setIsDeleted(Boolean.FALSE);
         return UpcomingTask.toDTO(taskCrudDao.save(task));
@@ -114,43 +108,41 @@ public class DashboardServiceImpl implements DashboardService {
 
     @Override
     public UpcomingTaskResponseDTO updateUpcomingTask(Integer taskId, UpcomingTaskRequestDTO request) {
-        if (taskId == null) {
-            throw new ResourceNotFoundException("ID công việc không được để trống.");
-        }
-        UpcomingTask task = taskCrudDao.findById(taskId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy công việc với ID: " + taskId));
-
-        if (Boolean.TRUE.equals(task.getIsDeleted())) {
-            throw new ResourceNotFoundException("Công việc với ID " + taskId + " đã bị xóa, không thể cập nhật.");
-        }
-
-        User assignedTo = null;
-        if (request.getAssignedToId() != null) {
-            assignedTo = userCrudDao.findById(request.getAssignedToId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người phụ trách với ID: " + request.getAssignedToId()));
-            if (Boolean.TRUE.equals(assignedTo.getIsDeleted())) {
-                throw new ResourceNotFoundException("Người phụ trách với ID " + request.getAssignedToId() + " đã bị xóa.");
-            }
-        }
+        UpcomingTask task = findActiveTask(taskId);
+        User assignedTo = findActiveUserIfPresent(request.getAssignedToId());
         UpcomingTask.updateEntity(task, request, assignedTo);
         return UpcomingTask.toDTO(taskCrudDao.save(task));
     }
 
     @Override
     public void deleteUpcomingTask(Integer taskId) {
-        if (taskId == null) {
-            throw new ResourceNotFoundException("ID công việc không được để trống.");
-        }
-        UpcomingTask task = taskCrudDao.findById(taskId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy công việc với ID: " + taskId));
-
-        if (Boolean.TRUE.equals(task.getIsDeleted())) {
-            throw new ResourceNotFoundException("Công việc với ID " + taskId + " đã bị xóa trước đó.");
-        }
-
-        // Soft Delete (Xóa mềm)
+        UpcomingTask task = findActiveTask(taskId);
         task.setIsDeleted(Boolean.TRUE);
         task.setStatus("Đã xóa");
         taskCrudDao.save(task);
+    }
+
+    private UpcomingTask findActiveTask(Integer taskId) {
+        if (taskId == null) {
+            throw new ResourceNotFoundException(MessageConstants.ERR_COMMON_ID_REQUIRED);
+        }
+        UpcomingTask task = taskCrudDao.findById(taskId)
+                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_TASK_001, taskId)));
+        if (Boolean.TRUE.equals(task.getIsDeleted())) {
+            throw new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_TASK_DELETED_ID, taskId));
+        }
+        return task;
+    }
+
+    private User findActiveUserIfPresent(Integer userId) {
+        if (userId == null) {
+            return null;
+        }
+        User user = userCrudDao.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_USER_NOT_FOUND_ID, userId)));
+        if (Boolean.TRUE.equals(user.getIsDeleted())) {
+            throw new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_USER_DELETED_ID, userId));
+        }
+        return user;
     }
 }

@@ -72,40 +72,24 @@ public class GuidanceAssignmentServiceImpl implements GuidanceAssignmentService 
     @Override
     @Transactional(readOnly = true)
     public GuidanceAssignmentResponseDTO getGuidanceById(Integer assignmentId) {
-        if (assignmentId == null) {
-            throw new ResourceNotFoundException("ID phân công hướng dẫn không được để trống.");
-        }
-        GuidanceAssignment assignment = guidanceCrudDao.findById(assignmentId)
-                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.ERR_EDU_005 + ": " + assignmentId));
-
-        if (Boolean.TRUE.equals(assignment.getIsDeleted())) {
-            throw new ResourceNotFoundException("Phân công hướng dẫn với ID " + assignmentId + " đã bị xóa khỏi hệ thống.");
-        }
-        return GuidanceAssignment.toDTO(assignment);
+        return GuidanceAssignment.toDTO(findActiveGuidance(assignmentId));
     }
 
     @Override
     public GuidanceAssignmentResponseDTO createGuidance(GuidanceAssignmentRequestDTO request) {
         if (request.getStudentCode() != null && request.getTopicTitle() != null) {
             if (guidanceRepository.existsByStudentCodeAndTopicTitle(request.getStudentCode(), request.getTopicTitle())) {
-                throw new DuplicateResourceException("Phân công hướng dẫn cho sinh viên " + request.getStudentCode() + " với đề tài '" + request.getTopicTitle() + "' đã tồn tại.");
+                throw new DuplicateResourceException(MessageConstants.ERR_EDU_006);
             }
         }
 
-        User advisor;
-        if (request.getAdvisorId() != null) {
-            advisor = userCrudDao.findById(request.getAdvisorId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy giảng viên với ID: " + request.getAdvisorId()));
-            if (Boolean.TRUE.equals(advisor.getIsDeleted())) {
-                throw new ResourceNotFoundException("Giảng viên với ID " + request.getAdvisorId() + " đã bị xóa khỏi hệ thống.");
-            }
-        } else {
-            advisor = userRepository.findAll().stream()
+        User advisor = (request.getAdvisorId() != null)
+                ? findActiveLecturer(request.getAdvisorId())
+                : userRepository.findAll().stream()
                     .filter(u -> !Boolean.TRUE.equals(u.getIsDeleted()) && !"Student".equalsIgnoreCase(u.getRole()))
                     .findFirst()
                     .orElseGet(() -> userRepository.findAll().stream().findFirst()
-                            .orElseThrow(() -> new ResourceNotFoundException("Chưa có dữ liệu giảng viên trong hệ thống.")));
-        }
+                            .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.ERR_SYS_004)));
 
         String studentCode = (request.getStudentCode() != null && !request.getStudentCode().isBlank())
                 ? request.getStudentCode().trim()
@@ -129,26 +113,11 @@ public class GuidanceAssignmentServiceImpl implements GuidanceAssignmentService 
                 student = studentCrudDao.save(student);
             }
         } else if (Boolean.TRUE.equals(student.getIsDeleted())) {
-            throw new ResourceNotFoundException("Sinh viên với mã " + studentCode + " đã bị xóa khỏi hệ thống.");
+            throw new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_EDU_STUDENT_DELETED_CODE, studentCode));
         }
 
-        ResearchProject project = null;
-        if (request.getProjectId() != null) {
-            project = projectCrudDao.findById(request.getProjectId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đề tài nghiên cứu với ID: " + request.getProjectId()));
-            if (Boolean.TRUE.equals(project.getIsDeleted())) {
-                throw new ResourceNotFoundException("Đề tài nghiên cứu với ID " + request.getProjectId() + " đã bị xóa.");
-            }
-        }
-
-        Course course = null;
-        if (request.getCourseCode() != null && !request.getCourseCode().isEmpty()) {
-            course = courseCrudDao.findById(request.getCourseCode())
-                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy môn học với mã: " + request.getCourseCode()));
-            if (Boolean.TRUE.equals(course.getIsDeleted())) {
-                throw new ResourceNotFoundException("Môn học với mã " + request.getCourseCode() + " đã bị xóa.");
-            }
-        }
+        ResearchProject project = findActiveProjectIfPresent(request.getProjectId());
+        Course course = findActiveCourseIfPresent(request.getCourseCode());
 
         GuidanceAssignment assignment = GuidanceAssignment.toEntity(request, advisor, student, project, course);
         assignment.setIsDeleted(Boolean.FALSE);
@@ -157,50 +126,19 @@ public class GuidanceAssignmentServiceImpl implements GuidanceAssignmentService 
 
     @Override
     public GuidanceAssignmentResponseDTO updateGuidance(Integer assignmentId, GuidanceAssignmentRequestDTO request) {
-        if (assignmentId == null) {
-            throw new ResourceNotFoundException("ID phân công hướng dẫn không được để trống.");
-        }
-        GuidanceAssignment assignment = guidanceCrudDao.findById(assignmentId)
-                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.ERR_EDU_005 + ": " + assignmentId));
-
-        if (Boolean.TRUE.equals(assignment.getIsDeleted())) {
-            throw new ResourceNotFoundException("Phân công hướng dẫn với ID " + assignmentId + " đã bị xóa, không thể cập nhật.");
-        }
-
-        User advisor = null;
-        if (request.getAdvisorId() != null) {
-            advisor = userCrudDao.findById(request.getAdvisorId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy giảng viên với ID: " + request.getAdvisorId()));
-            if (Boolean.TRUE.equals(advisor.getIsDeleted())) {
-                throw new ResourceNotFoundException("Giảng viên với ID " + request.getAdvisorId() + " đã bị xóa.");
-            }
-        }
+        GuidanceAssignment assignment = findActiveGuidance(assignmentId);
+        User advisor = (request.getAdvisorId() != null) ? findActiveLecturer(request.getAdvisorId()) : null;
 
         Student student = null;
         if (request.getStudentCode() != null && !request.getStudentCode().isBlank()) {
             student = studentCrudDao.findById(request.getStudentCode()).orElse(null);
             if (student != null && Boolean.TRUE.equals(student.getIsDeleted())) {
-                throw new ResourceNotFoundException("Sinh viên với mã " + request.getStudentCode() + " đã bị xóa.");
+                throw new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_EDU_STUDENT_DELETED_CODE, request.getStudentCode()));
             }
         }
 
-        ResearchProject project = null;
-        if (request.getProjectId() != null) {
-            project = projectCrudDao.findById(request.getProjectId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đề tài với ID: " + request.getProjectId()));
-            if (Boolean.TRUE.equals(project.getIsDeleted())) {
-                throw new ResourceNotFoundException("Đề tài với ID " + request.getProjectId() + " đã bị xóa.");
-            }
-        }
-
-        Course course = null;
-        if (request.getCourseCode() != null && !request.getCourseCode().isEmpty()) {
-            course = courseCrudDao.findById(request.getCourseCode())
-                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy môn học với mã: " + request.getCourseCode()));
-            if (Boolean.TRUE.equals(course.getIsDeleted())) {
-                throw new ResourceNotFoundException("Môn học với mã " + request.getCourseCode() + " đã bị xóa.");
-            }
-        }
+        ResearchProject project = findActiveProjectIfPresent(request.getProjectId());
+        Course course = findActiveCourseIfPresent(request.getCourseCode());
 
         GuidanceAssignment.updateEntity(assignment, request, advisor, student, project, course);
         return GuidanceAssignment.toDTO(guidanceCrudDao.save(assignment));
@@ -208,19 +146,50 @@ public class GuidanceAssignmentServiceImpl implements GuidanceAssignmentService 
 
     @Override
     public void deleteGuidance(Integer assignmentId) {
-        if (assignmentId == null) {
-            throw new ResourceNotFoundException("ID phân công hướng dẫn không được để trống.");
-        }
-        GuidanceAssignment assignment = guidanceCrudDao.findById(assignmentId)
-                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.ERR_EDU_005 + ": " + assignmentId));
-
-        if (Boolean.TRUE.equals(assignment.getIsDeleted())) {
-            throw new ResourceNotFoundException("Phân công hướng dẫn với ID " + assignmentId + " đã bị xóa trước đó.");
-        }
-
-        // Soft Delete (Xóa mềm)
+        GuidanceAssignment assignment = findActiveGuidance(assignmentId);
         assignment.setIsDeleted(Boolean.TRUE);
         assignment.setStatus("Đã xóa");
         guidanceCrudDao.save(assignment);
+    }
+
+    private GuidanceAssignment findActiveGuidance(Integer assignmentId) {
+        if (assignmentId == null) {
+            throw new ResourceNotFoundException(MessageConstants.ERR_COMMON_ID_REQUIRED);
+        }
+        GuidanceAssignment assignment = guidanceCrudDao.findById(assignmentId)
+                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_EDU_005, assignmentId)));
+        if (Boolean.TRUE.equals(assignment.getIsDeleted())) {
+            throw new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_EDU_GUIDANCE_DELETED_ID, assignmentId));
+        }
+        return assignment;
+    }
+
+    private User findActiveLecturer(Integer advisorId) {
+        User advisor = userCrudDao.findById(advisorId)
+                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_EDU_007, advisorId)));
+        if (Boolean.TRUE.equals(advisor.getIsDeleted())) {
+            throw new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_USER_DELETED_ID, advisorId));
+        }
+        return advisor;
+    }
+
+    private ResearchProject findActiveProjectIfPresent(Integer projectId) {
+        if (projectId == null) return null;
+        ResearchProject project = projectCrudDao.findById(projectId)
+                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_DT_001, projectId)));
+        if (Boolean.TRUE.equals(project.getIsDeleted())) {
+            throw new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_DT_DELETED_ID, projectId));
+        }
+        return project;
+    }
+
+    private Course findActiveCourseIfPresent(String courseCode) {
+        if (courseCode == null || courseCode.isEmpty()) return null;
+        Course course = courseCrudDao.findById(courseCode)
+                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_EDU_003, courseCode)));
+        if (Boolean.TRUE.equals(course.getIsDeleted())) {
+            throw new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_DT_007, courseCode));
+        }
+        return course;
     }
 }

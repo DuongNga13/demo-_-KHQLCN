@@ -55,16 +55,7 @@ public class ResearchProjectServiceImpl implements ResearchProjectService {
     @Override
     @Transactional(readOnly = true)
     public ResearchProjectResponseDTO getProjectById(Integer projectId) {
-        if (projectId == null) {
-            throw new ResourceNotFoundException("Mã ID đề tài không được để trống.");
-        }
-        ResearchProject project = projectCrudDao.findById(projectId)
-                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.ERR_DT_001 + ": " + projectId));
-
-        if (Boolean.TRUE.equals(project.getIsDeleted())) {
-            throw new ResourceNotFoundException("Đề tài với ID " + projectId + " đã bị xóa khỏi hệ thống.");
-        }
-        return ResearchProject.toDTO(project);
+        return ResearchProject.toDTO(findActiveProject(projectId));
     }
 
     @Override
@@ -73,18 +64,11 @@ public class ResearchProjectServiceImpl implements ResearchProjectService {
 
         if (request.getProjectCode() != null && !request.getProjectCode().trim().isEmpty()) {
             if (projectRepository.existsByProjectCode(request.getProjectCode().trim())) {
-                throw new DuplicateResourceException(MessageConstants.ERR_DT_002 + " (Mã đề tài '" + request.getProjectCode() + "' đã tồn tại)");
+                throw new DuplicateResourceException(MessageConstants.withId(MessageConstants.ERR_DT_002, request.getProjectCode()));
             }
         }
 
-        User leadResearcher = null;
-        if (request.getLeadResearcherId() != null) {
-            leadResearcher = userCrudDao.findById(request.getLeadResearcherId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy chủ nhiệm đề tài với ID: " + request.getLeadResearcherId()));
-            if (Boolean.TRUE.equals(leadResearcher.getIsDeleted())) {
-                throw new ResourceNotFoundException("Chủ nhiệm đề tài với ID " + request.getLeadResearcherId() + " đã bị xóa.");
-            }
-        }
+        User leadResearcher = findActiveUserIfPresent(request.getLeadResearcherId());
         ResearchProject project = ResearchProject.toEntity(request, leadResearcher);
         project.setIsDeleted(Boolean.FALSE);
         return ResearchProject.toDTO(projectCrudDao.save(project));
@@ -92,53 +76,28 @@ public class ResearchProjectServiceImpl implements ResearchProjectService {
 
     @Override
     public ResearchProjectResponseDTO updateProject(Integer projectId, ResearchProjectRequestDTO request) {
-        if (projectId == null) {
-            throw new ResourceNotFoundException("Mã ID đề tài không được để trống.");
-        }
-        ResearchProject project = projectCrudDao.findById(projectId)
-                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.ERR_DT_001 + ": " + projectId));
-
-        if (Boolean.TRUE.equals(project.getIsDeleted())) {
-            throw new ResourceNotFoundException("Đề tài với ID " + projectId + " đã bị xóa, không thể cập nhật.");
-        }
-
+        ResearchProject project = findActiveProject(projectId);
         validateProjectBusinessRules(request);
 
         if (request.getProjectCode() != null && !request.getProjectCode().equals(project.getProjectCode())) {
             if (projectRepository.existsByProjectCode(request.getProjectCode())) {
-                throw new DuplicateResourceException(MessageConstants.ERR_DT_002 + " (Mã đề tài '" + request.getProjectCode() + "' đã tồn tại)");
+                throw new DuplicateResourceException(MessageConstants.withId(MessageConstants.ERR_DT_002, request.getProjectCode()));
             }
         }
 
-        User leadResearcher = null;
-        if (request.getLeadResearcherId() != null) {
-            leadResearcher = userCrudDao.findById(request.getLeadResearcherId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy chủ nhiệm đề tài với ID: " + request.getLeadResearcherId()));
-            if (Boolean.TRUE.equals(leadResearcher.getIsDeleted())) {
-                throw new ResourceNotFoundException("Chủ nhiệm đề tài với ID " + request.getLeadResearcherId() + " đã bị xóa.");
-            }
-        }
+        User leadResearcher = findActiveUserIfPresent(request.getLeadResearcherId());
         ResearchProject.updateEntity(project, request, leadResearcher);
         return ResearchProject.toDTO(projectCrudDao.save(project));
     }
 
     @Override
     public void deleteProject(Integer projectId) {
-        if (projectId == null) {
-            throw new ResourceNotFoundException("Mã ID đề tài không được để trống.");
-        }
-        ResearchProject project = projectCrudDao.findById(projectId)
-                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.ERR_DT_001 + ": " + projectId));
-
-        if (Boolean.TRUE.equals(project.getIsDeleted())) {
-            throw new ResourceNotFoundException("Đề tài với ID " + projectId + " đã bị xóa trước đó.");
-        }
+        ResearchProject project = findActiveProject(projectId);
 
         if ("Đang thực hiện".equalsIgnoreCase(project.getStatus())) {
             throw new BadRequestException(MessageConstants.ERR_DT_003);
         }
 
-        // Soft Delete (Xóa mềm)
         project.setIsDeleted(Boolean.TRUE);
         project.setStatus("Đã xóa");
         projectCrudDao.save(project);
@@ -146,18 +105,33 @@ public class ResearchProjectServiceImpl implements ResearchProjectService {
 
     @Override
     public ResearchProjectResponseDTO submitForApproval(Integer projectId) {
-        if (projectId == null) {
-            throw new ResourceNotFoundException("Mã ID đề tài không được để trống.");
-        }
-        ResearchProject project = projectCrudDao.findById(projectId)
-                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.ERR_DT_001 + ": " + projectId));
-
-        if (Boolean.TRUE.equals(project.getIsDeleted())) {
-            throw new ResourceNotFoundException("Đề tài với ID " + projectId + " đã bị xóa, không thể gửi phê duyệt.");
-        }
-
+        ResearchProject project = findActiveProject(projectId);
         project.setStatus("Chờ phê duyệt");
         return ResearchProject.toDTO(projectCrudDao.save(project));
+    }
+
+    private ResearchProject findActiveProject(Integer projectId) {
+        if (projectId == null) {
+            throw new ResourceNotFoundException(MessageConstants.ERR_COMMON_ID_REQUIRED);
+        }
+        ResearchProject project = projectCrudDao.findById(projectId)
+                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_DT_001, projectId)));
+        if (Boolean.TRUE.equals(project.getIsDeleted())) {
+            throw new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_DT_DELETED_ID, projectId));
+        }
+        return project;
+    }
+
+    private User findActiveUserIfPresent(Integer userId) {
+        if (userId == null) {
+            return null;
+        }
+        User user = userCrudDao.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_USER_NOT_FOUND_ID, userId)));
+        if (Boolean.TRUE.equals(user.getIsDeleted())) {
+            throw new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_USER_DELETED_ID, userId));
+        }
+        return user;
     }
 
     /**
@@ -169,17 +143,17 @@ public class ResearchProjectServiceImpl implements ResearchProjectService {
     private void validateProjectBusinessRules(ResearchProjectRequestDTO request) {
         if (request.getStartDate() != null && request.getEndDate() != null) {
             if (request.getEndDate().isBefore(request.getStartDate())) {
-                throw new BadRequestException("Ngày kết thúc dự kiến phải sau ngày bắt đầu thực hiện đề tài.");
+                throw new BadRequestException(MessageConstants.ERR_DT_008);
             }
         }
         if (request.getStartDate() != null && request.getExpectedReportDate() != null) {
             if (request.getExpectedReportDate().isBefore(request.getStartDate())) {
-                throw new BadRequestException("Ngày báo cáo dự kiến không được trước ngày bắt đầu đề tài.");
+                throw new BadRequestException(MessageConstants.ERR_DT_009);
             }
         }
         if (request.getStartDate() != null && request.getAcceptanceDate() != null) {
             if (request.getAcceptanceDate().isBefore(request.getStartDate())) {
-                throw new BadRequestException("Ngày nghiệm thu không được trước ngày bắt đầu đề tài.");
+                throw new BadRequestException(MessageConstants.ERR_DT_010);
             }
         }
         // Xếp loại chỉ được nhập khi tình trạng là "Đã nghiệm thu" hoặc "Hoàn thành"
@@ -187,7 +161,7 @@ public class ResearchProjectServiceImpl implements ResearchProjectService {
                 && !"Chưa xếp loại".equalsIgnoreCase(request.getRanking().trim())) {
             String status = request.getStatus() != null ? request.getStatus().trim() : "";
             if (!"Đã nghiệm thu".equalsIgnoreCase(status) && !"Hoàn thành".equalsIgnoreCase(status)) {
-                throw new BadRequestException("Xếp loại đề tài chỉ được nhập sau khi đề tài đã được nghiệm thu hoặc hoàn thành.");
+                throw new BadRequestException(MessageConstants.ERR_DT_RANKING_INVALID);
             }
         }
     }

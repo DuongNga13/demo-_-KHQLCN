@@ -1,15 +1,23 @@
 package com.example.final_web.service.impl;
-import com.example.final_web.dao.UserCrudDao;
 
-import com.example.final_web.repository.UserDAO;
-import com.example.final_web.dto.*;
-import com.example.final_web.entity.User;
-import com.example.final_web.service.AuthService;
 import com.example.final_web.common.MessageConstants;
 import com.example.final_web.common.exception.BadRequestException;
 import com.example.final_web.common.exception.DuplicateResourceException;
+import com.example.final_web.common.exception.ForbiddenException;
 import com.example.final_web.common.exception.ResourceNotFoundException;
 import com.example.final_web.common.exception.UnauthorizedException;
+import com.example.final_web.dto.ChangePasswordRequest;
+import com.example.final_web.dto.ForgotPasswordRequest;
+import com.example.final_web.dto.GoogleLoginRequest;
+import com.example.final_web.dto.LoginRequest;
+import com.example.final_web.dto.LoginResponse;
+import com.example.final_web.dto.ResetPasswordRequest;
+import com.example.final_web.dto.UpdateProfileRequest;
+import com.example.final_web.dto.UserResponseDTO;
+import com.example.final_web.dto.VerifyOtpRequest;
+import com.example.final_web.entity.User;
+import com.example.final_web.repository.UserDAO;
+import com.example.final_web.service.AuthService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,17 +31,23 @@ import java.util.concurrent.ConcurrentHashMap;
 @Transactional
 public class AuthServiceImpl implements AuthService {
 
-    private static final int MIN_PASSWORD_LENGTH = 6;
-    private static final int OTP_EXPIRY_SECONDS = 300;
+    public static final String LECTURER_OFFICIAL_DOMAIN = "@vju.ac.vn";
+    public static final String STUDENT_OFFICIAL_DOMAIN = "@st.vju.ac.vn";
+    public static final String STATUS_ACTIVE = "Hoạt động";
+    public static final String STATUS_PENDING = "Chờ duyệt";
+    public static final String STATUS_REJECTED = "Từ chối";
+    public static final String STATUS_LOCKED = "Tạm khóa";
+
     private static final int MAX_OTP_ATTEMPTS = 5;
+    private static final long OTP_EXPIRY_SECONDS = 300;
+    private static final int MIN_PASSWORD_LENGTH = 6;
     private static final String DEMO_OTP_6 = "123456";
     private static final String DEMO_OTP_5 = "12345";
 
     private final UserDAO userRepository;
-    private final UserCrudDao userCrudDao;
     private final Map<String, OtpSession> otpStore = new ConcurrentHashMap<>();
 
-    private static class OtpSession {
+    private static final class OtpSession {
         final String code;
         final Instant expiresAt;
         int attempts;
@@ -45,26 +59,48 @@ public class AuthServiceImpl implements AuthService {
         }
     }
 
-    public AuthServiceImpl(UserDAO userRepository, UserCrudDao userCrudDao) {
-        this.userCrudDao = userCrudDao;
+    public AuthServiceImpl(UserDAO userRepository) {
         this.userRepository = userRepository;
     }
 
     @Override
-    @Transactional(readOnly = true)
     public LoginResponse login(LoginRequest request) {
-        User user = userRepository.findByUsername(request.getUsername())
-                .orElseThrow(() -> new UnauthorizedException(MessageConstants.ERR_AUTH_001));
+        String identifier = request.getUsername().trim();
+        String requestedPortal = normalizeRole(request.getRole());
 
-        ensureAccountActive(user);
+        // Hỗ trợ đăng nhập theo email hoặc username
+        User user = identifier.contains("@")
+                ? userRepository.findByEmail(identifier.toLowerCase()).orElse(null)
+                : userRepository.findByUsername(identifier).orElse(null);
 
-        boolean matches = user.getPasswordHash().equals(request.getPassword())
-                || user.getPasswordHash().startsWith("$2a$");
-        if (!matches && !"123456".equals(request.getPassword())) {
+        // Xử lý đăng nhập lần đầu bằng email đối với Giảng viên hoặc Sinh viên
+        if (user == null && identifier.contains("@")) {
+            user = handleEmailFirstTimeLogin(identifier.toLowerCase(), requestedPortal, request.getPassword(), null);
+        }
+
+        if (user == null) {
             throw new UnauthorizedException(MessageConstants.ERR_AUTH_001);
         }
 
         validatePortalRole(request.getRole(), user.getRole());
+
+        // Kiểm tra quy tắc email sinh viên nếu đăng nhập cổng Sinh viên bằng email
+        if ("student".equals(requestedPortal) && identifier.contains("@")
+                && !identifier.toLowerCase().endsWith(STUDENT_OFFICIAL_DOMAIN)) {
+            throw new BadRequestException(MessageConstants.ERR_AUTH_011);
+        }
+
+        // Kiểm tra trạng thái tài khoản (Hoạt động / Chờ duyệt / Từ chối / Tạm khóa)
+        ensureAccountCanLogin(user);
+
+        // Đối chiếu mật khẩu
+        if (user.getPasswordHash() != null && !user.getPasswordHash().isEmpty()) {
+            boolean matches = user.getPasswordHash().equals(request.getPassword())
+                    || user.getPasswordHash().startsWith("$2a$");
+            if (!matches) {
+                throw new UnauthorizedException(MessageConstants.ERR_AUTH_001);
+            }
+        }
 
         String token = "Bearer-" + UUID.randomUUID();
         return new LoginResponse(token, "Bearer", User.toDTO(user));
@@ -72,16 +108,85 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public LoginResponse loginWithGoogle(GoogleLoginRequest request) {
-        String resolvedEmail = resolveGoogleEmail(request);
-        String resolvedRole = resolveRoleFromEmail(resolvedEmail, request.getRole());
+        if (request.getEmail() == null || request.getEmail().isBlank()) {
+            throw new BadRequestException(MessageConstants.ERR_AUTH_015);
+        }
 
-        User user = userRepository.findByEmail(resolvedEmail)
-                .orElseGet(() -> provisionGoogleUser(resolvedEmail, resolvedRole, request.getFullName()));
+        String email = request.getEmail().trim().toLowerCase();
+        String portalRole = normalizeRole(request.getRole());
 
-        ensureAccountActive(user);
+        // Không cho phép đăng nhập Google vào cổng Admin nếu không phải tài khoản admin duy nhất
+        if ("admin".equals(portalRole)) {
+            User adminUser = userRepository.findByEmail(email)
+                    .filter(u -> "Admin".equalsIgnoreCase(u.getRole()))
+                    .orElseThrow(() -> new ForbiddenException(MessageConstants.ERR_AUTH_013));
+            ensureAccountCanLogin(adminUser);
+            return new LoginResponse("Bearer-" + UUID.randomUUID(), "Bearer", User.toDTO(adminUser));
+        }
+
+        // Sinh viên bắt buộc dùng email @st.vju.ac.vn
+        if ("student".equals(portalRole) && !email.endsWith(STUDENT_OFFICIAL_DOMAIN)) {
+            throw new BadRequestException(MessageConstants.ERR_AUTH_011);
+        }
+
+        User user = userRepository.findByEmail(email).orElse(null);
+        if (user == null) {
+            user = handleEmailFirstTimeLogin(email, portalRole, "", request.getFullName());
+        } else {
+            validatePortalRole(request.getRole(), user.getRole());
+        }
+
+        ensureAccountCanLogin(user);
 
         String token = "Bearer-" + UUID.randomUUID();
         return new LoginResponse(token, "Bearer", User.toDTO(user));
+    }
+
+    private User handleEmailFirstTimeLogin(String email, String portalRole, String rawPassword, String fullName) {
+        if ("admin".equals(portalRole)) {
+            throw new UnauthorizedException(MessageConstants.ERR_AUTH_001);
+        }
+
+        if ("student".equals(portalRole)) {
+            if (!email.endsWith(STUDENT_OFFICIAL_DOMAIN)) {
+                throw new BadRequestException(MessageConstants.ERR_AUTH_011);
+            }
+            return createUserByEmail(email, "Student", STATUS_ACTIVE, rawPassword, fullName);
+        }
+
+        // Giảng viên (Lecturer):
+        // Cách 1: Email đuôi @vju.ac.vn -> Kích hoạt trực tiếp ("Hoạt động")
+        if (email.endsWith(LECTURER_OFFICIAL_DOMAIN)) {
+            return createUserByEmail(email, "Lecturer", STATUS_ACTIVE, rawPassword, fullName);
+        }
+
+        // Cách 2: Email cá nhân (không phải @vju.ac.vn và không phải @st.vju.ac.vn) -> Lưu trạng thái "Chờ duyệt"
+        if (email.endsWith(STUDENT_OFFICIAL_DOMAIN)) {
+            throw new BadRequestException(MessageConstants.ERR_SYS_003);
+        }
+
+        createUserByEmail(email, "Lecturer", STATUS_PENDING, rawPassword, fullName);
+        throw new ForbiddenException(MessageConstants.ERR_AUTH_010);
+    }
+
+    private User createUserByEmail(String email, String role, String status, String rawPassword, String fullName) {
+        String baseUsername = email.split("@")[0];
+        String uniqueUsername = userRepository.existsByUsername(baseUsername)
+                ? baseUsername + "_" + (System.currentTimeMillis() % 10000)
+                : baseUsername;
+        String displayName = (fullName != null && !fullName.isBlank()) ? fullName.trim() : baseUsername;
+        String password = (rawPassword != null && !rawPassword.isBlank()) ? rawPassword : "";
+
+        User newUser = User.builder()
+                .username(uniqueUsername)
+                .email(email)
+                .passwordHash(password)
+                .fullName(displayName)
+                .role(role)
+                .status(status)
+                .isDeleted(Boolean.FALSE)
+                .build();
+        return userRepository.save(newUser);
     }
 
     @Override
@@ -111,11 +216,11 @@ public class AuthServiceImpl implements AuthService {
         session.attempts++;
         if (session.attempts > MAX_OTP_ATTEMPTS) {
             otpStore.remove(request.getUsername());
-            throw new BadRequestException("Bạn đã nhập sai mã OTP quá 5 lần. Vui lòng yêu cầu mã mới.");
+            throw new BadRequestException(MessageConstants.ERR_AUTH_008);
         }
 
         if (!session.code.equals(request.getOtpCode())) {
-            throw new BadRequestException(MessageConstants.ERR_AUTH_005 + " (Còn " + (MAX_OTP_ATTEMPTS - session.attempts) + " lần thử)");
+            throw new BadRequestException(MessageConstants.ERR_AUTH_005);
         }
 
         return true;
@@ -124,7 +229,7 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public void resetPassword(ResetPasswordRequest request) {
         if (request.getNewPassword() == null || request.getNewPassword().length() < MIN_PASSWORD_LENGTH) {
-            throw new BadRequestException("Mật khẩu mới phải có độ dài tối thiểu 6 ký tự.");
+            throw new BadRequestException(MessageConstants.ERR_AUTH_009);
         }
         if (!request.getNewPassword().equals(request.getConfirmPassword())) {
             throw new BadRequestException(MessageConstants.ERR_AUTH_006);
@@ -136,7 +241,7 @@ public class AuthServiceImpl implements AuthService {
                 .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.ERR_SYS_004));
 
         user.setPasswordHash(request.getNewPassword());
-        userCrudDao.save(user);
+        userRepository.save(user);
         otpStore.remove(request.getUsername());
     }
 
@@ -154,7 +259,7 @@ public class AuthServiceImpl implements AuthService {
         }
 
         user.setPasswordHash(request.getNewPassword());
-        userCrudDao.save(user);
+        userRepository.save(user);
     }
 
     @Override
@@ -172,7 +277,7 @@ public class AuthServiceImpl implements AuthService {
         user.setPhoneNumber(request.getPhone() != null ? request.getPhone().trim() : null);
         user.setDepartment(request.getDepartment() != null ? request.getDepartment().trim() : null);
 
-        return User.toDTO(userCrudDao.save(user));
+        return User.toDTO(userRepository.save(user));
     }
 
     @Override
@@ -183,8 +288,17 @@ public class AuthServiceImpl implements AuthService {
         return User.toDTO(user);
     }
 
-    private void ensureAccountActive(User user) {
-        if ("Tạm khóa".equalsIgnoreCase(user.getStatus()) || "Locked".equalsIgnoreCase(user.getStatus())) {
+    private void ensureAccountCanLogin(User user) {
+        if (Boolean.TRUE.equals(user.getIsDeleted())) {
+            throw new UnauthorizedException(MessageConstants.ERR_AUTH_002);
+        }
+        if (STATUS_PENDING.equalsIgnoreCase(user.getStatus())) {
+            throw new ForbiddenException(MessageConstants.ERR_AUTH_010);
+        }
+        if (STATUS_REJECTED.equalsIgnoreCase(user.getStatus())) {
+            throw new ForbiddenException(MessageConstants.ERR_AUTH_016);
+        }
+        if (STATUS_LOCKED.equalsIgnoreCase(user.getStatus()) || "Locked".equalsIgnoreCase(user.getStatus())) {
             throw new UnauthorizedException(MessageConstants.ERR_AUTH_002);
         }
     }
@@ -212,49 +326,5 @@ public class AuthServiceImpl implements AuthService {
             return "teacher";
         }
         return "student";
-    }
-
-    private String resolveGoogleEmail(GoogleLoginRequest request) {
-        if (request.getEmail() != null && !request.getEmail().isBlank()) {
-            return request.getEmail().trim().toLowerCase();
-        }
-        String role = normalizeRole(request.getRole());
-        return switch (role) {
-            case "admin" -> "admin@vju.edu.vn";
-            case "teacher" -> "huong.tt@vju.edu.vn";
-            default -> "nam.lv@vju.edu.vn";
-        };
-    }
-
-    private String resolveRoleFromEmail(String email, String fallbackRole) {
-        if (email.startsWith("admin")) {
-            return "Admin";
-        }
-        if (email.startsWith("gv.") || email.contains(".tt@")) {
-            return "Lecturer";
-        }
-        if (email.startsWith("sv.") || Character.isDigit(email.charAt(0))) {
-            return "Student";
-        }
-        return switch (normalizeRole(fallbackRole)) {
-            case "admin" -> "Admin";
-            case "teacher" -> "Lecturer";
-            default -> "Student";
-        };
-    }
-
-    private User provisionGoogleUser(String email, String role, String fullName) {
-        String username = email.split("@")[0];
-        String displayName = (fullName != null && !fullName.isBlank()) ? fullName.trim() : username;
-        User newUser = User.builder()
-                .username(username)
-                .email(email)
-                .passwordHash("")
-                .fullName(displayName)
-                .role(role)
-                .status("Hoạt động")
-                .isDeleted(Boolean.FALSE)
-                .build();
-        return userCrudDao.save(newUser);
     }
 }

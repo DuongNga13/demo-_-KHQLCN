@@ -4,6 +4,7 @@ import com.example.final_web.dao.PedagogicalCertificateCrudDao;
 import com.example.final_web.dao.LecturerProfileCrudDao;
 
 import com.example.final_web.common.exception.DuplicateResourceException;
+import com.example.final_web.common.MessageConstants;
 import com.example.final_web.common.PageResponse;
 import com.example.final_web.common.exception.ResourceNotFoundException;
 import com.example.final_web.repository.LecturerProfileDAO;
@@ -60,13 +61,13 @@ public class LecturerProfileServiceImpl implements LecturerProfileService {
     @Transactional(readOnly = true)
     public LecturerProfileDTO getProfileByUserId(Integer userId) {
         if (userId == null) {
-            throw new ResourceNotFoundException("ID người dùng không được để trống.");
+            throw new ResourceNotFoundException(MessageConstants.ERR_COMMON_ID_REQUIRED);
         }
         LecturerProfile profile = profileRepository.findByUserId(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ giảng viên cho User ID: " + userId));
+                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_EDU_009, userId)));
 
         if (Boolean.TRUE.equals(profile.getIsDeleted())) {
-            throw new ResourceNotFoundException("Hồ sơ giảng viên cho User ID " + userId + " đã bị xóa khỏi hệ thống.");
+            throw new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_EDU_PROFILE_DELETED_ID, userId));
         }
         return LecturerProfile.toDTO(profile);
     }
@@ -76,9 +77,9 @@ public class LecturerProfileServiceImpl implements LecturerProfileService {
         User user;
         if (request.getUserId() != null) {
             user = userCrudDao.findById(request.getUserId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng với ID: " + request.getUserId()));
+                    .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_USER_NOT_FOUND_ID, request.getUserId())));
             if (Boolean.TRUE.equals(user.getIsDeleted())) {
-                throw new ResourceNotFoundException("Người dùng với ID " + request.getUserId() + " đã bị xóa.");
+                throw new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_USER_DELETED_ID, request.getUserId()));
             }
         } else {
             String targetName = request.getFullName() != null ? request.getFullName().trim() : "";
@@ -144,16 +145,16 @@ public class LecturerProfileServiceImpl implements LecturerProfileService {
     public PedagogicalCertificateDTO createCertificate(PedagogicalCertificateDTO request) {
         if (request.getLecturerName() != null && request.getMajor() != null) {
             if (certRepository.existsByLecturerNameAndMajor(request.getLecturerName().trim(), request.getMajor().trim())) {
-                throw new DuplicateResourceException("Hồ sơ chứng chỉ cho giảng viên '" + request.getLecturerName() + "' thuộc ngành '" + request.getMajor() + "' đã tồn tại.");
+                throw new DuplicateResourceException(MessageConstants.ERR_EDU_CERT_DUPLICATE);
             }
         }
 
         User user = null;
         if (request.getUserId() != null) {
             user = userCrudDao.findById(request.getUserId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng với ID: " + request.getUserId()));
+                    .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_USER_NOT_FOUND_ID, request.getUserId())));
             if (Boolean.TRUE.equals(user.getIsDeleted())) {
-                throw new ResourceNotFoundException("Người dùng với ID " + request.getUserId() + " đã bị xóa.");
+                throw new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_USER_DELETED_ID, request.getUserId()));
             }
         }
         PedagogicalCertificate cert = PedagogicalCertificate.toEntity(request, user);
@@ -163,15 +164,7 @@ public class LecturerProfileServiceImpl implements LecturerProfileService {
 
     @Override
     public PedagogicalCertificateDTO updateCertificate(Integer certId, PedagogicalCertificateDTO request) {
-        if (certId == null) {
-            throw new ResourceNotFoundException("ID chứng chỉ không được để trống.");
-        }
-        PedagogicalCertificate cert = certCrudDao.findById(certId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy chứng chỉ với ID: " + certId));
-
-        if (Boolean.TRUE.equals(cert.getIsDeleted())) {
-            throw new ResourceNotFoundException("Chứng chỉ với ID " + certId + " đã bị xóa, không thể cập nhật.");
-        }
+        PedagogicalCertificate cert = findActiveCertificate(certId);
 
         if (request.getLecturerName() != null) cert.setLecturerName(request.getLecturerName());
         if (request.getBirthDate() != null) cert.setBirthDate(request.getBirthDate());
@@ -194,18 +187,20 @@ public class LecturerProfileServiceImpl implements LecturerProfileService {
 
     @Override
     public void deleteCertificate(Integer certId) {
-        if (certId == null) {
-            throw new ResourceNotFoundException("ID chứng chỉ không được để trống.");
-        }
-        PedagogicalCertificate cert = certCrudDao.findById(certId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy chứng chỉ với ID: " + certId));
-
-        if (Boolean.TRUE.equals(cert.getIsDeleted())) {
-            throw new ResourceNotFoundException("Chứng chỉ với ID " + certId + " đã bị xóa trước đó.");
-        }
-
-        // Soft Delete (Xóa mềm)
+        PedagogicalCertificate cert = findActiveCertificate(certId);
         cert.setIsDeleted(Boolean.TRUE);
         certCrudDao.save(cert);
+    }
+
+    private PedagogicalCertificate findActiveCertificate(Integer certId) {
+        if (certId == null) {
+            throw new ResourceNotFoundException(MessageConstants.ERR_COMMON_ID_REQUIRED);
+        }
+        PedagogicalCertificate cert = certCrudDao.findById(certId)
+                .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_EDU_010, certId)));
+        if (Boolean.TRUE.equals(cert.getIsDeleted())) {
+            throw new ResourceNotFoundException(MessageConstants.withId(MessageConstants.ERR_EDU_CERT_DELETED_ID, certId));
+        }
+        return cert;
     }
 }
