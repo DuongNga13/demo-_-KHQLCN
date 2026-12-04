@@ -5,7 +5,7 @@ import java.util.Optional;
 
 public interface BaseDao<T, ID> {
 
-    T save(T entity);
+    <S extends T> S save(S entity);
 
     Optional<T> findById(ID id);
 

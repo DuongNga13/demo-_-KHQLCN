@@ -8,7 +8,7 @@ import com.example.final_web.dto.NotificationResponseDTO;
 import com.example.final_web.entity.Notification;
 import com.example.final_web.service.NotificationService;
 import com.example.final_web.common.MessageConstants;
-import com.example.final_web.common.PageResponse;
+import com.example.final_web.dto.PageResponse;
 import com.example.final_web.common.exception.ResourceNotFoundException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;

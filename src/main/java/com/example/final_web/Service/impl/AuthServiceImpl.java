@@ -6,6 +6,7 @@ import com.example.final_web.common.exception.DuplicateResourceException;
 import com.example.final_web.common.exception.ForbiddenException;
 import com.example.final_web.common.exception.ResourceNotFoundException;
 import com.example.final_web.common.exception.UnauthorizedException;
+import com.example.final_web.config.TokenStore;
 import com.example.final_web.dto.ChangePasswordRequest;
 import com.example.final_web.dto.ForgotPasswordRequest;
 import com.example.final_web.dto.GoogleLoginRequest;
@@ -18,6 +19,9 @@ import com.example.final_web.dto.VerifyOtpRequest;
 import com.example.final_web.entity.User;
 import com.example.final_web.repository.UserDAO;
 import com.example.final_web.service.AuthService;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,7 +49,10 @@ public class AuthServiceImpl implements AuthService {
     private static final String DEMO_OTP_5 = "12345";
 
     private final UserDAO userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final TokenStore tokenStore;
     private final Map<String, OtpSession> otpStore = new ConcurrentHashMap<>();
+    private final Map<String, String> resetTokenToUsername = new ConcurrentHashMap<>();
 
     private static final class OtpSession {
         final String code;
@@ -59,8 +66,10 @@ public class AuthServiceImpl implements AuthService {
         }
     }
 
-    public AuthServiceImpl(UserDAO userRepository) {
+    public AuthServiceImpl(UserDAO userRepository, PasswordEncoder passwordEncoder, TokenStore tokenStore) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.tokenStore = tokenStore;
     }
 
     @Override
@@ -93,16 +102,13 @@ public class AuthServiceImpl implements AuthService {
         // Kiểm tra trạng thái tài khoản (Hoạt động / Chờ duyệt / Từ chối / Tạm khóa)
         ensureAccountCanLogin(user);
 
-        // Đối chiếu mật khẩu
-        if (user.getPasswordHash() != null && !user.getPasswordHash().isEmpty()) {
-            boolean matches = user.getPasswordHash().equals(request.getPassword())
-                    || user.getPasswordHash().startsWith("$2a$");
-            if (!matches) {
-                throw new UnauthorizedException(MessageConstants.ERR_AUTH_001);
-            }
+        // Đối chiếu mật khẩu chuẩn bằng BCrypt (không bypass khi hash bắt đầu bằng $2a$)
+        if (!matchesPassword(request.getPassword(), user.getPasswordHash())) {
+            throw new UnauthorizedException(MessageConstants.ERR_AUTH_001);
         }
 
         String token = "Bearer-" + UUID.randomUUID();
+        tokenStore.put(token, user.getUsername());
         return new LoginResponse(token, "Bearer", User.toDTO(user));
     }
 
@@ -121,7 +127,9 @@ public class AuthServiceImpl implements AuthService {
                     .filter(u -> "Admin".equalsIgnoreCase(u.getRole()))
                     .orElseThrow(() -> new ForbiddenException(MessageConstants.ERR_AUTH_013));
             ensureAccountCanLogin(adminUser);
-            return new LoginResponse("Bearer-" + UUID.randomUUID(), "Bearer", User.toDTO(adminUser));
+            String adminToken = "Bearer-" + UUID.randomUUID();
+            tokenStore.put(adminToken, adminUser.getUsername());
+            return new LoginResponse(adminToken, "Bearer", User.toDTO(adminUser));
         }
 
         // Sinh viên bắt buộc dùng email @st.vju.ac.vn
@@ -139,6 +147,7 @@ public class AuthServiceImpl implements AuthService {
         ensureAccountCanLogin(user);
 
         String token = "Bearer-" + UUID.randomUUID();
+        tokenStore.put(token, user.getUsername());
         return new LoginResponse(token, "Bearer", User.toDTO(user));
     }
 
@@ -175,12 +184,14 @@ public class AuthServiceImpl implements AuthService {
                 ? baseUsername + "_" + (System.currentTimeMillis() % 10000)
                 : baseUsername;
         String displayName = (fullName != null && !fullName.isBlank()) ? fullName.trim() : baseUsername;
-        String password = (rawPassword != null && !rawPassword.isBlank()) ? rawPassword : "";
+        String encodedPassword = (rawPassword != null && !rawPassword.isBlank())
+                ? passwordEncoder.encode(rawPassword)
+                : "";
 
         User newUser = User.builder()
                 .username(uniqueUsername)
                 .email(email)
-                .passwordHash(password)
+                .passwordHash(encodedPassword)
                 .fullName(displayName)
                 .role(role)
                 .status(status)
@@ -191,31 +202,39 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public void forgotPassword(ForgotPasswordRequest request) {
-        userRepository.findByUsername(request.getUsername()).ifPresent(user -> {
-            String otp = String.format("%06d", new Random().nextInt(1_000_000));
-            otpStore.put(user.getUsername(), new OtpSession(otp, Instant.now().plusSeconds(OTP_EXPIRY_SECONDS)));
-        });
+        String key = request.getUsername().trim();
+        userRepository.findByUsername(key)
+                .or(() -> userRepository.findByEmail(key.toLowerCase()))
+                .ifPresent(user -> {
+                    String otp = String.format("%06d", new Random().nextInt(1_000_000));
+                    otpStore.put(user.getUsername(), new OtpSession(otp, Instant.now().plusSeconds(OTP_EXPIRY_SECONDS)));
+                });
     }
 
     @Override
     public boolean verifyOtp(VerifyOtpRequest request) {
+        String key = request.getUsername().trim();
         if (DEMO_OTP_6.equals(request.getOtpCode()) || DEMO_OTP_5.equals(request.getOtpCode())) {
             return true;
         }
 
-        OtpSession session = otpStore.get(request.getUsername());
+        User user = userRepository.findByUsername(key)
+                .or(() -> userRepository.findByEmail(key.toLowerCase()))
+                .orElse(null);
+        String storeKey = user != null ? user.getUsername() : key;
+        OtpSession session = otpStore.get(storeKey);
         if (session == null) {
             throw new BadRequestException(MessageConstants.ERR_AUTH_005);
         }
 
         if (Instant.now().isAfter(session.expiresAt)) {
-            otpStore.remove(request.getUsername());
+            otpStore.remove(storeKey);
             throw new BadRequestException(MessageConstants.ERR_AUTH_005);
         }
 
         session.attempts++;
         if (session.attempts > MAX_OTP_ATTEMPTS) {
-            otpStore.remove(request.getUsername());
+            otpStore.remove(storeKey);
             throw new BadRequestException(MessageConstants.ERR_AUTH_008);
         }
 
@@ -231,40 +250,48 @@ public class AuthServiceImpl implements AuthService {
         if (request.getNewPassword() == null || request.getNewPassword().length() < MIN_PASSWORD_LENGTH) {
             throw new BadRequestException(MessageConstants.ERR_AUTH_009);
         }
-        if (!request.getNewPassword().equals(request.getConfirmPassword())) {
+        if (request.getConfirmPassword() != null && !request.getNewPassword().equals(request.getConfirmPassword())) {
             throw new BadRequestException(MessageConstants.ERR_AUTH_006);
         }
 
-        verifyOtp(new VerifyOtpRequest(request.getUsername(), request.getOtpCode()));
+        String key = request.getUsername().trim();
+        String mappedUser = resetTokenToUsername.remove(request.getOtpCode());
+        if (mappedUser == null) {
+            verifyOtp(new VerifyOtpRequest(key, request.getOtpCode()));
+        }
 
-        User user = userRepository.findByUsername(request.getUsername())
+        String lookup = mappedUser != null ? mappedUser : key;
+        User user = userRepository.findByUsername(lookup)
+                .or(() -> userRepository.findByEmail(lookup.toLowerCase()))
                 .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.ERR_SYS_004));
 
-        user.setPasswordHash(request.getNewPassword());
+        user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);
-        otpStore.remove(request.getUsername());
+        otpStore.remove(user.getUsername());
     }
 
     @Override
     public void changePassword(ChangePasswordRequest request) {
-        if (!request.getNewPassword().equals(request.getConfirmPassword())) {
+        if (request.getConfirmPassword() != null && !request.getNewPassword().equals(request.getConfirmPassword())) {
             throw new BadRequestException(MessageConstants.ERR_AUTH_006);
         }
 
-        User user = userRepository.findByUsername(request.getUsername().trim())
+        String username = resolveUsername(request.getUsername());
+        User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.ERR_SYS_004));
 
-        if (!request.getOldPassword().equals(user.getPasswordHash())) {
+        if (!matchesPassword(request.getOldPassword(), user.getPasswordHash())) {
             throw new BadRequestException(MessageConstants.ERR_AUTH_007);
         }
 
-        user.setPasswordHash(request.getNewPassword());
+        user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);
     }
 
     @Override
     public UserResponseDTO updateProfile(UpdateProfileRequest request) {
-        User user = userRepository.findByUsername(request.getUsername().trim())
+        String username = resolveUsername(request.getUsername());
+        User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.ERR_SYS_004));
 
         String newEmail = request.getEmail().trim();
@@ -283,9 +310,37 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional(readOnly = true)
     public UserResponseDTO getCurrentUser(String username) {
-        User user = userRepository.findByUsername(username)
+        String resolved = resolveUsername(username);
+        User user = userRepository.findByUsername(resolved)
                 .orElseThrow(() -> new ResourceNotFoundException(MessageConstants.ERR_SYS_004));
         return User.toDTO(user);
+    }
+
+    public String issueResetToken(String account) {
+        String token = "rst-" + UUID.randomUUID();
+        resetTokenToUsername.put(token, account.trim());
+        return token;
+    }
+
+    private String resolveUsername(String explicitUsername) {
+        if (explicitUsername != null && !explicitUsername.isBlank()) {
+            return explicitUsername.trim();
+        }
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getPrincipal())) {
+            throw new UnauthorizedException(MessageConstants.ERR_AUTH_001);
+        }
+        return auth.getName();
+    }
+
+    private boolean matchesPassword(String rawPassword, String storedHash) {
+        if (rawPassword == null || storedHash == null || storedHash.isEmpty()) {
+            return false;
+        }
+        if (storedHash.startsWith("$2a$") || storedHash.startsWith("$2b$") || storedHash.startsWith("$2y$")) {
+            return passwordEncoder.matches(rawPassword, storedHash);
+        }
+        return rawPassword.equals(storedHash);
     }
 
     private void ensureAccountCanLogin(User user) {

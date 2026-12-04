@@ -1,4 +1,4 @@
-package com.example.final_web.hibernateDao;
+package com.example.final_web.dao.impl;
 
 import com.example.final_web.dao.CustomDashboardDao;
 import jakarta.persistence.EntityManager;
@@ -55,7 +55,7 @@ public class CustomDashboardDaoImpl implements CustomDashboardDao {
             Long count = (Long) row[2];
 
             semesterMap.computeIfAbsent(semester, k -> new LinkedHashMap<>());
-            String scope = (type != null && type.contains("quốc tế")) ? "Quốc tế" : "Trong nước";
+            String scope = (type != null && type.contains("quá»‘c táº¿")) ? "Quá»‘c táº¿" : "Trong nÆ°á»›c";
             semesterMap.get(semester).merge(scope, count, Long::sum);
         }
         return semesterMap;

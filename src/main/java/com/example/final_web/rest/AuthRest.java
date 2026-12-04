@@ -2,68 +2,43 @@ package com.example.final_web.rest;
 
 import com.example.final_web.common.APIConstants;
 import com.example.final_web.common.ApiResponse;
-import com.example.final_web.common.MessageConstants;
 import com.example.final_web.dto.*;
-import com.example.final_web.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-@RestController
+import java.util.Map;
+
 @RequestMapping(APIConstants.AUTH_API)
-public class AuthRest {
+public interface AuthRest {
 
-    private final AuthService authService;
-
-    public AuthRest(AuthService authService) {
-        this.authService = authService;
-    }
+    @GetMapping("/csrf")
+    ResponseEntity<ApiResponse<Map<String, String>>> csrf();
 
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<LoginResponse>> login(@Valid @RequestBody LoginRequest request) {
-        LoginResponse response = authService.login(request);
-        return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_LOGIN_SUCCESS, response));
-    }
+    ResponseEntity<ApiResponse<LoginResponse>> login(@Valid @RequestBody LoginRequest request);
 
     @PostMapping("/google")
-    public ResponseEntity<ApiResponse<LoginResponse>> loginWithGoogle(@Valid @RequestBody GoogleLoginRequest request) {
-        LoginResponse response = authService.loginWithGoogle(request);
-        return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_LOGIN_SUCCESS, response));
-    }
+    ResponseEntity<ApiResponse<LoginResponse>> loginWithGoogle(@Valid @RequestBody GoogleLoginRequest request);
+
+    @PostMapping("/logout")
+    ResponseEntity<ApiResponse<Void>> logout(@RequestHeader(value = "Authorization", required = false) String authHeader);
 
     @PostMapping("/forgot-password")
-    public ResponseEntity<ApiResponse<String>> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
-        authService.forgotPassword(request);
-        return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_OTP_SENT));
-    }
+    ResponseEntity<ApiResponse<String>> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request);
 
     @PostMapping("/verify-otp")
-    public ResponseEntity<ApiResponse<Boolean>> verifyOtp(@Valid @RequestBody VerifyOtpRequest request) {
-        boolean valid = authService.verifyOtp(request);
-        return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_OTP_VERIFIED, valid));
-    }
+    ResponseEntity<ApiResponse<Map<String, Object>>> verifyOtp(@Valid @RequestBody VerifyOtpRequest request);
 
     @PostMapping("/reset-password")
-    public ResponseEntity<ApiResponse<String>> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
-        authService.resetPassword(request);
-        return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_PASSWORD_RESET));
-    }
+    ResponseEntity<ApiResponse<String>> resetPassword(@Valid @RequestBody ResetPasswordRequest request);
 
     @PostMapping("/change-password")
-    public ResponseEntity<ApiResponse<Void>> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
-        authService.changePassword(request);
-        return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_PASSWORD_RESET, null));
-    }
+    ResponseEntity<ApiResponse<Void>> changePassword(@Valid @RequestBody ChangePasswordRequest request);
 
     @PutMapping("/profile")
-    public ResponseEntity<ApiResponse<UserResponseDTO>> updateProfile(@Valid @RequestBody UpdateProfileRequest request) {
-        UserResponseDTO response = authService.updateProfile(request);
-        return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_PROFILE_UPDATED, response));
-    }
+    ResponseEntity<ApiResponse<UserResponseDTO>> updateProfile(@Valid @RequestBody UpdateProfileRequest request);
 
     @GetMapping("/me")
-    public ResponseEntity<ApiResponse<UserResponseDTO>> getCurrentUser(@RequestParam String username) {
-        UserResponseDTO user = authService.getCurrentUser(username);
-        return ResponseEntity.ok(ApiResponse.ok(user));
-    }
+    ResponseEntity<ApiResponse<UserResponseDTO>> getCurrentUser(@RequestParam(required = false) String username);
 }

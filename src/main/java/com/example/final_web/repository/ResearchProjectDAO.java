@@ -47,4 +47,7 @@ public interface ResearchProjectDAO extends JpaRepository<ResearchProject, Integ
 
     @Query("SELECT COUNT(p) FROM ResearchProject p WHERE (p.isDeleted = false OR p.isDeleted IS NULL)")
     long countActiveProjects();
+
+    @Query("SELECT COUNT(p) FROM ResearchProject p WHERE p.leadResearcher.userId = :userId AND (p.isDeleted = false OR p.isDeleted IS NULL)")
+    long countActiveProjectsByLeadResearcher(@Param("userId") Integer userId);
 }

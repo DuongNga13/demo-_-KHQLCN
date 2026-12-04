@@ -1,4 +1,4 @@
-package com.example.final_web.common;
+package com.example.final_web.dto;
 
 import org.springframework.data.domain.Page;
 import java.util.List;

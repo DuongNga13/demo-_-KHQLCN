@@ -19,4 +19,5 @@ public class InternationalConferenceResponseDTO {
     private String resolutionStatus;
     private String academicYear;
     private String notes;
+    private String registrationStatus; // Đăng ký, Đã đăng ký, Từ chối
 }

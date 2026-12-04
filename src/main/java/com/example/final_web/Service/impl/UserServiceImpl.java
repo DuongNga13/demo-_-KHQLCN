@@ -1,7 +1,8 @@
 package com.example.final_web.service.impl;
 
 import com.example.final_web.common.MessageConstants;
-import com.example.final_web.common.PageResponse;
+import com.example.final_web.dto.PageResponse;
+import com.example.final_web.dto.UserPageResponseDTO;
 import com.example.final_web.common.exception.BadRequestException;
 import com.example.final_web.common.exception.DuplicateResourceException;
 import com.example.final_web.common.exception.ForbiddenException;
@@ -20,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 
 @Service
 @Transactional
@@ -44,7 +46,20 @@ public class UserServiceImpl implements UserService {
         List<UserResponseDTO> dtos = usersPage.getContent().stream()
                 .map(User::toDTO)
                 .toList();
-        return PageResponse.of(usersPage, dtos);
+        long totalUsers = userRepository.countActiveNotDeletedUsers();
+        long activeUsers = userRepository.countByStatus(AuthServiceImpl.STATUS_ACTIVE);
+        return UserPageResponseDTO.of(usersPage, dtos, totalUsers, activeUsers);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<String, Long> getUserStats() {
+        long totalUsers = userRepository.countActiveNotDeletedUsers();
+        long activeUsers = userRepository.countByStatus(AuthServiceImpl.STATUS_ACTIVE);
+        return Map.of(
+                "totalUsers", totalUsers,
+                "activeUsers", activeUsers
+        );
     }
 
     @Override

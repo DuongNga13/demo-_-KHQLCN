@@ -44,4 +44,7 @@ public interface UserDAO extends JpaRepository<User, Integer> {
 
     @Query("SELECT COUNT(u) FROM User u WHERE u.status = :status AND (u.isDeleted = false OR u.isDeleted IS NULL)")
     long countByStatus(@Param("status") String status);
+
+    @Query("SELECT COUNT(u) FROM User u WHERE (u.isDeleted = false OR u.isDeleted IS NULL)")
+    long countActiveNotDeletedUsers();
 }

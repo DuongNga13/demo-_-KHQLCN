@@ -15,15 +15,20 @@ public interface UpcomingTaskDAO extends JpaRepository<UpcomingTask, Integer> {
 
     @Query("SELECT t FROM UpcomingTask t WHERE " +
            "(t.isDeleted = false OR t.isDeleted IS NULL) " +
+           "AND (:userId IS NULL OR t.assignedTo.userId = :userId) " +
            "AND (:keyword IS NULL OR LOWER(t.taskName) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
            "OR LOWER(t.assignedPersonName) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
            "AND (:status IS NULL OR t.status = :status) " +
            "AND (:module IS NULL OR t.managementModule = :module)")
-    Page<UpcomingTask> searchTasks(@Param("keyword") String keyword,
+    Page<UpcomingTask> searchTasks(@Param("userId") Integer userId,
+                                   @Param("keyword") String keyword,
                                    @Param("status") String status,
                                    @Param("module") String module,
                                    Pageable pageable);
 
     @Query("SELECT t FROM UpcomingTask t WHERE (t.isDeleted = false OR t.isDeleted IS NULL) ORDER BY t.dueDate ASC LIMIT 5")
     List<UpcomingTask> findTop5ActiveTasks();
+
+    @Query("SELECT t FROM UpcomingTask t WHERE t.assignedTo.userId = :userId AND (t.isDeleted = false OR t.isDeleted IS NULL) ORDER BY t.dueDate ASC LIMIT 5")
+    List<UpcomingTask> findTop5ActiveTasksByUserId(@Param("userId") Integer userId);
 }

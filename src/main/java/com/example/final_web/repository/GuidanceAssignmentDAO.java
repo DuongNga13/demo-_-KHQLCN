@@ -43,4 +43,10 @@ public interface GuidanceAssignmentDAO extends JpaRepository<GuidanceAssignment,
 
     @Query("SELECT COUNT(g) FROM GuidanceAssignment g WHERE (g.isDeleted = false OR g.isDeleted IS NULL)")
     long countActiveGuidance();
+
+    @Query("SELECT COUNT(g) FROM GuidanceAssignment g WHERE g.advisor.userId = :advisorId AND (g.isDeleted = false OR g.isDeleted IS NULL)")
+    long countActiveGuidanceByAdvisor(@Param("advisorId") Integer advisorId);
+
+    @Query("SELECT COUNT(g) FROM GuidanceAssignment g WHERE g.student.user.userId = :userId AND (g.isDeleted = false OR g.isDeleted IS NULL)")
+    long countActiveGuidanceByStudentUserId(@Param("userId") Integer userId);
 }

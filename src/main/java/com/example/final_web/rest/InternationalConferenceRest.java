@@ -2,63 +2,48 @@ package com.example.final_web.rest;
 
 import com.example.final_web.common.APIConstants;
 import com.example.final_web.common.ApiResponse;
-import com.example.final_web.common.MessageConstants;
-import com.example.final_web.common.PageResponse;
+import com.example.final_web.dto.ConferenceRegistrationRequestDTO;
 import com.example.final_web.dto.InternationalConferenceRequestDTO;
 import com.example.final_web.dto.InternationalConferenceResponseDTO;
-import com.example.final_web.service.InternationalConferenceService;
+import com.example.final_web.dto.PageResponse;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-@RestController
 @RequestMapping(APIConstants.CONFERENCES_API)
-public class InternationalConferenceRest {
-
-    private final InternationalConferenceService conferenceService;
-
-    public InternationalConferenceRest(InternationalConferenceService conferenceService) {
-        this.conferenceService = conferenceService;
-    }
+public interface InternationalConferenceRest {
 
     @GetMapping
-    public ResponseEntity<ApiResponse<PageResponse<InternationalConferenceResponseDTO>>> getConferences(
+    ResponseEntity<ApiResponse<PageResponse<InternationalConferenceResponseDTO>>> getConferences(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String academicYear,
             @RequestParam(required = false) String field,
             @RequestParam(required = false) String resolutionStatus,
+            @RequestParam(required = false) Integer userId,
             @RequestParam(defaultValue = APIConstants.DEFAULT_PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = APIConstants.DEFAULT_PAGE_SIZE) int size) {
-        PageResponse<InternationalConferenceResponseDTO> response = conferenceService.getConferences(keyword, academicYear, field, resolutionStatus, page, size);
-        return ResponseEntity.ok(ApiResponse.ok(response));
-    }
+            @RequestParam(defaultValue = APIConstants.DEFAULT_PAGE_SIZE) int size);
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<InternationalConferenceResponseDTO>> getConferenceById(@PathVariable Integer id) {
-        InternationalConferenceResponseDTO response = conferenceService.getConferenceById(id);
-        return ResponseEntity.ok(ApiResponse.ok(response));
-    }
+    ResponseEntity<ApiResponse<InternationalConferenceResponseDTO>> getConferenceById(
+            @PathVariable Integer id,
+            @RequestParam(required = false) Integer userId);
 
     @PostMapping
-    public ResponseEntity<ApiResponse<InternationalConferenceResponseDTO>> createConference(
-            @Valid @RequestBody InternationalConferenceRequestDTO request) {
-        InternationalConferenceResponseDTO response = conferenceService.createConference(request);
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.ok(MessageConstants.MSG_CREATED, response));
-    }
+    ResponseEntity<ApiResponse<InternationalConferenceResponseDTO>> createConference(
+            @Valid @RequestBody InternationalConferenceRequestDTO request);
 
     @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse<InternationalConferenceResponseDTO>> updateConference(
+    ResponseEntity<ApiResponse<InternationalConferenceResponseDTO>> updateConference(
             @PathVariable Integer id,
-            @Valid @RequestBody InternationalConferenceRequestDTO request) {
-        InternationalConferenceResponseDTO response = conferenceService.updateConference(id, request);
-        return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_UPDATED, response));
-    }
+            @Valid @RequestBody InternationalConferenceRequestDTO request);
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponse<Void>> deleteConference(@PathVariable Integer id) {
-        conferenceService.deleteConference(id);
-        return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_DELETED, null));
-    }
+    ResponseEntity<ApiResponse<Void>> deleteConference(@PathVariable Integer id);
+
+    @PostMapping("/{id}/register")
+    ResponseEntity<ApiResponse<InternationalConferenceResponseDTO>> registerConference(
+            @PathVariable Integer id,
+            @RequestParam(required = false) Integer userId,
+            @RequestParam(required = false) String status,
+            @RequestBody(required = false) ConferenceRegistrationRequestDTO request);
 }

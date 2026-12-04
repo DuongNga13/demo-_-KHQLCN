@@ -4,7 +4,7 @@ import com.example.final_web.dao.StudentCrudDao;
 
 import com.example.final_web.common.exception.DuplicateResourceException;
 import com.example.final_web.common.MessageConstants;
-import com.example.final_web.common.PageResponse;
+import com.example.final_web.dto.PageResponse;
 import com.example.final_web.common.exception.ResourceNotFoundException;
 import com.example.final_web.repository.StudentDAO;
 import com.example.final_web.repository.UserDAO;

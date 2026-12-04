@@ -15,6 +15,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
 
@@ -28,11 +30,12 @@ class AuthServiceImplTest {
     @Mock
     private UserDAO userRepository;
 
+    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     private AuthServiceImpl authService;
 
     @BeforeEach
     void setUp() {
-        authService = new AuthServiceImpl(userRepository);
+        authService = new AuthServiceImpl(userRepository, passwordEncoder);
     }
 
     @Test
@@ -72,6 +75,25 @@ class AuthServiceImplTest {
         when(userRepository.findByUsername("admin")).thenReturn(Optional.of(admin));
 
         LoginRequest req = new LoginRequest("admin", "wrongpass", "Admin");
+        UnauthorizedException ex = assertThrows(UnauthorizedException.class, () -> authService.login(req));
+        assertEquals(MessageConstants.ERR_AUTH_001, ex.getMessage());
+    }
+
+    @Test
+    void bcryptWrongPasswordThrowsUnauthorized() {
+        User lecturer = User.builder()
+                .userId(2)
+                .username("teacher")
+                .email("teacher@vju.ac.vn")
+                .passwordHash(passwordEncoder.encode("123456"))
+                .role("Lecturer")
+                .status(AuthServiceImpl.STATUS_ACTIVE)
+                .isDeleted(Boolean.FALSE)
+                .build();
+
+        when(userRepository.findByUsername("teacher")).thenReturn(Optional.of(lecturer));
+
+        LoginRequest req = new LoginRequest("teacher", "wrongpass", "Lecturer");
         UnauthorizedException ex = assertThrows(UnauthorizedException.class, () -> authService.login(req));
         assertEquals(MessageConstants.ERR_AUTH_001, ex.getMessage());
     }

@@ -12,7 +12,11 @@ public class LecturerProfileDTO {
     private Integer profileId;
     private Integer userId;
     private String fullName;
+    private String email;
     private String academicTitle;
+    private String position;
+    private String workUnit;
+    private String specialization;
     private String englishCertificate;
     private LocalDate englishCertDate;
     private String itCertificate;

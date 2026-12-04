@@ -2,69 +2,40 @@ package com.example.final_web.rest;
 
 import com.example.final_web.common.APIConstants;
 import com.example.final_web.common.ApiResponse;
-import com.example.final_web.common.MessageConstants;
-import com.example.final_web.common.PageResponse;
 import com.example.final_web.dto.CourseRequestDTO;
 import com.example.final_web.dto.CourseResponseDTO;
-import com.example.final_web.service.CourseService;
+import com.example.final_web.dto.PageResponse;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
-@RestController
 @RequestMapping(APIConstants.COURSES_API)
-public class CourseRest {
-
-    private final CourseService courseService;
-
-    public CourseRest(CourseService courseService) {
-        this.courseService = courseService;
-    }
+public interface CourseRest {
 
     @GetMapping
-    public ResponseEntity<ApiResponse<PageResponse<CourseResponseDTO>>> getCourses(
+    ResponseEntity<ApiResponse<PageResponse<CourseResponseDTO>>> getCourses(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String level,
             @RequestParam(required = false) String academicYear,
             @RequestParam(defaultValue = APIConstants.DEFAULT_PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = APIConstants.DEFAULT_PAGE_SIZE) int size) {
-        PageResponse<CourseResponseDTO> response = courseService.getCourses(keyword, level, academicYear, page, size);
-        return ResponseEntity.ok(ApiResponse.ok(response));
-    }
+            @RequestParam(defaultValue = APIConstants.DEFAULT_PAGE_SIZE) int size);
 
     @GetMapping("/counts")
-    public ResponseEntity<ApiResponse<Map<String, Long>>> getCourseCounts() {
-        Map<String, Long> counts = courseService.getCourseCounts();
-        return ResponseEntity.ok(ApiResponse.ok(counts));
-    }
+    ResponseEntity<ApiResponse<Map<String, Long>>> getCourseCounts();
 
     @GetMapping("/{code}")
-    public ResponseEntity<ApiResponse<CourseResponseDTO>> getCourseByCode(@PathVariable String code) {
-        CourseResponseDTO response = courseService.getCourseByCode(code);
-        return ResponseEntity.ok(ApiResponse.ok(response));
-    }
+    ResponseEntity<ApiResponse<CourseResponseDTO>> getCourseByCode(@PathVariable String code);
 
     @PostMapping
-    public ResponseEntity<ApiResponse<CourseResponseDTO>> createCourse(@Valid @RequestBody CourseRequestDTO request) {
-        CourseResponseDTO response = courseService.createCourse(request);
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.ok(MessageConstants.MSG_CREATED, response));
-    }
+    ResponseEntity<ApiResponse<CourseResponseDTO>> createCourse(@Valid @RequestBody CourseRequestDTO request);
 
     @PutMapping("/{code}")
-    public ResponseEntity<ApiResponse<CourseResponseDTO>> updateCourse(
+    ResponseEntity<ApiResponse<CourseResponseDTO>> updateCourse(
             @PathVariable String code,
-            @Valid @RequestBody CourseRequestDTO request) {
-        CourseResponseDTO response = courseService.updateCourse(code, request);
-        return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_UPDATED, response));
-    }
+            @Valid @RequestBody CourseRequestDTO request);
 
     @DeleteMapping("/{code}")
-    public ResponseEntity<ApiResponse<Void>> deleteCourse(@PathVariable String code) {
-        courseService.deleteCourse(code);
-        return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_DELETED, null));
-    }
+    ResponseEntity<ApiResponse<Void>> deleteCourse(@PathVariable String code);
 }

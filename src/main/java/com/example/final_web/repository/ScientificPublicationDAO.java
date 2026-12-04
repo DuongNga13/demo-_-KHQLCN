@@ -42,4 +42,19 @@ public interface ScientificPublicationDAO extends JpaRepository<ScientificPublic
            "WHERE (p.isDeleted = false OR p.isDeleted IS NULL) " +
            "GROUP BY p.semesterYear, p.journalConferenceType")
     List<Object[]> countPublicationsBySemesterAndType();
+
+    @Query("SELECT COUNT(p) FROM ScientificPublication p " +
+           "LEFT JOIN p.researchProject rp " +
+           "WHERE (p.isDeleted = false OR p.isDeleted IS NULL) " +
+           "AND (rp.leadResearcher.userId = :userId " +
+           "OR (:authorName IS NOT NULL AND LOWER(p.authorNames) LIKE LOWER(CONCAT('%', :authorName, '%'))))")
+    long countActivePublicationsForUser(@Param("userId") Integer userId, @Param("authorName") String authorName);
+
+    @Query("SELECT COUNT(p) FROM ScientificPublication p " +
+           "LEFT JOIN p.researchProject rp " +
+           "WHERE (p.isDeleted = false OR p.isDeleted IS NULL) " +
+           "AND p.journalConferenceType IN ('Tạp chí quốc tế', 'Hội thảo quốc tế') " +
+           "AND (rp.leadResearcher.userId = :userId " +
+           "OR (:authorName IS NOT NULL AND LOWER(p.authorNames) LIKE LOWER(CONCAT('%', :authorName, '%'))))")
+    long countInternationalPublicationsForUser(@Param("userId") Integer userId, @Param("authorName") String authorName);
 }

@@ -2,61 +2,35 @@ package com.example.final_web.rest;
 
 import com.example.final_web.common.APIConstants;
 import com.example.final_web.common.ApiResponse;
-import com.example.final_web.common.MessageConstants;
-import com.example.final_web.common.PageResponse;
 import com.example.final_web.dto.DoctoralCandidateDTO;
-import com.example.final_web.service.DoctoralCandidateService;
+import com.example.final_web.dto.PageResponse;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-@RestController
 @RequestMapping(APIConstants.CANDIDATES_API)
-public class DoctoralCandidateRest {
-
-    private final DoctoralCandidateService candidateService;
-
-    public DoctoralCandidateRest(DoctoralCandidateService candidateService) {
-        this.candidateService = candidateService;
-    }
+public interface DoctoralCandidateRest {
 
     @GetMapping
-    public ResponseEntity<ApiResponse<PageResponse<DoctoralCandidateDTO>>> getCandidates(
+    ResponseEntity<ApiResponse<PageResponse<DoctoralCandidateDTO>>> getCandidates(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String cohort,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String dept,
             @RequestParam(defaultValue = APIConstants.DEFAULT_PAGE_NUMBER) int page,
-            @RequestParam(defaultValue = APIConstants.DEFAULT_PAGE_SIZE) int size) {
-        PageResponse<DoctoralCandidateDTO> response = candidateService.getCandidates(keyword, cohort, status, dept, page, size);
-        return ResponseEntity.ok(ApiResponse.ok(response));
-    }
+            @RequestParam(defaultValue = APIConstants.DEFAULT_PAGE_SIZE) int size);
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<DoctoralCandidateDTO>> getCandidateById(@PathVariable Integer id) {
-        DoctoralCandidateDTO response = candidateService.getCandidateById(id);
-        return ResponseEntity.ok(ApiResponse.ok(response));
-    }
+    ResponseEntity<ApiResponse<DoctoralCandidateDTO>> getCandidateById(@PathVariable Integer id);
 
     @PostMapping
-    public ResponseEntity<ApiResponse<DoctoralCandidateDTO>> createCandidate(@Valid @RequestBody DoctoralCandidateDTO request) {
-        DoctoralCandidateDTO response = candidateService.createCandidate(request);
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.ok(MessageConstants.MSG_CREATED, response));
-    }
+    ResponseEntity<ApiResponse<DoctoralCandidateDTO>> createCandidate(@Valid @RequestBody DoctoralCandidateDTO request);
 
     @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse<DoctoralCandidateDTO>> updateCandidate(
+    ResponseEntity<ApiResponse<DoctoralCandidateDTO>> updateCandidate(
             @PathVariable Integer id,
-            @Valid @RequestBody DoctoralCandidateDTO request) {
-        DoctoralCandidateDTO response = candidateService.updateCandidate(id, request);
-        return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_UPDATED, response));
-    }
+            @Valid @RequestBody DoctoralCandidateDTO request);
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponse<Void>> deleteCandidate(@PathVariable Integer id) {
-        candidateService.deleteCandidate(id);
-        return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_DELETED, null));
-    }
+    ResponseEntity<ApiResponse<Void>> deleteCandidate(@PathVariable Integer id);
 }

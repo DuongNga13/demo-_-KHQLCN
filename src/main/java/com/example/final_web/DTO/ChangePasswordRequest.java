@@ -12,7 +12,6 @@ import lombok.*;
 @Builder
 public class ChangePasswordRequest {
 
-    @NotBlank(message = MessageConstants.VAL_USERNAME_REQUIRED)
     private String username;
 
     @NotBlank(message = MessageConstants.VAL_OLD_PASSWORD_REQUIRED)
@@ -22,6 +21,5 @@ public class ChangePasswordRequest {
     @Size(min = 6, max = 100, message = MessageConstants.VAL_NEW_PASSWORD_SIZE)
     private String newPassword;
 
-    @NotBlank(message = MessageConstants.VAL_CONFIRM_PASSWORD_REQUIRED)
     private String confirmPassword;
 }

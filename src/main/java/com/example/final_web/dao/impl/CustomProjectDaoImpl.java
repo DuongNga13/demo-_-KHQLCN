@@ -1,4 +1,4 @@
-package com.example.final_web.hibernateDao;
+package com.example.final_web.dao.impl;
 
 import com.example.final_web.dao.CustomProjectDao;
 import com.example.final_web.dto.ProjectFilterDTO;

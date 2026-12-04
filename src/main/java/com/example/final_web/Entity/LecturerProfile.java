@@ -27,6 +27,15 @@ public class LecturerProfile {
     @Column(name = "academic_title", length = 50)
     private String academicTitle; // Phó giáo sư, Giáo sư, Tiến sĩ
 
+    @Column(name = "position", length = 100)
+    private String position; // Chức vụ: Trưởng khoa, Giảng viên, ...
+
+    @Column(name = "work_unit", length = 150)
+    private String workUnit; // Đơn vị công tác
+
+    @Column(name = "specialization", length = 150)
+    private String specialization; // Chuyên môn
+
     @Column(name = "english_certificate", length = 100)
     private String englishCertificate; // IELTS 7.5
 
@@ -84,6 +93,9 @@ public class LecturerProfile {
         LecturerProfile profile = new LecturerProfile();
         profile.setUser(user);
         profile.setAcademicTitle(dto.getAcademicTitle());
+        profile.setPosition(dto.getPosition());
+        profile.setWorkUnit(dto.getWorkUnit() != null ? dto.getWorkUnit() : (user != null ? user.getDepartment() : null));
+        profile.setSpecialization(dto.getSpecialization());
         profile.setEnglishCertificate(dto.getEnglishCertificate());
         profile.setEnglishCertDate(dto.getEnglishCertDate());
         profile.setItCertificate(dto.getItCertificate());
@@ -109,8 +121,12 @@ public class LecturerProfile {
         if (entity.getUser() != null) {
             dto.setUserId(entity.getUser().getUserId());
             dto.setFullName(entity.getUser().getFullName());
+            dto.setEmail(entity.getUser().getEmail());
         }
         dto.setAcademicTitle(entity.getAcademicTitle());
+        dto.setPosition(entity.getPosition());
+        dto.setWorkUnit(entity.getWorkUnit() != null ? entity.getWorkUnit() : (entity.getUser() != null ? entity.getUser().getDepartment() : null));
+        dto.setSpecialization(entity.getSpecialization());
         dto.setEnglishCertificate(entity.getEnglishCertificate());
         dto.setEnglishCertDate(entity.getEnglishCertDate());
         dto.setItCertificate(entity.getItCertificate());
@@ -133,6 +149,9 @@ public class LecturerProfile {
         if (entity == null || dto == null) return;
         if (user != null) entity.setUser(user);
         if (dto.getAcademicTitle() != null) entity.setAcademicTitle(dto.getAcademicTitle());
+        if (dto.getPosition() != null) entity.setPosition(dto.getPosition());
+        if (dto.getWorkUnit() != null) entity.setWorkUnit(dto.getWorkUnit());
+        if (dto.getSpecialization() != null) entity.setSpecialization(dto.getSpecialization());
         if (dto.getEnglishCertificate() != null) entity.setEnglishCertificate(dto.getEnglishCertificate());
         if (dto.getEnglishCertDate() != null) entity.setEnglishCertDate(dto.getEnglishCertDate());
         if (dto.getItCertificate() != null) entity.setItCertificate(dto.getItCertificate());

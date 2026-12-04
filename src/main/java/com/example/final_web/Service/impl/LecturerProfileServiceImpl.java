@@ -5,7 +5,7 @@ import com.example.final_web.dao.LecturerProfileCrudDao;
 
 import com.example.final_web.common.exception.DuplicateResourceException;
 import com.example.final_web.common.MessageConstants;
-import com.example.final_web.common.PageResponse;
+import com.example.final_web.dto.PageResponse;
 import com.example.final_web.common.exception.ResourceNotFoundException;
 import com.example.final_web.repository.LecturerProfileDAO;
 import com.example.final_web.repository.PedagogicalCertificateDAO;
@@ -109,6 +109,9 @@ public class LecturerProfileServiceImpl implements LecturerProfileService {
             profile.setIsDeleted(Boolean.FALSE);
         } else {
             profile.setAcademicTitle(request.getAcademicTitle());
+            profile.setPosition(request.getPosition());
+            profile.setWorkUnit(request.getWorkUnit());
+            profile.setSpecialization(request.getSpecialization());
             profile.setEnglishCertificate(request.getEnglishCertificate());
             profile.setEnglishCertDate(request.getEnglishCertDate());
             profile.setItCertificate(request.getItCertificate());

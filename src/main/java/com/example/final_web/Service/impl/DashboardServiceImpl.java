@@ -3,7 +3,7 @@ import com.example.final_web.dao.UserCrudDao;
 import com.example.final_web.dao.UpcomingTaskCrudDao;
 
 import com.example.final_web.common.MessageConstants;
-import com.example.final_web.common.PageResponse;
+import com.example.final_web.dto.PageResponse;
 import com.example.final_web.common.exception.ResourceNotFoundException;
 import com.example.final_web.repository.*;
 import com.example.final_web.dto.DashboardOverviewDTO;
@@ -57,29 +57,53 @@ public class DashboardServiceImpl implements DashboardService {
 
     @Override
     @Transactional(readOnly = true)
-    public DashboardOverviewDTO getDashboardOverview() {
-        long totalProjects = projectRepository.countActiveProjects();
-        long totalPubs = publicationRepository.countActivePublications();
-        long intlPubs = publicationRepository.countByJournalConferenceType("Tạp chí quốc tế")
-                + publicationRepository.countByJournalConferenceType("Hội thảo quốc tế");
-        long totalGuidance = guidanceRepository.countActiveGuidance();
+    public DashboardOverviewDTO getDashboardOverview(Integer userId, String role) {
+        boolean isScopedUser = isScopedRole(role) && userId != null;
+
+        long totalProjects;
+        long totalPubs;
+        long intlPubs;
+        long totalGuidance;
+        List<UpcomingTaskResponseDTO> tasks;
+
+        if (isScopedUser) {
+            String fullName = userCrudDao.findById(userId)
+                    .map(User::getFullName)
+                    .orElse(null);
+
+            totalProjects = projectRepository.countActiveProjectsByLeadResearcher(userId);
+            totalPubs = publicationRepository.countActivePublicationsForUser(userId, fullName);
+            intlPubs = publicationRepository.countInternationalPublicationsForUser(userId, fullName);
+            totalGuidance = isStudentRole(role)
+                    ? guidanceRepository.countActiveGuidanceByStudentUserId(userId)
+                    : guidanceRepository.countActiveGuidanceByAdvisor(userId);
+            tasks = taskRepository.findTop5ActiveTasksByUserId(userId).stream()
+                    .map(UpcomingTask::toDTO)
+                    .toList();
+        } else {
+            totalProjects = projectRepository.countActiveProjects();
+            totalPubs = publicationRepository.countActivePublications();
+            intlPubs = publicationRepository.countByJournalConferenceType("Tạp chí quốc tế")
+                    + publicationRepository.countByJournalConferenceType("Hội thảo quốc tế");
+            totalGuidance = guidanceRepository.countActiveGuidance();
+            tasks = taskRepository.findTop5ActiveTasks().stream()
+                    .map(UpcomingTask::toDTO)
+                    .toList();
+        }
+
         long totalConferences = conferenceRepository.countActiveConferences();
         long upcomingConfs = customDashboardDao.countUpcomingInternationalConferences();
 
         Map<String, Long> fieldDistribution = customDashboardDao.getResearchFieldDistribution();
         Map<String, Map<String, Long>> semesterPublications = customDashboardDao.getPublicationsBySemesterAndScope();
 
-        List<UpcomingTaskResponseDTO> tasks = taskRepository.findTop5ActiveTasks().stream()
-                .map(UpcomingTask::toDTO)
-                .toList();
-
         DashboardOverviewDTO overview = new DashboardOverviewDTO();
-        overview.setTotalResearchProjects(totalProjects > 0 ? totalProjects : 46);
-        overview.setTotalScientificPublications(totalPubs > 0 ? totalPubs : 128);
-        overview.setTotalInternationalPublications(intlPubs > 0 ? intlPubs : 86);
-        overview.setTotalGuidanceActivities(totalGuidance > 0 ? totalGuidance : 94);
-        overview.setTotalInternationalConferences(totalConferences > 0 ? totalConferences : 12);
-        overview.setUpcomingConferencesCount(upcomingConfs > 0 ? upcomingConfs : 4);
+        overview.setTotalResearchProjects(totalProjects);
+        overview.setTotalScientificPublications(totalPubs);
+        overview.setTotalInternationalPublications(intlPubs);
+        overview.setTotalGuidanceActivities(totalGuidance);
+        overview.setTotalInternationalConferences(totalConferences);
+        overview.setUpcomingConferencesCount(upcomingConfs);
         overview.setFieldDistribution(fieldDistribution);
         overview.setSemesterPublications(semesterPublications);
         overview.setUpcomingTasks(tasks);
@@ -89,13 +113,30 @@ public class DashboardServiceImpl implements DashboardService {
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<UpcomingTaskResponseDTO> getUpcomingTasks(String keyword, String status, String module, int page, int size) {
+    public PageResponse<UpcomingTaskResponseDTO> getUpcomingTasks(Integer userId, String role, String keyword, String status, String module, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("dueDate").ascending());
-        Page<UpcomingTask> taskPage = taskRepository.searchTasks(keyword, status, module, pageable);
+        Integer filterUserId = (isScopedRole(role) && userId != null) ? userId : null;
+        Page<UpcomingTask> taskPage = taskRepository.searchTasks(filterUserId, keyword, status, module, pageable);
         List<UpcomingTaskResponseDTO> dtos = taskPage.getContent().stream()
                 .map(UpcomingTask::toDTO)
                 .toList();
         return PageResponse.of(taskPage, dtos);
+    }
+
+    private boolean isScopedRole(String role) {
+        if (role == null || role.isBlank()) {
+            return false;
+        }
+        String lower = role.trim().toLowerCase();
+        return !lower.contains("admin") && !lower.contains("quản trị");
+    }
+
+    private boolean isStudentRole(String role) {
+        if (role == null) {
+            return false;
+        }
+        String lower = role.trim().toLowerCase();
+        return lower.contains("student") || lower.contains("sinh viên");
     }
 
     @Override

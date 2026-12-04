@@ -1,6 +1,5 @@
 package com.example.final_web.dto;
 
-import com.example.final_web.common.PageResponse;
 import lombok.*;
 
 @Getter

@@ -1,6 +1,6 @@
 package com.example.final_web.service;
 
-import com.example.final_web.common.PageResponse;
+import com.example.final_web.dto.PageResponse;
 import com.example.final_web.dto.ProjectFilterDTO;
 import com.example.final_web.dto.ResearchProjectRequestDTO;
 import com.example.final_web.dto.ResearchProjectResponseDTO;

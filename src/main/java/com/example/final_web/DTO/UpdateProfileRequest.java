@@ -14,7 +14,6 @@ import lombok.*;
 @Builder
 public class UpdateProfileRequest {
 
-    @NotBlank(message = MessageConstants.VAL_USERNAME_REQUIRED)
     private String username;
 
     @NotBlank(message = MessageConstants.VAL_FULLNAME_REQUIRED)
