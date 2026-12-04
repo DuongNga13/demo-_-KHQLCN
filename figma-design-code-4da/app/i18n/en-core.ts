@@ -38,7 +38,6 @@ export const EN_CORE: CoreTranslationDictionary = {
     "lecturerTopics": "Faculty Projects",
     "phd": "PhD Candidates",
     "lecturerInfo": "Faculty Profiles",
-    "certificate": "Teaching Certificates",
     "accounts": "User Accounts",
     "conference": "Conferences"
   },
@@ -121,7 +120,10 @@ export const EN_CORE: CoreTranslationDictionary = {
     "requiredField": "This field is required",
     "prevTab": "Back",
     "nextTab": "Next",
-    "notes": "Notes"
+    "notes": "Notes",
+    "submitProjectBtn": "Submit Project",
+    "submitProjectSuccess": "Project submitted successfully!",
+    "submissionStatus": "Submission Status"
   },
   "modalTabs": {
     "overview": [
@@ -164,11 +166,6 @@ export const EN_CORE: CoreTranslationDictionary = {
       "Certificates & Books",
       "Advising & Passport"
     ],
-    "certificate": [
-      "Personal",
-      "Academic",
-      "Certificates"
-    ],
     "accounts": [
       "Unit & Account",
       "Permissions",
@@ -193,7 +190,11 @@ export const EN_CORE: CoreTranslationDictionary = {
     "profileSavedSuccess": "Personal account info updated!",
     "phoneLabel": "Phone Number",
     "fullNameLabel": "Full Name",
-    "emailLabel": "Contact Email"
+    "emailLabel": "Contact Email",
+    "lockBtn": "Lock Account",
+    "unlockBtn": "Unlock",
+    "cannotLockSelf": "You cannot lock your own account.",
+    "statusSavedSuccess": "Account status updated!"
   },
   "statuses": {
     "need_supplement": "Needs Supplement",
@@ -216,7 +217,10 @@ export const EN_CORE: CoreTranslationDictionary = {
     "resolving": "In Progress",
     "open": "Open for Registration",
     "upcoming": "Upcoming",
-    "ended": "Ended"
+    "ended": "Ended",
+    "register": "Register",
+    "registered": "Registered",
+    "declined": "Decline"
   },
   "passwordOld": "Current Password",
   "passwordNew": "New Password",

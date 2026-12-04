@@ -80,6 +80,7 @@ export const VI_MODULES: ModuleTranslationDictionary = {
     "colIssn": "ISSN / ISBN",
     "colVolPage": "Tập / Số",
     "colBudget": "Kinh phí hỗ trợ",
+    "colMaxScore": "Điểm tối đa",
     "colLanguage": "Ngôn ngữ",
     "colTopic": "Thuộc đề tài",
     "colGroup": "Nhóm nghiên cứu",
@@ -104,6 +105,10 @@ export const VI_MODULES: ModuleTranslationDictionary = {
     "colCoSupervisor": "Đồng hướng dẫn",
     "colLanguage": "Ngôn ngữ",
     "colStartDate": "Ngày bắt đầu",
+    "colDeadline": "Hạn nộp",
+    "colProgress": "Tiến độ (%)",
+    "colScore": "Điểm",
+    "colEvaluation": "Nhận xét đánh giá",
     "colNotes": "Ghi chú kế hoạch bảo vệ",
     "detailSuffix": "Luận văn thạc sĩ",
     "modalTitle": "Luận văn thạc sĩ"
@@ -121,7 +126,10 @@ export const VI_MODULES: ModuleTranslationDictionary = {
     "colProgram": "Ngành đào tạo",
     "colAssignDate": "Ngày giao đồ án",
     "colExpectedEnd": "Ngày hoàn thành dự kiến",
+    "colDeadline": "Hạn nộp",
     "colProgress": "Tiến độ (%)",
+    "colScore": "Điểm",
+    "colEvaluation": "Nhận xét đánh giá",
     "colSupervisor": "Giảng viên hướng dẫn",
     "colLanguage": "Ngôn ngữ",
     "colNotes": "Ghi chú tiến độ",
@@ -141,8 +149,10 @@ export const VI_MODULES: ModuleTranslationDictionary = {
     "colSupervisor": "Giáo viên hướng dẫn",
     "colReportDate": "Ngày báo cáo",
     "colDuration": "Thời gian",
+    "colEndDate": "Ngày kết thúc",
     "colLanguage": "Ngôn ngữ",
     "colNotes": "Ghi chú",
+    "colSubmissionStatus": "Trạng thái nộp",
     "modalTitle": "Đề tài NCKH Sinh viên"
   },
   "lecturerTopics": {
@@ -154,6 +164,8 @@ export const VI_MODULES: ModuleTranslationDictionary = {
     "colLeader": "Chủ nhiệm đề tài",
     "colUnit": "Đơn vị chủ trì",
     "colDuration": "Thời gian thực hiện",
+    "colStartDate": "Ngày bắt đầu",
+    "colEndDate": "Ngày kết thúc",
     "colEvaluation": "Phân loại kết quả",
     "colMembersCount": "Số thành viên",
     "colMembers": "Tên các thành viên",
@@ -162,6 +174,7 @@ export const VI_MODULES: ModuleTranslationDictionary = {
     "colAcceptanceDate": "Ngày nghiệm thu",
     "colProgram": "Chương trình dự án",
     "colProofFile": "File minh chứng",
+    "colSubmissionStatus": "Trạng thái nộp",
     "modalTitle": "Đề tài giảng viên"
   },
   "phd": {
@@ -187,6 +200,9 @@ export const VI_MODULES: ModuleTranslationDictionary = {
     "colUnit": "Đơn vị / Khoa",
     "colName": "Tên giảng viên",
     "colTitle": "Chức danh",
+    "colEmail": "Email",
+    "colPosition": "Vị trí",
+    "colExpertise": "Chuyên môn",
     "colEnglishCert": "Chứng chỉ tiếng Anh",
     "colItCert": "Chứng chỉ CNTT",
     "colLeadBooks": "Sách chủ biên",
@@ -249,6 +265,7 @@ export const VI_MODULES: ModuleTranslationDictionary = {
     "colLocation": "Địa điểm",
     "colField": "Lĩnh vực",
     "colStatus": "Trạng thái",
+    "colRegistration": "Trạng thái đăng ký",
     "modalTitle": "Hội thảo khoa học"
   }
 };

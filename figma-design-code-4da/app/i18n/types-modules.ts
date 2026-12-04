@@ -78,6 +78,7 @@ export interface ModuleTranslationDictionary {
     colIssn: string;
     colVolPage: string;
     colBudget: string;
+    colMaxScore: string;
     colLanguage: string;
     colTopic: string;
     colGroup: string;
@@ -102,6 +103,10 @@ export interface ModuleTranslationDictionary {
     colCoSupervisor: string;
     colLanguage: string;
     colStartDate: string;
+    colDeadline: string;
+    colProgress: string;
+    colScore: string;
+    colEvaluation: string;
     colNotes: string;
     detailSuffix: string;
     modalTitle: string;
@@ -119,7 +124,10 @@ export interface ModuleTranslationDictionary {
     colProgram: string;
     colAssignDate: string;
     colExpectedEnd: string;
+    colDeadline: string;
     colProgress: string;
+    colScore: string;
+    colEvaluation: string;
     colSupervisor: string;
     colLanguage: string;
     colNotes: string;
@@ -139,8 +147,10 @@ export interface ModuleTranslationDictionary {
     colSupervisor: string;
     colReportDate: string;
     colDuration: string;
+    colEndDate: string;
     colLanguage: string;
     colNotes: string;
+    colSubmissionStatus: string;
     modalTitle: string;
   };
   lecturerTopics: {
@@ -152,6 +162,8 @@ export interface ModuleTranslationDictionary {
     colLeader: string;
     colUnit: string;
     colDuration: string;
+    colStartDate: string;
+    colEndDate: string;
     colEvaluation: string;
     colMembersCount: string;
     colMembers: string;
@@ -160,6 +172,7 @@ export interface ModuleTranslationDictionary {
     colAcceptanceDate: string;
     colProgram: string;
     colProofFile: string;
+    colSubmissionStatus: string;
     modalTitle: string;
   };
   phd: {
@@ -185,6 +198,9 @@ export interface ModuleTranslationDictionary {
     colUnit: string;
     colName: string;
     colTitle: string;
+    colEmail: string;
+    colPosition: string;
+    colExpertise: string;
     colEnglishCert: string;
     colItCert: string;
     colLeadBooks: string;
@@ -247,6 +263,7 @@ export interface ModuleTranslationDictionary {
     colLocation: string;
     colField: string;
     colStatus: string;
+    colRegistration: string;
     modalTitle: string;
   };
 }

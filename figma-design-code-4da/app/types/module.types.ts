@@ -44,6 +44,9 @@ export interface PublicationRecord extends WorkflowFields {
   volumeIssuePage: string;
   pages?: string;
   budget: string;
+  maxScore?: number;
+  fundingSupport?: string;
+  relatedProject?: string;
   category: string;
   link: string;
   language: string;
@@ -68,6 +71,10 @@ export interface MasterThesisRecord extends WorkflowFields {
   coSupervisor: string;
   language: string;
   startDate: string;
+  deadline?: string;
+  progressPercent?: number;
+  score?: number;
+  evaluationNotes?: string;
   notes: string;
 }
 
@@ -85,7 +92,10 @@ export interface BachelorThesisRecord extends WorkflowFields {
   assignDate: string;
   supervisorDate: string;
   expectedEndDate: string;
+  deadline?: string;
   progressPercent: number;
+  score?: number;
+  evaluationNotes?: string;
   supervisor: string;
   language: string;
   notes: string;
@@ -104,6 +114,7 @@ export interface StudentResearchRecord extends WorkflowFields {
   supervisor: string;
   reportDate: string;
   startDate: string;
+  endDate?: string;
   language: string;
   notes: string;
 }
@@ -115,6 +126,8 @@ export interface FacultyTopicRecord extends WorkflowFields {
   leader: string;
   unit: string;
   duration: string;
+  startDate?: string;
+  endDate?: string;
   evaluation: string;
   membersCount: number;
   members: string;
@@ -131,7 +144,7 @@ export interface PhdCandidateRecord extends WorkflowFields {
   candidateName: string;
   thesis: string;
   cohort: string;
-  status: "doing" | "pending_defense";
+  status: "doing" | "pending_defense" | "defended";
   statusText: string;
   unit: string;
   institution: string;
@@ -146,6 +159,9 @@ export interface FacultyProfileRecord extends WorkflowFields {
   fullName: string;
   title: string;
   unit?: string;
+  email?: string;
+  position?: string;
+  expertise?: string;
   englishCert: string;
   itCert: string;
   leadBooks: number;
@@ -156,28 +172,7 @@ export interface FacultyProfileRecord extends WorkflowFields {
   passport: string;
 }
 
-export interface CertificateRecord extends WorkflowFields {
-  stt: string;
-  lecturerCode?: string;
-  fullName: string;
-  dob: string;
-  birthPlace: string;
-  gender: string;
-  unit?: string;
-  academicDegree: string;
-  major: string;
-  entryYear: number;
-  certNumber?: string;
-  certTypes: string;
-  issueDate?: string;
-  issuedBy?: string;
-  certStatus?: string;
-  notes?: string;
-  pedagogyCert: string;
-  managerCert: string;
-  itBasicCert: string;
-  itAdvancedCert: string;
-}
+export type ConferenceRegistrationStatus = "open" | "registered" | "declined";
 
 export interface AccountRecord extends WorkflowFields {
   stt: string;
@@ -204,6 +199,8 @@ export interface ConferenceRecord extends WorkflowFields {
   status: "open" | "upcoming" | "ended";
   statusText: string;
   notes?: string;
+  /** Trạng thái đăng ký tham dự theo từng người dùng (BE chưa có endpoint riêng). */
+  registrationStatus?: ConferenceRegistrationStatus;
 }
 
 export interface OverviewStatistics {

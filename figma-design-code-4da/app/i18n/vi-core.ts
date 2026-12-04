@@ -38,7 +38,6 @@ export const VI_CORE: CoreTranslationDictionary = {
     "lecturerTopics": "Đề tài giảng viên",
     "phd": "Nghiên cứu sinh",
     "lecturerInfo": "Thông tin giảng viên",
-    "certificate": "Chứng chỉ sư phạm",
     "accounts": "Tài khoản",
     "conference": "Hội thảo khoa học"
   },
@@ -121,7 +120,10 @@ export const VI_CORE: CoreTranslationDictionary = {
     "requiredField": "Vui lòng nhập thông tin bắt buộc",
     "prevTab": "Quay lại",
     "nextTab": "Tiếp tục",
-    "notes": "Ghi chú"
+    "notes": "Ghi chú",
+    "submitProjectBtn": "Nộp đề tài",
+    "submitProjectSuccess": "Đã nộp đề tài thành công!",
+    "submissionStatus": "Trạng thái nộp"
   },
   "modalTabs": {
     "overview": [
@@ -164,11 +166,6 @@ export const VI_CORE: CoreTranslationDictionary = {
       "Chứng chỉ & Công bố",
       "Hướng dẫn & Hộ chiếu"
     ],
-    "certificate": [
-      "Cá nhân",
-      "Chuyên môn",
-      "Chứng chỉ"
-    ],
     "accounts": [
       "Đơn vị & Tài khoản",
       "Phân quyền",
@@ -193,7 +190,11 @@ export const VI_CORE: CoreTranslationDictionary = {
     "profileSavedSuccess": "Đã cập nhật thông tin tài khoản cá nhân!",
     "phoneLabel": "Số điện thoại",
     "fullNameLabel": "Họ và tên",
-    "emailLabel": "Email liên hệ"
+    "emailLabel": "Email liên hệ",
+    "lockBtn": "Khóa tài khoản",
+    "unlockBtn": "Mở khóa",
+    "cannotLockSelf": "Bạn không thể tự khóa tài khoản của chính mình.",
+    "statusSavedSuccess": "Đã cập nhật trạng thái tài khoản!"
   },
   "statuses": {
     "need_supplement": "Cần bổ sung",
@@ -216,7 +217,10 @@ export const VI_CORE: CoreTranslationDictionary = {
     "resolving": "Đang giải quyết",
     "open": "Đang mở đăng ký",
     "upcoming": "Sắp diễn ra",
-    "ended": "Đã kết thúc"
+    "ended": "Đã kết thúc",
+    "register": "Đăng ký",
+    "registered": "Đã đăng ký",
+    "declined": "Từ chối"
   },
   "passwordOld": "Mật khẩu cũ",
   "passwordNew": "Mật khẩu mới",

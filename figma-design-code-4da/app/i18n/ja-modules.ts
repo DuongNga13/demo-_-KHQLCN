@@ -80,6 +80,7 @@ export const JA_MODULES: ModuleTranslationDictionary = {
     "colIssn": "ISSN / ISBN",
     "colVolPage": "巻 / 号",
     "colBudget": "研究助成金",
+    "colMaxScore": "満点",
     "colLanguage": "言語",
     "colTopic": "関連課題",
     "colGroup": "研究グループ",
@@ -104,6 +105,10 @@ export const JA_MODULES: ModuleTranslationDictionary = {
     "colCoSupervisor": "副指導教員",
     "colLanguage": "執筆言語",
     "colStartDate": "開始日",
+    "colDeadline": "提出締切",
+    "colProgress": "進捗率 (%)",
+    "colScore": "評価点",
+    "colEvaluation": "評価コメント",
     "colNotes": "審査計画メモ",
     "detailSuffix": "修士論文",
     "modalTitle": "修士論文"
@@ -121,7 +126,10 @@ export const JA_MODULES: ModuleTranslationDictionary = {
     "colProgram": "専攻・プログラム",
     "colAssignDate": "配属日",
     "colExpectedEnd": "完了予定日",
+    "colDeadline": "提出締切",
     "colProgress": "進捗率 (%)",
+    "colScore": "評価点",
+    "colEvaluation": "評価コメント",
     "colSupervisor": "指導教員",
     "colLanguage": "言語",
     "colNotes": "進捗メモ",
@@ -141,8 +149,10 @@ export const JA_MODULES: ModuleTranslationDictionary = {
     "colSupervisor": "指導教員",
     "colReportDate": "報告予定日",
     "colDuration": "実施期間",
+    "colEndDate": "終了日",
     "colLanguage": "言語",
     "colNotes": "備考",
+    "colSubmissionStatus": "提出状況",
     "modalTitle": "学生科学研究"
   },
   "lecturerTopics": {
@@ -154,6 +164,8 @@ export const JA_MODULES: ModuleTranslationDictionary = {
     "colLeader": "研究代表者",
     "colUnit": "主管部署",
     "colDuration": "実施期間",
+    "colStartDate": "開始日",
+    "colEndDate": "終了日",
     "colEvaluation": "評価区分",
     "colMembersCount": "メンバー数",
     "colMembers": "研究分担者",
@@ -162,6 +174,7 @@ export const JA_MODULES: ModuleTranslationDictionary = {
     "colAcceptanceDate": "検収予定日",
     "colProgram": "研究プログラム",
     "colProofFile": "添付書類",
+    "colSubmissionStatus": "提出状況",
     "modalTitle": "教員研究プロジェクト"
   },
   "phd": {
@@ -187,6 +200,9 @@ export const JA_MODULES: ModuleTranslationDictionary = {
     "colUnit": "所属学部・部門",
     "colName": "教員氏名",
     "colTitle": "職位・学位",
+    "colEmail": "メールアドレス",
+    "colPosition": "役職",
+    "colExpertise": "専門分野",
     "colEnglishCert": "英語資格",
     "colItCert": "IT資格",
     "colLeadBooks": "主著書数",
@@ -249,6 +265,7 @@ export const JA_MODULES: ModuleTranslationDictionary = {
     "colLocation": "開催地",
     "colField": "研究分野",
     "colStatus": "対応状況",
+    "colRegistration": "参加登録状況",
     "modalTitle": "国際学術会議"
   }
 };

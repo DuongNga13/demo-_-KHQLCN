@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { integer, pgTable, text } from "drizzle-orm/pg-core";
+import { boolean, integer, pgTable, text } from "drizzle-orm/pg-core";
 
 const workflowColumns = () => ({
   approvalStatus: text("approval_status"), // pending | approved | supplement
@@ -61,6 +61,9 @@ export const publications = pgTable("publications", {
   volumeIssuePage: text("volume_issue_page").default(""),
   pages: text("pages").default(""),
   budget: text("budget").default(""),
+  maxScore: integer("max_score").default(0),
+  fundingSupport: text("funding_support").default(""),
+  relatedProject: text("related_project").default(""),
   category: text("category").default("KHCN"),
   link: text("link").default(""),
   language: text("language").default("Tiếng Anh"),
@@ -87,6 +90,10 @@ export const masterTheses = pgTable("master_theses", {
   coSupervisor: text("co_supervisor").default("Chưa có đồng hướng dẫn"),
   language: text("language").default("Tiếng Anh"),
   startDate: text("start_date").default(""),
+  deadline: text("deadline").default(""),
+  progressPercent: integer("progress_percent").notNull().default(0),
+  score: integer("score").default(0),
+  evaluationNotes: text("evaluation_notes").default(""),
   notes: text("notes").default(""),
   ...workflowColumns(),
 });
@@ -106,7 +113,10 @@ export const bachelorTheses = pgTable("bachelor_theses", {
   assignDate: text("assign_date").default(""),
   supervisorDate: text("supervisor_date").default(""),
   expectedEndDate: text("expected_end_date").default(""),
+  deadline: text("deadline").default(""),
   progressPercent: integer("progress_percent").notNull().default(0),
+  score: integer("score").default(0),
+  evaluationNotes: text("evaluation_notes").default(""),
   supervisor: text("supervisor").notNull(),
   language: text("language").default("Tiếng Việt"),
   notes: text("notes").default(""),
@@ -127,8 +137,10 @@ export const studentResearch = pgTable("student_research", {
   supervisor: text("supervisor").notNull(),
   reportDate: text("report_date").default(""),
   startDate: text("start_date").default(""),
+  endDate: text("end_date").default(""),
   language: text("language").default("Tiếng Việt"),
   notes: text("notes").default(""),
+  isDeleted: boolean("is_deleted").notNull().default(false),
   ...workflowColumns(),
 });
 
@@ -140,6 +152,8 @@ export const facultyTopics = pgTable("faculty_topics", {
   leader: text("leader").notNull(),
   unit: text("unit").notNull(),
   duration: text("duration").default(""),
+  startDate: text("start_date").default(""),
+  endDate: text("end_date").default(""),
   evaluation: text("evaluation").default("Chưa xếp loại - Đang thực hiện"),
   membersCount: integer("members_count").notNull().default(1),
   members: text("members").default(""),
@@ -148,6 +162,7 @@ export const facultyTopics = pgTable("faculty_topics", {
   acceptanceDate: text("acceptance_date").default(""),
   projectProgram: text("project_program").default(""),
   proofFile: text("proof_file").default(""),
+  isDeleted: boolean("is_deleted").notNull().default(false),
   ...workflowColumns(),
 });
 
@@ -175,6 +190,9 @@ export const facultyProfiles = pgTable("faculty_profiles", {
   fullName: text("full_name").notNull(),
   title: text("title").notNull(),
   unit: text("unit").default(""),
+  email: text("email").default(""),
+  position: text("position").default(""),
+  expertise: text("expertise").default(""),
   englishCert: text("english_cert").default(""),
   itCert: text("it_cert").default(""),
   leadBooks: integer("lead_books").notNull().default(0),

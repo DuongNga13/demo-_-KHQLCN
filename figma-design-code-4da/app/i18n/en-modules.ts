@@ -80,6 +80,7 @@ export const EN_MODULES: ModuleTranslationDictionary = {
     "colIssn": "ISSN / ISBN",
     "colVolPage": "Volume / Issue",
     "colBudget": "Funding Support",
+    "colMaxScore": "Max Score",
     "colLanguage": "Language",
     "colTopic": "Related Project",
     "colGroup": "Research Group",
@@ -104,6 +105,10 @@ export const EN_MODULES: ModuleTranslationDictionary = {
     "colCoSupervisor": "Co-Supervisor",
     "colLanguage": "Language",
     "colStartDate": "Start Date",
+    "colDeadline": "Submission Deadline",
+    "colProgress": "Progress (%)",
+    "colScore": "Score",
+    "colEvaluation": "Evaluation Notes",
     "colNotes": "Defense Plan Notes",
     "detailSuffix": "Master's Thesis",
     "modalTitle": "Master's Thesis"
@@ -121,7 +126,10 @@ export const EN_MODULES: ModuleTranslationDictionary = {
     "colProgram": "Major / Program",
     "colAssignDate": "Assigned Date",
     "colExpectedEnd": "Expected Completion",
+    "colDeadline": "Submission Deadline",
     "colProgress": "Progress (%)",
+    "colScore": "Score",
+    "colEvaluation": "Evaluation Notes",
     "colSupervisor": "Supervisor",
     "colLanguage": "Language",
     "colNotes": "Progress Notes",
@@ -141,8 +149,10 @@ export const EN_MODULES: ModuleTranslationDictionary = {
     "colSupervisor": "Supervisor",
     "colReportDate": "Report Date",
     "colDuration": "Duration",
+    "colEndDate": "End Date",
     "colLanguage": "Language",
     "colNotes": "Notes",
+    "colSubmissionStatus": "Submission Status",
     "modalTitle": "Student Research Project"
   },
   "lecturerTopics": {
@@ -154,6 +164,8 @@ export const EN_MODULES: ModuleTranslationDictionary = {
     "colLeader": "Principal Investigator",
     "colUnit": "Host Unit",
     "colDuration": "Duration",
+    "colStartDate": "Start Date",
+    "colEndDate": "End Date",
     "colEvaluation": "Evaluation",
     "colMembersCount": "Members Count",
     "colMembers": "Team Members",
@@ -162,6 +174,7 @@ export const EN_MODULES: ModuleTranslationDictionary = {
     "colAcceptanceDate": "Acceptance Date",
     "colProgram": "Program",
     "colProofFile": "Proof File",
+    "colSubmissionStatus": "Submission Status",
     "modalTitle": "Faculty Research Project"
   },
   "phd": {
@@ -187,6 +200,9 @@ export const EN_MODULES: ModuleTranslationDictionary = {
     "colUnit": "Department / Faculty",
     "colName": "Lecturer Name",
     "colTitle": "Academic Title",
+    "colEmail": "Email",
+    "colPosition": "Position",
+    "colExpertise": "Expertise",
     "colEnglishCert": "English Certificate",
     "colItCert": "IT Certificate",
     "colLeadBooks": "Lead Books",
@@ -249,6 +265,7 @@ export const EN_MODULES: ModuleTranslationDictionary = {
     "colLocation": "Location",
     "colField": "Field",
     "colStatus": "Status",
+    "colRegistration": "Registration Status",
     "modalTitle": "Scientific Conference"
   }
 };

@@ -38,7 +38,6 @@ export const JA_CORE: CoreTranslationDictionary = {
     "lecturerTopics": "教員研究プロジェクト",
     "phd": "博士後期課程生",
     "lecturerInfo": "教員情報一覧",
-    "certificate": "教育・教職資格",
     "accounts": "アカウント管理",
     "conference": "国際学術会議"
   },
@@ -121,7 +120,10 @@ export const JA_CORE: CoreTranslationDictionary = {
     "requiredField": "必須項目を入力してください",
     "prevTab": "戻る",
     "nextTab": "次へ",
-    "notes": "備考"
+    "notes": "備考",
+    "submitProjectBtn": "課題を提出",
+    "submitProjectSuccess": "課題を提出しました！",
+    "submissionStatus": "提出状況"
   },
   "modalTabs": {
     "overview": [
@@ -164,11 +166,6 @@ export const JA_CORE: CoreTranslationDictionary = {
       "資格・著書",
       "指導・旅券"
     ],
-    "certificate": [
-      "個人情報",
-      "専門分野",
-      "保有資格"
-    ],
     "accounts": [
       "部署・アカウント",
       "権限設定",
@@ -193,7 +190,11 @@ export const JA_CORE: CoreTranslationDictionary = {
     "profileSavedSuccess": "アカウント情報を更新しました！",
     "phoneLabel": "電話番号",
     "fullNameLabel": "氏名",
-    "emailLabel": "連絡先メール"
+    "emailLabel": "連絡先メール",
+    "lockBtn": "アカウントをロック",
+    "unlockBtn": "ロック解除",
+    "cannotLockSelf": "自分自身のアカウントはロックできません。",
+    "statusSavedSuccess": "アカウントの状態を更新しました！"
   },
   "statuses": {
     "need_supplement": "補足が必要",
@@ -216,7 +217,10 @@ export const JA_CORE: CoreTranslationDictionary = {
     "resolving": "対応中",
     "open": "受付中",
     "upcoming": "開催前",
-    "ended": "終了"
+    "ended": "終了",
+    "register": "登録",
+    "registered": "登録済み",
+    "declined": "辞退"
   },
   "passwordOld": "現在のパスワード",
   "passwordNew": "新しいパスワード",

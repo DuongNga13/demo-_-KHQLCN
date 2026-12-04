@@ -1,5 +1,5 @@
 import { trData } from "@/i18n/translations";
-import type { CertificateRecord, ConferenceRecord, FacultyProfileRecord } from "@/types";
+import type { ConferenceRecord, FacultyProfileRecord } from "@/types";
 import type { AcademicModuleDescriptor } from "./module-schema.types";
 
 export const LECTURER_INFO_CONFIG: AcademicModuleDescriptor<FacultyProfileRecord> = {
@@ -55,78 +55,6 @@ export const LECTURER_INFO_CONFIG: AcademicModuleDescriptor<FacultyProfileRecord
     { name: "passport", label: t.lecturerInfo.colPassport, tab: "t3" },
   ],
   editFields: (ctx) => LECTURER_INFO_CONFIG.addFields(ctx),
-  normalizePayload: (vals) => vals,
-};
-
-export const CERTIFICATE_CONFIG: AcademicModuleDescriptor<CertificateRecord> = {
-  breadcrumbLabel: ({ t }) => t.nav.certificate,
-  title: ({ t }) => t.certificate.listTitle,
-  searchPlaceholder: ({ t }) => t.certificate.searchPlaceholder,
-  searchPredicate: (c, q, { lang }) =>
-    c.fullName.toLowerCase().includes(q) ||
-    c.major.toLowerCase().includes(q) ||
-    trData(c.major, lang).toLowerCase().includes(q),
-  filterOptions: ({ t, lang }) => [
-    { value: "all", label: `${t.certificate.colGender}: ${t.crud.all}` },
-    { value: "Nam", label: trData("Nam", lang) },
-    { value: "Nữ", label: trData("Nữ", lang) },
-  ],
-  filterPredicate: (c, f) => c.gender === f,
-  columns: ({ t, lang }) => [
-    { key: "stt", header: t.crud.stt, className: "table-col-stt", render: (c) => c.stt },
-    { key: "fullName", header: t.certificate.colName, render: (c, sel) => <strong className={sel ? "vju-text-crimson" : undefined}>{c.fullName}</strong> },
-    { key: "dob", header: t.certificate.colDob, render: (c) => c.dob },
-    { key: "birthPlace", header: t.certificate.colBirthPlace, render: (c) => trData(c.birthPlace, lang) },
-    { key: "gender", header: t.certificate.colGender, render: (c) => trData(c.gender, lang) },
-    { key: "academicDegree", header: t.certificate.colDegree, render: (c) => trData(c.academicDegree, lang) },
-    { key: "major", header: t.certificate.colMajor, render: (c) => trData(c.major, lang) },
-    { key: "certTypes", header: t.certificate.colCertTypes, render: (c) => trData(c.certTypes, lang) },
-  ],
-  detailTitle: (c, { t }) => `${c.fullName} - ${t.certificate.detailSuffix}`,
-  detailFields: ({ t, lang }) => [
-    { label: t.certificate.colName, value: (c) => c.fullName },
-    { label: t.certificate.colPedagogy, value: (c) => trData(c.pedagogyCert, lang) },
-    { label: t.certificate.colManager, value: (c) => trData(c.managerCert, lang) },
-    { label: t.certificate.colItAdvanced, value: (c) => trData(c.itAdvancedCert, lang) },
-    { label: t.certificate.colEntryYear, value: (c) => c.entryYear },
-  ],
-  recordLabel: (c) => c.fullName,
-  modalTitleAdd: ({ t }) => `${t.crud.addTitlePrefix} ${t.certificate.modalTitle}`,
-  modalTitleEdit: ({ t }) => `${t.crud.editTitlePrefix} ${t.certificate.modalTitle}`,
-  modalTabs: ({ t }) => [
-    { id: "t1", label: t.modalTabs.certificate[0] },
-    { id: "t2", label: t.modalTabs.certificate[1] },
-    { id: "t3", label: t.modalTabs.certificate[2] },
-  ],
-  initialAddValues: { gender: "Nam", academicDegree: "Tiến sĩ", entryYear: 2020 },
-  addFields: ({ t, lang }) => [
-    { name: "fullName", label: t.certificate.colName, tab: "t1", required: true },
-    { name: "lecturerCode", label: t.certificate.colLecturerCode, tab: "t1", placeholder: "GV-001" },
-    { name: "dob", label: t.certificate.colDob, tab: "t1", type: "date", placeholder: "12/05/1985" },
-    {
-      name: "gender",
-      label: t.certificate.colGender,
-      tab: "t1",
-      type: "select",
-      options: [
-        { value: "Nam", label: trData("Nam", lang) },
-        { value: "Nữ", label: trData("Nữ", lang) },
-      ],
-    },
-    { name: "birthPlace", label: t.certificate.colBirthPlace, tab: "t1" },
-    { name: "unit", label: t.certificate.colUnit, tab: "t2" },
-    { name: "major", label: t.certificate.colMajor, tab: "t2", required: true },
-    { name: "academicDegree", label: t.certificate.colDegree, tab: "t2" },
-    { name: "entryYear", label: t.certificate.colEntryYear, tab: "t2", type: "number" },
-    { name: "certNumber", label: t.certificate.colCertNumber, tab: "t3", placeholder: "CCSP-2024-01" },
-    { name: "certTypes", label: t.certificate.colCertTypes, tab: "t3" },
-    { name: "pedagogyCert", label: t.certificate.colPedagogy, tab: "t3" },
-    { name: "managerCert", label: t.certificate.colManager, tab: "t3" },
-    { name: "itBasicCert", label: t.certificate.colItBasic, tab: "t3" },
-    { name: "itAdvancedCert", label: t.certificate.colItAdvanced, tab: "t3" },
-    { name: "notes", label: t.crud.notes, tab: "t3", type: "textarea" },
-  ],
-  editFields: (ctx) => CERTIFICATE_CONFIG.addFields(ctx),
   normalizePayload: (vals) => vals,
 };
 

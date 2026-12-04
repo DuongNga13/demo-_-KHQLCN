@@ -38,7 +38,6 @@ export interface CoreTranslationDictionary {
     lecturerTopics: string;
     phd: string;
     lecturerInfo: string;
-    certificate: string;
     accounts: string;
     conference: string;
   };
@@ -122,6 +121,9 @@ export interface CoreTranslationDictionary {
     prevTab: string;
     nextTab: string;
     notes: string;
+    submitProjectBtn: string;
+    submitProjectSuccess: string;
+    submissionStatus: string;
   };
   modalTabs: {
     overview: [string, string, string];
@@ -132,7 +134,6 @@ export interface CoreTranslationDictionary {
     lecturerTopics: [string, string, string];
     phd: [string, string, string];
     lecturerInfo: [string, string, string];
-    certificate: [string, string, string];
     accounts: [string, string, string];
     conference: [string, string, string];
   };
@@ -150,6 +151,10 @@ export interface CoreTranslationDictionary {
     phoneLabel: string;
     fullNameLabel: string;
     emailLabel: string;
+    lockBtn: string;
+    unlockBtn: string;
+    cannotLockSelf: string;
+    statusSavedSuccess: string;
   };
   statuses: {
     need_supplement: string;
@@ -173,6 +178,9 @@ export interface CoreTranslationDictionary {
     open: string;
     upcoming: string;
     ended: string;
+    register: string;
+    registered: string;
+    declined: string;
   };
   passwordOld: string;
   passwordNew: string;

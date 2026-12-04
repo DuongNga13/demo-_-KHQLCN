@@ -43,4 +43,11 @@ export interface AcademicModuleDescriptor<T extends { id?: string; stt: string }
   addFields: (ctx: ModuleViewContext) => FormFieldSchema[];
   editFields: (ctx: ModuleViewContext) => FormFieldSchema[];
   normalizePayload: (values: Record<string, unknown>, ctx: ModuleViewContext) => Record<string, unknown>;
+  /** Trả về thông báo lỗi tiếng Việt trước khi gửi API; null nếu hợp lệ. */
+  validate?: (
+    values: Record<string, unknown>,
+    ctx: ModuleViewContext,
+    items: T[],
+    editingId?: string | null,
+  ) => string | null;
 }
