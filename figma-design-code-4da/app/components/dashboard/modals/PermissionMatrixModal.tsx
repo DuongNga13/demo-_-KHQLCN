@@ -36,13 +36,13 @@ function buildRolePreset(role: Role): RolePermissionMap {
       "bachelor-guide": { ...editOnly },
       "student-research": { ...editOnly },
       "lecturer-topics": { ...editOnly },
-      phd: { ...readOnly },
-      "lecturer-info": { ...readOnly },
+      phd: { ...editOnly },
+      "lecturer-info": { ...editOnly },
       accounts: { ...readOnly },
-      conference: { ...readOnly },
+      conference: { ...editOnly },
     },
     student: {
-      overview: { ...editOnly },
+      overview: { ...readOnly },
       courses: { ...readOnly },
       publications: { ...readOnly },
       "master-guide": { ...readOnly },
@@ -155,6 +155,7 @@ export function PermissionMatrixModal({
             <tbody>
               {MODULE_KEYS.map((mod) => {
                 const mPerm = draftModules[mod];
+                const lockAccountsForNonAdmin = mod === "accounts" && draftRole !== "admin";
                 return (
                   <tr key={mod}>
                     <td>{modLabels[mod]}</td>
@@ -162,7 +163,8 @@ export function PermissionMatrixModal({
                       <td key={action}>
                         <input
                           type="checkbox"
-                          checked={Boolean(mPerm?.[action])}
+                          disabled={lockAccountsForNonAdmin}
+                          checked={lockAccountsForNonAdmin ? false : Boolean(mPerm?.[action])}
                           onChange={(e) =>
                             setDraftModules((prev) => ({
                               ...prev,

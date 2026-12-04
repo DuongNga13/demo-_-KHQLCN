@@ -43,6 +43,11 @@ export function useAcademicModule<T extends { id?: string; stt: string }>(
     onSuccess: invalidate,
   });
 
+  const submitProjectMutation = useMutation({
+    mutationFn: (id: string) => modulesApi.submitProject<T>(id, moduleKey),
+    onSuccess: invalidate,
+  });
+
   const supplementMutation = useMutation({
     mutationFn: ({ id, note }: { id: string; note: string }) =>
       modulesApi.requestSupplement<T>(moduleKey, id, note),
@@ -58,6 +63,7 @@ export function useAcademicModule<T extends { id?: string; stt: string }>(
       updateMutation.mutateAsync({ id, patch }),
     deleteItem: (id: string) => deleteMutation.mutateAsync(id),
     approveItem: (id: string) => approveMutation.mutateAsync(id),
+    submitProjectItem: (id: string) => submitProjectMutation.mutateAsync(id),
     requestSupplement: (id: string, note: string) =>
       supplementMutation.mutateAsync({ id, note }),
   };

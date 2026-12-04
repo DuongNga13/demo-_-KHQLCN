@@ -49,7 +49,14 @@ export function errorMessage(error: unknown): string {
     // Ưu tiên thông điệp cụ thể từ response (vd. "Tài khoản đang bị tạm khóa",
     // "Mã tài khoản đã tồn tại") thay vì để message theo mã HTTP che mất.
     const detail = error.message?.trim();
-    if (detail && !GENERIC_MESSAGE.test(detail)) return detail;
+    if (detail && !GENERIC_MESSAGE.test(detail)) {
+      if (/locked|tạm khóa|tam khoa/i.test(detail)) return MESSAGES.ACCOUNT_LOCKED!;
+      if (/invalid credentials|bad credentials|unauthorized/i.test(detail)) {
+        return MESSAGES.INVALID_CREDENTIALS!;
+      }
+      if (/permission|forbidden/i.test(detail)) return MESSAGES.PERMISSION_DENIED!;
+      return detail;
+    }
     const byStatus = BY_STATUS[error.status];
     if (byStatus) return byStatus;
     return error.status >= 500 ? MESSAGES.INTERNAL_ERROR ?? detail : detail;

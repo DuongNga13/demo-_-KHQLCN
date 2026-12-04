@@ -89,7 +89,7 @@
   flex-direction: column;
   animation: panelFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   min-width: 0;
-  overflow-x: hidden;
+  overflow: visible;
   box-sizing: border-box;
 }
 

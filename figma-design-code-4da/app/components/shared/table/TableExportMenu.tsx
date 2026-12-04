@@ -58,10 +58,13 @@ export function TableExportMenu<T>({
     const rows = data.map(extractRow);
     const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
     ws["!cols"] = headers.map((h, idx) => ({
-      wch: Math.max(12, String(h).length * 2, ...rows.map((r) => String(r[idx] ?? "").length * 2 + 4)),
+      wch: Math.min(
+        48,
+        Math.max(12, String(h).length + 4, ...rows.map((r) => String(r[idx] ?? "").length + 4)),
+      ),
     }));
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+    XLSX.utils.book_append_sheet(wb, ws, "DuLieu");
     const out = XLSX.write(wb, { bookType: "xlsx", type: "array" });
     downloadBlob(
       new Blob([out as BlobPart], {

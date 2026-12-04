@@ -50,8 +50,10 @@ interface TableListProps<T extends { stt: string }> {
   topSlot?: ReactNode;
   showApproval?: boolean;
   canApprove?: boolean;
+  canSubmitProject?: (item: T) => boolean;
   onApprove?: (item: T) => void;
   onRequestSupplement?: (item: T) => void;
+  onSubmitProject?: (item: T) => void;
   csvFileName?: string;
   lang?: Language;
   t: TranslationDictionary;
@@ -93,8 +95,10 @@ export function TableList<T extends { stt: string }>({
   topSlot,
   showApproval = false,
   canApprove = false,
+  canSubmitProject,
   onApprove,
   onRequestSupplement,
+  onSubmitProject,
   csvFileName,
   lang = "vi",
   t,
@@ -104,6 +108,10 @@ export function TableList<T extends { stt: string }>({
   const [previewAttachment, setPreviewAttachment] = useState<AttachmentMeta | null>(null);
   const tableWrapRef = useRef<HTMLDivElement>(null);
   const detailCardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setPage(1);
+  }, [title]);
 
   useEffect(() => {
     if (!selectedItem) return;
@@ -323,6 +331,7 @@ export function TableList<T extends { stt: string }>({
 
         <TablePagination
           pageSize={pageSize}
+          totalItems={filteredData.length}
           totalPages={totalPages}
           safePage={safePage}
           setPage={setPage}
@@ -338,6 +347,7 @@ export function TableList<T extends { stt: string }>({
             detailFields={effectiveDetailFields}
             showApproval={showApproval}
             canApprove={canApprove}
+            canSubmitProject={canSubmitProject ? canSubmitProject(selectedItem) : false}
             canEdit={checkEdit(selectedItem)}
             lang={lang}
             t={t}
@@ -345,24 +355,27 @@ export function TableList<T extends { stt: string }>({
             approvalStatusClass={approvalStatusClass}
             onApprove={onApprove}
             onRequestSupplement={onRequestSupplement}
+            onSubmitProject={onSubmitProject}
             onEdit={onEdit}
             onPreviewAttachment={setPreviewAttachment}
           />
         )}
 
-        {(canCreate || searchQuery || (filter && filter.value !== "all")) && (
+        {(canCreate || Boolean(searchQuery) || Boolean(filter && filter.value !== "all")) && (
           <div className="bottom-actions-row">
-            <button
-              type="button"
-              className="btn-bottom-cancel"
-              onClick={() => {
-                onSearchChange("");
-                if (filter) filter.onChange("all");
-                setPage(1);
-              }}
-            >
-              {t.cancel}
-            </button>
+            {(Boolean(searchQuery) || Boolean(filter && filter.value !== "all")) && (
+              <button
+                type="button"
+                className="btn-bottom-cancel"
+                onClick={() => {
+                  onSearchChange("");
+                  if (filter) filter.onChange("all");
+                  setPage(1);
+                }}
+              >
+                {t.crud.resetFilter}
+              </button>
+            )}
             {canCreate && (
               <button type="button" className="btn-bottom-add" onClick={onAddNew}>
                 {t.addNew}

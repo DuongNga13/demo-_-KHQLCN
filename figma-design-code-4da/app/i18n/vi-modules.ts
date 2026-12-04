@@ -77,15 +77,15 @@ export const VI_MODULES: ModuleTranslationDictionary = {
     "fieldStatus": "Tình trạng"
   },
   "publications": {
-    "listTitle": "Danh sách báo cáo",
+    "listTitle": "Danh sách công bố khoa học",
     "searchPlaceholder": "Tìm tên bài, tác giả, mã số chuẩn...",
     "allSemesters": "Học kỳ: Tất cả",
-    "allJournalTypes": "Loại tạp chí: Tất cả",
-    "colTitle": "Tên bài / Sách / Văn bằng",
+    "allJournalTypes": "Loại công bố: Tất cả",
+    "colTitle": "Tên công bố / Bài báo",
     "colAuthorsCount": "Số tác giả",
     "colAuthors": "Tác giả",
     "colJournalType": "Loại công bố",
-    "colJournalName": "Tên tạp chí / NXB",
+    "colJournalName": "Tên tạp chí / Hội thảo",
     "colPublishDate": "Thời điểm xuất bản",
     "colSemester": "Học kỳ / Năm học",
     "colEvidence": "Tình trạng / Phê duyệt",
@@ -94,12 +94,14 @@ export const VI_MODULES: ModuleTranslationDictionary = {
     "colBudget": "Kinh phí hỗ trợ",
     "colMaxScore": "Điểm tối đa",
     "colLanguage": "Ngôn ngữ",
-    "colTopic": "Thuộc đề tài",
+    "colTopic": "Chủ đề nghiên cứu",
+    "colRelatedProject": "Đề tài liên quan",
+    "colFundingSupport": "Kinh phí hỗ trợ (VNĐ)",
     "colGroup": "Nhóm nghiên cứu",
     "colProofFile": "File minh chứng",
     "colPages": "Trang bài viết",
     "colLink": "DOI / Liên kết",
-    "modalTitle": "Báo cáo sách / văn bằng"
+    "modalTitle": "Công bố khoa học"
   },
   "masterGuide": {
     "listTitle": "Danh sách hướng dẫn cao học",
@@ -239,21 +241,25 @@ export const VI_MODULES: ModuleTranslationDictionary = {
     "colCode": "Mã định danh",
     "colFullName": "Họ và tên",
     "colEmail": "Địa chỉ thư điện tử",
+    "colPhone": "Số điện thoại",
     "colRole": "Vai trò",
     "colStatus": "Trạng thái",
     "modalTitle": "Tài khoản người dùng"
   },
   "conference": {
-    "listTitle": "Danh sách hội thảo quốc tế",
+    "listTitle": "Danh sách hội thảo khoa học",
     "searchPlaceholder": "Tìm hội nghị, địa điểm, lĩnh vực...",
-    "colConference": "Hội nghị",
+    "colConference": "Hội thảo",
     "colOrganizer": "Đơn vị tổ chức",
-    "colDeadline": "Hạn nộp",
+    "colDeadline": "Hạn nộp bài",
     "colEventDates": "Thời gian",
+    "colStartDate": "Ngày bắt đầu",
+    "colEndDate": "Ngày kết thúc",
     "colLocation": "Địa điểm",
     "colField": "Lĩnh vực",
     "colStatus": "Trạng thái",
-    "colRegistration": "Trạng thái đăng ký",
+    "colRegistration": "Đăng ký tham dự",
+    "registrationUpdated": "Đã cập nhật trạng thái đăng ký tham dự!",
     "modalTitle": "Hội thảo khoa học"
   }
 };

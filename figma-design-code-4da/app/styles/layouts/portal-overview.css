@@ -112,7 +112,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20px;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
 }
 
 .chart-title {
@@ -174,13 +176,28 @@
 .bars-pair {
   display: flex;
   align-items: flex-end;
+  gap: 6px;
+}
+
+.bar-col-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
   gap: 4px;
 }
 
+.bar-val {
+  font-size: 10px;
+  font-weight: 700;
+  color: #475569;
+  font-variant-numeric: tabular-nums;
+}
+
 .bar-col {
-  width: 14px;
-  border-radius: 3px 3px 0 0;
-  transition: opacity 0.15s;
+  width: 16px;
+  border-radius: 4px 4px 0 0;
+  transition: opacity 0.15s, height 0.25s ease;
 }
 
 .bar-col:hover {

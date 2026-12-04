@@ -77,15 +77,15 @@ export const JA_MODULES: ModuleTranslationDictionary = {
     "fieldStatus": "状態"
   },
   "publications": {
-    "listTitle": "論文・特許一覧",
+    "listTitle": "学術発表・論文一覧",
     "searchPlaceholder": "論文名、著者、ISSNで検索...",
     "allSemesters": "学期: すべて",
     "allJournalTypes": "種別: すべて",
-    "colTitle": "論文・書籍・特許名",
+    "colTitle": "論文・学術発表名",
     "colAuthorsCount": "著者数",
     "colAuthors": "著者",
     "colJournalType": "掲載誌・会議種別",
-    "colJournalName": "誌名・出版社",
+    "colJournalName": "誌名・学会名",
     "colPublishDate": "発行年月",
     "colSemester": "学期・年度",
     "colEvidence": "承認ステータス",
@@ -94,12 +94,14 @@ export const JA_MODULES: ModuleTranslationDictionary = {
     "colBudget": "研究助成金",
     "colMaxScore": "満点",
     "colLanguage": "言語",
-    "colTopic": "関連課題",
+    "colTopic": "研究テーマ",
+    "colRelatedProject": "関連課題",
+    "colFundingSupport": "研究助成金 (VND)",
     "colGroup": "研究グループ",
     "colProofFile": "証明書類",
     "colPages": "ページ数",
     "colLink": "DOI / リンク",
-    "modalTitle": "著作・特許報告"
+    "modalTitle": "学術発表・論文"
   },
   "masterGuide": {
     "listTitle": "修士論文指導一覧",
@@ -239,21 +241,25 @@ export const JA_MODULES: ModuleTranslationDictionary = {
     "colCode": "IDコード",
     "colFullName": "氏名",
     "colEmail": "メールアドレス",
+    "colPhone": "電話番号",
     "colRole": "役割",
     "colStatus": "ステータス",
     "modalTitle": "ユーザーアカウント"
   },
   "conference": {
-    "listTitle": "国際学術会議一覧",
+    "listTitle": "学術会議一覧",
     "searchPlaceholder": "会議名、開催地、分野で検索...",
     "colConference": "会議名",
     "colOrganizer": "主催機関",
     "colDeadline": "投稿締切",
     "colEventDates": "開催日程",
+    "colStartDate": "開始日",
+    "colEndDate": "終了日",
     "colLocation": "開催地",
     "colField": "研究分野",
     "colStatus": "対応状況",
-    "colRegistration": "参加登録状況",
-    "modalTitle": "国際学術会議"
+    "colRegistration": "参加登録",
+    "registrationUpdated": "会議への参加登録ステータスを更新しました！",
+    "modalTitle": "学術会議"
   }
 };

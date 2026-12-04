@@ -31,7 +31,7 @@ export const EN_CORE: CoreTranslationDictionary = {
     "home": "Home",
     "overview": "S&T Overview",
     "courses": "Course List",
-    "publications": "Publications & Patents",
+    "publications": "Scientific Publications",
     "masterGuide": "Master's Advising",
     "bachelorGuide": "Bachelor's Advising",
     "studentResearch": "Student Research",
@@ -123,7 +123,9 @@ export const EN_CORE: CoreTranslationDictionary = {
     "notes": "Notes",
     "submitProjectBtn": "Submit Project",
     "submitProjectSuccess": "Project submitted successfully!",
-    "submissionStatus": "Submission Status"
+    "submissionStatus": "Submission Status",
+    "resetFilter": "Reset filters",
+    "showingRange": "Showing"
   },
   "modalTabs": {
     "overview": [
@@ -228,6 +230,10 @@ export const EN_CORE: CoreTranslationDictionary = {
     "progress": "Progress must be between 0 and 100%.",
     "score": "Score must be a non-negative number.",
     "duplicateCode": "This code already exists. Please enter a different code.",
+    "duplicateEmail": "This email already exists in the system.",
+    "invalidEmail": "Invalid email format (e.g. name@vju.edu.vn).",
+    "invalidPhone": "Phone number must contain 9–16 valid digits.",
+    "invalidUrl": "Link must start with http://, https:// or a DOI (10.xxxx/...).",
     "invalidNumber": "Value must be a valid number."
   },
   "passwordOld": "Current Password",

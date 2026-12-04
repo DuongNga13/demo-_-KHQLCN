@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { authApi } from "@/api/auth.api";
 import { errorMessage } from "@/lib/errors";
+import { roleLabelVi } from "@/lib/roles";
 import type { Role, User } from "@/types";
 import { BackButton, LoginField } from "./LoginBackdrop";
 import { GoogleIcon, LockIcon, UserIcon } from "./login-icons";
@@ -21,13 +22,27 @@ export function CredentialsStep({
 }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [googleMode, setGoogleMode] = useState(false);
+  const [googleEmail, setGoogleEmail] = useState("");
   const [errors, setErrors] = useState<{
     username?: string;
     password?: string;
+    googleEmail?: string;
     general?: string;
   }>({});
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+
+  const verifySelectedRole = async (user: User) => {
+    if (user.role !== role) {
+      await authApi.logout().catch(() => undefined);
+      setErrors({
+        general: `Tài khoản này thuộc vai trò "${roleLabelVi(user.role)}", không khớp với cổng "${roleLabelVi(role)}" đã chọn. Vui lòng quay lại chọn đúng vai trò.`,
+      });
+      return false;
+    }
+    return true;
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -45,7 +60,9 @@ export function CredentialsStep({
     setIsLoading(true);
     try {
       const res = await authApi.login({ role, username: username.trim(), password });
-      onSuccess(res.user);
+      if (await verifySelectedRole(res.user)) {
+        onSuccess(res.user);
+      }
     } catch (err) {
       setErrors({ general: errorMessage(err) });
     } finally {
@@ -53,12 +70,20 @@ export function CredentialsStep({
     }
   };
 
-  const handleGoogleLogin = async () => {
+  const handleGoogleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    const trimmed = googleEmail.trim().toLowerCase();
+    if (trimmed && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setErrors({ googleEmail: "Email Google không đúng định dạng." });
+      return;
+    }
     setErrors({});
     setIsGoogleLoading(true);
     try {
-      const res = await authApi.loginWithGoogle(role);
-      onSuccess(res.user);
+      const res = await authApi.loginWithGoogle(role, trimmed || undefined);
+      if (await verifySelectedRole(res.user)) {
+        onSuccess(res.user);
+      }
     } catch (err) {
       setErrors({ general: errorMessage(err) });
     } finally {
@@ -66,9 +91,26 @@ export function CredentialsStep({
     }
   };
 
+  const googlePlaceholder =
+    role === "student"
+      ? "vd: nam.lv@vju.edu.vn hoặc @st.vju.ac.vn"
+      : role === "teacher"
+        ? "vd: huong.tt@vju.edu.vn"
+        : "vd: admin@vju.edu.vn";
+
   return (
     <section className="login-card login-card--form">
-      <BackButton label="Chọn vai trò khác" onClick={onBack} />
+      <BackButton
+        label={googleMode ? "Quay lại đăng nhập thường" : "Chọn vai trò khác"}
+        onClick={() => {
+          if (googleMode) {
+            setGoogleMode(false);
+            setErrors({});
+          } else {
+            onBack();
+          }
+        }}
+      />
       <h1 className="form-title">
         {role === "student" ? (
           <>
@@ -83,88 +125,124 @@ export function CredentialsStep({
         )}
       </h1>
       <p className="form-subtitle">
-        {role === "student"
-          ? "Nhập tên đăng nhập hoặc email @st.vju.ac.vn"
-          : "Nhập tên đăng nhập hoặc email @vju.edu.vn"}
+        {googleMode
+          ? "Xác thực tài khoản Google Workspace thuộc VJU"
+          : role === "student"
+            ? "Nhập tên đăng nhập hoặc email @st.vju.ac.vn"
+            : "Nhập tên đăng nhập hoặc email @vju.edu.vn"}
       </p>
 
       {noticeMessage && <div className="form-alert form-alert--success">{noticeMessage}</div>}
       {errors.general && <div className="form-alert form-alert--error">{errors.general}</div>}
 
-      <form className="login-form" onSubmit={handleSubmit}>
-        <div className="field-list">
-          <LoginField
-            name="username"
-            label="Tên đăng nhập"
-            required
-            icon={<UserIcon />}
-            placeholder="Nhập tên đăng nhập"
-            value={username}
-            onChange={(e) => {
-              setUsername(e.target.value);
-              if (errors.username) setErrors((p) => ({ ...p, username: undefined }));
-            }}
-            error={errors.username}
+      {googleMode ? (
+        <form className="login-form" onSubmit={handleGoogleSubmit} noValidate>
+          <div className="field-list">
+            <LoginField
+              name="googleEmail"
+              label="Email Google VJU"
+              icon={<UserIcon />}
+              placeholder={googlePlaceholder}
+              type="email"
+              value={googleEmail}
+              onChange={(e) => {
+                setGoogleEmail(e.target.value);
+                if (errors.googleEmail) setErrors((p) => ({ ...p, googleEmail: undefined }));
+              }}
+              error={errors.googleEmail}
+              disabled={isGoogleLoading}
+              autoComplete="email"
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="google-login-btn google-btn-full"
+            disabled={isGoogleLoading}
+          >
+            <GoogleIcon />
+            {isGoogleLoading ? "Đang xác thực Google..." : "Tiếp tục với Google"}
+          </button>
+        </form>
+      ) : (
+        <form className="login-form" onSubmit={handleSubmit} noValidate>
+          <div className="field-list">
+            <LoginField
+              name="username"
+              label="Tên đăng nhập"
+              required
+              icon={<UserIcon />}
+              placeholder="Nhập tên đăng nhập"
+              value={username}
+              onChange={(e) => {
+                setUsername(e.target.value);
+                if (errors.username) setErrors((p) => ({ ...p, username: undefined }));
+              }}
+              error={errors.username}
+              disabled={isLoading || isGoogleLoading}
+              autoComplete="username"
+            />
+            <LoginField
+              name="password"
+              label="Mật khẩu"
+              required
+              icon={<LockIcon />}
+              placeholder="Nhập mật khẩu"
+              type="password"
+              toggle
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (errors.password) setErrors((p) => ({ ...p, password: undefined }));
+              }}
+              error={errors.password}
+              disabled={isLoading || isGoogleLoading}
+              autoComplete="current-password"
+            />
+          </div>
+
+          <button
+            type="submit"
+            className={`submit-button submit-button--${role}`}
             disabled={isLoading || isGoogleLoading}
-            autoComplete="username"
-          />
-          <LoginField
-            name="password"
-            label="Mật khẩu"
-            required
-            icon={<LockIcon />}
-            placeholder="Nhập mật khẩu"
-            type="password"
-            toggle
-            value={password}
-            onChange={(e) => {
-              setPassword(e.target.value);
-              if (errors.password) setErrors((p) => ({ ...p, password: undefined }));
+          >
+            {isLoading ? (
+              <span className="submit-button-content">
+                <span className="submit-spinner" />
+                Đang đăng nhập...
+              </span>
+            ) : (
+              "Đăng nhập"
+            )}
+          </button>
+
+          <div className="login-divider">
+            <span>Hoặc</span>
+          </div>
+
+          <button
+            type="button"
+            className="google-login-btn"
+            onClick={() => {
+              setErrors({});
+              setGoogleMode(true);
             }}
-            error={errors.password}
             disabled={isLoading || isGoogleLoading}
-            autoComplete="current-password"
-          />
-        </div>
+          >
+            <GoogleIcon />
+            Tài khoản Google (@vju.edu.vn)
+          </button>
 
-        <button
-          type="submit"
-          className={`submit-button submit-button--${role}`}
-          disabled={isLoading || isGoogleLoading}
-        >
-          {isLoading ? (
-            <span className="submit-button-content">
-              <span className="submit-spinner" />
-              Đang đăng nhập...
-            </span>
-          ) : (
-            "Đăng nhập"
-          )}
-        </button>
-
-        <div className="login-divider">
-          <span>Hoặc</span>
-        </div>
-
-        <button
-          type="button"
-          className="google-login-btn"
-          onClick={handleGoogleLogin}
-          disabled={isLoading || isGoogleLoading}
-        >
-          <GoogleIcon />
-          {isGoogleLoading ? "Đang xác thực Google..." : "Tài khoản Google (@vju.edu.vn)"}
-        </button>
-
-        <button
-          type="button"
-          className="forgot-link"
-          onClick={onForgot}
-          disabled={isLoading || isGoogleLoading}
-        >
-          Quên mật khẩu?
-        </button>
-      </form>
+          <button
+            type="button"
+            className="forgot-link"
+            onClick={onForgot}
+            disabled={isLoading || isGoogleLoading}
+          >
+            Quên mật khẩu?
+          </button>
+        </form>
+      )}
     </section>
   );
 }

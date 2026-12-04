@@ -21,6 +21,7 @@ interface PortalHeaderProps {
   notifications: NotificationItem[];
   unreadCount: number;
   onToggleSidebar: () => void;
+  onGoOverview?: () => void;
   onChangeLang: (lang: Language) => void;
   onMarkAllRead: () => void;
   onOpenNotification: (item: NotificationItem) => void;
@@ -39,6 +40,7 @@ export function PortalHeader({
   notifications,
   unreadCount,
   onToggleSidebar,
+  onGoOverview,
   onChangeLang,
   onMarkAllRead,
   onOpenNotification,
@@ -86,11 +88,18 @@ export function PortalHeader({
           </svg>
         </button>
 
-        <img className="vju-brand-logo" src={PORTAL_SCENE_ASSETS.logo} alt="VJU Logo" />
-        <div className="vju-brand-titles">
-          <span className="vju-brand-school">{t.university}</span>
-          <span className="vju-brand-appname">{t.systemName}</span>
-        </div>
+        <button
+          type="button"
+          className="vju-brand-home-btn"
+          onClick={onGoOverview}
+          title={t.nav.overview}
+        >
+          <img className="vju-brand-logo" src={PORTAL_SCENE_ASSETS.logo} alt="VJU Logo" />
+          <div className="vju-brand-titles">
+            <span className="vju-brand-school">{t.university}</span>
+            <span className="vju-brand-appname">{t.systemName}</span>
+          </div>
+        </button>
       </div>
 
       <div className="vju-header-right">

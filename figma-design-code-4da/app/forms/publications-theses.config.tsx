@@ -4,7 +4,7 @@ import {
   validateDateOrder,
   validateNonNegative,
   validateProgress,
-  validateUniqueCode,
+  validateUrl,
 } from "./module-validation";
 import type { AcademicModuleDescriptor } from "./module-schema.types";
 
@@ -21,6 +21,8 @@ export const PUBLICATIONS_CONFIG: AcademicModuleDescriptor<PublicationRecord> = 
     { value: "all", label: t.publications.allJournalTypes },
     { value: "Tạp chí quốc tế", label: trData("Tạp chí quốc tế", lang) },
     { value: "Hội thảo quốc tế", label: trData("Hội thảo quốc tế", lang) },
+    { value: "Tạp chí trong nước", label: trData("Tạp chí trong nước", lang) },
+    { value: "Hội thảo trong nước", label: trData("Hội thảo trong nước", lang) },
   ],
   filterPredicate: (p, f) => p.journalType === f,
   showApproval: true,
@@ -32,8 +34,8 @@ export const PUBLICATIONS_CONFIG: AcademicModuleDescriptor<PublicationRecord> = 
       render: (p, sel) => <strong className={sel ? "vju-text-crimson" : undefined}>{trData(p.title, lang)}</strong>,
       csvValue: (p) => trData(p.title, lang),
     },
-    { key: "authorsCount", header: t.publications.colAuthorsCount, render: (p) => String(p.authorsCount).padStart(2, "0") },
-    { key: "maxScore", header: t.publications.colMaxScore, render: (p) => p.maxScore ?? 0 },
+    { key: "authorsCount", header: t.publications.colAuthorsCount, className: "table-col-num", render: (p) => String(p.authorsCount).padStart(2, "0"), csvValue: (p) => p.authorsCount },
+    { key: "maxScore", header: t.publications.colMaxScore, className: "table-col-num", render: (p) => p.maxScore ?? 0, csvValue: (p) => p.maxScore ?? 0 },
     { key: "journalType", header: t.publications.colJournalType, render: (p) => trData(p.journalType, lang), csvValue: (p) => trData(p.journalType, lang) },
     { key: "publishDate", header: t.publications.colPublishDate, render: (p) => p.publishDate },
     { key: "semesterYear", header: t.publications.colSemester, render: (p) => trData(p.semesterYear, lang), csvValue: (p) => trData(p.semesterYear, lang) },
@@ -60,11 +62,10 @@ export const PUBLICATIONS_CONFIG: AcademicModuleDescriptor<PublicationRecord> = 
     { label: t.publications.colProofFile, value: (p) => trData(p.proofFile, lang), highlight: true },
     { label: t.publications.colIssn, value: (p) => p.issn },
     { label: t.publications.colVolPage, value: (p) => trData(p.volumeIssuePage, lang) },
-    { label: t.publications.colBudget, value: (p) => trData(p.budget, lang) },
-    { label: t.publications.colBudget, value: (p) => trData(p.fundingSupport, lang) || "—" },
+    { label: t.publications.colFundingSupport, value: (p) => trData(p.fundingSupport || p.budget, lang) || "—" },
     { label: t.publications.colLanguage, value: (p) => trData(p.language, lang) },
-    { label: t.publications.colTopic, value: (p) => trData(p.relatedProject || p.topic, lang) },
-    { label: t.publications.colGroup, value: (p) => trData(p.researchGroup, lang) },
+    { label: t.publications.colRelatedProject, value: (p) => trData(p.relatedProject || p.topic, lang) || "—" },
+    { label: t.publications.colGroup, value: (p) => trData(p.researchGroup, lang) || "—" },
     { label: t.publications.colAuthors, value: (p) => p.authors },
   ],
   recordLabel: (p) => p.title,
@@ -97,6 +98,8 @@ export const PUBLICATIONS_CONFIG: AcademicModuleDescriptor<PublicationRecord> = 
       options: [
         { value: "Tạp chí quốc tế", label: trData("Tạp chí quốc tế", lang) },
         { value: "Hội thảo quốc tế", label: trData("Hội thảo quốc tế", lang) },
+        { value: "Tạp chí trong nước", label: trData("Tạp chí trong nước", lang) },
+        { value: "Hội thảo trong nước", label: trData("Hội thảo trong nước", lang) },
       ],
     },
     { name: "journalName", label: t.publications.colJournalName, tab: "t2", required: true },
@@ -106,9 +109,8 @@ export const PUBLICATIONS_CONFIG: AcademicModuleDescriptor<PublicationRecord> = 
     { name: "link", label: t.publications.colLink, tab: "t2", placeholder: "https://doi.org/..." },
     { name: "publishDate", label: t.publications.colPublishDate, tab: "t3", type: "date", required: true, placeholder: "15/09/2025" },
     { name: "semesterYear", label: t.publications.colSemester, tab: "t3" },
-    { name: "budget", label: t.publications.colBudget, tab: "t3", placeholder: "25.000.000 VNĐ" },
-    { name: "fundingSupport", label: t.publications.colBudget, tab: "t3" },
-    { name: "relatedProject", label: t.publications.colTopic, tab: "t3" },
+    { name: "fundingSupport", label: t.publications.colFundingSupport, tab: "t3", placeholder: "25000000" },
+    { name: "relatedProject", label: t.publications.colRelatedProject, tab: "t3" },
     {
       name: "evidenceCode",
       label: t.publications.colEvidence,
@@ -124,8 +126,11 @@ export const PUBLICATIONS_CONFIG: AcademicModuleDescriptor<PublicationRecord> = 
   editFields: (ctx) => PUBLICATIONS_CONFIG.addFields(ctx),
   normalizePayload: (vals, { t }) => {
     const code = (vals.evidenceCode as PublicationRecord["evidenceCode"]) || "updated";
+    const funding = vals.fundingSupport || vals.budget || "";
     return {
       ...vals,
+      budget: funding,
+      fundingSupport: funding,
       category: vals.category || "KHCN",
       link: vals.link || "https://vju.ac.vn",
       language: vals.language || "Tiếng Anh",
@@ -135,7 +140,9 @@ export const PUBLICATIONS_CONFIG: AcademicModuleDescriptor<PublicationRecord> = 
   },
   validate: (vals, { t }) =>
     validateNonNegative(vals.authorsCount, t.validation.nonNegative) ||
-    validateNonNegative(vals.maxScore, t.validation.score),
+    validateNonNegative(vals.maxScore, t.validation.score) ||
+    validateNonNegative(vals.fundingSupport ?? vals.budget, t.validation.nonNegative) ||
+    validateUrl(vals.link, t.validation.invalidUrl),
 };
 
 export const MASTER_GUIDE_CONFIG: AcademicModuleDescriptor<MasterThesisRecord> = {
@@ -171,9 +178,9 @@ export const MASTER_GUIDE_CONFIG: AcademicModuleDescriptor<MasterThesisRecord> =
       csvValue: (m) => t.statuses[m.status],
     },
     { key: "defenseDate", header: t.masterGuide.colDefenseDate, render: (m) => trData(m.defenseDate, lang), csvValue: (m) => trData(m.defenseDate, lang) },
-    { key: "deadline", header: t.masterGuide.colDeadline, render: (m) => m.deadline || "—" },
-    { key: "progressPercent", header: t.masterGuide.colProgress, render: (m) => `${m.progressPercent ?? 0}%` },
-    { key: "score", header: t.masterGuide.colScore, render: (m) => m.score ?? "—" },
+    { key: "deadline", header: t.masterGuide.colDeadline, render: (m) => m.deadline || "—", csvValue: (m) => m.deadline || "" },
+    { key: "progressPercent", header: t.masterGuide.colProgress, className: "table-col-num", render: (m) => `${m.progressPercent ?? 0}%`, csvValue: (m) => `${m.progressPercent ?? 0}%` },
+    { key: "score", header: t.masterGuide.colScore, className: "table-col-num", render: (m) => m.score ?? "—", csvValue: (m) => m.score ?? "" },
     { key: "supervisor", header: t.masterGuide.colSupervisor, render: (m) => trData(m.supervisor, lang), csvValue: (m) => trData(m.supervisor, lang) },
   ],
   detailTitle: (m, { t }) => `${m.studentName} - ${t.masterGuide.detailSuffix}`,
@@ -292,10 +299,10 @@ export const BACHELOR_GUIDE_CONFIG: AcademicModuleDescriptor<BachelorThesisRecor
       csvValue: (b) => (b.status === "doing" ? t.statuses.doing : t.statuses.defended),
     },
     { key: "classCohort", header: t.bachelorGuide.colCohort, render: (b) => b.classCohort },
-    { key: "assignDate", header: t.bachelorGuide.colAssignDate, render: (b) => b.assignDate },
-    { key: "deadline", header: t.bachelorGuide.colDeadline, render: (b) => b.deadline || "—" },
-    { key: "progressPercent", header: t.bachelorGuide.colProgress, render: (b) => `${b.progressPercent ?? 0}%` },
-    { key: "score", header: t.bachelorGuide.colScore, render: (b) => b.score ?? "—" },
+    { key: "assignDate", header: t.bachelorGuide.colAssignDate, render: (b) => b.assignDate, csvValue: (b) => b.assignDate },
+    { key: "deadline", header: t.bachelorGuide.colDeadline, render: (b) => b.deadline || "—", csvValue: (b) => b.deadline || "" },
+    { key: "progressPercent", header: t.bachelorGuide.colProgress, className: "table-col-num", render: (b) => `${b.progressPercent ?? 0}%`, csvValue: (b) => `${b.progressPercent ?? 0}%` },
+    { key: "score", header: t.bachelorGuide.colScore, className: "table-col-num", render: (b) => b.score ?? "—", csvValue: (b) => b.score ?? "" },
     { key: "supervisor", header: t.bachelorGuide.colSupervisor, render: (b) => trData(b.supervisor, lang), csvValue: (b) => trData(b.supervisor, lang) },
   ],
   detailTitle: (b, { t }) => `${b.studentName} - ${t.bachelorGuide.detailSuffix}`,

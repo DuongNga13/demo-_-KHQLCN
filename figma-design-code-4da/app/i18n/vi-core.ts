@@ -31,7 +31,7 @@ export const VI_CORE: CoreTranslationDictionary = {
     "home": "Trang chủ",
     "overview": "Tổng quan khoa học công nghệ",
     "courses": "Danh sách học phần",
-    "publications": "Báo cáo sách văn bằng",
+    "publications": "Công bố khoa học",
     "masterGuide": "Hướng dẫn Cao học",
     "bachelorGuide": "Hướng dẫn Đại học",
     "studentResearch": "Nghiên cứu khoa học sinh viên",
@@ -123,7 +123,9 @@ export const VI_CORE: CoreTranslationDictionary = {
     "notes": "Ghi chú",
     "submitProjectBtn": "Nộp đề tài",
     "submitProjectSuccess": "Đã nộp đề tài thành công!",
-    "submissionStatus": "Trạng thái nộp"
+    "submissionStatus": "Trạng thái nộp",
+    "resetFilter": "Đặt lại bộ lọc",
+    "showingRange": "Hiển thị"
   },
   "modalTabs": {
     "overview": [
@@ -228,6 +230,10 @@ export const VI_CORE: CoreTranslationDictionary = {
     "progress": "Tiến độ phải nằm trong khoảng 0–100%.",
     "score": "Điểm phải là số không âm.",
     "duplicateCode": "Mã này đã tồn tại. Vui lòng nhập mã khác.",
+    "duplicateEmail": "Email này đã tồn tại trên hệ thống.",
+    "invalidEmail": "Email không đúng định dạng (VD: ten@vju.edu.vn).",
+    "invalidPhone": "Số điện thoại phải gồm 9–16 chữ số hợp lệ.",
+    "invalidUrl": "Liên kết phải bắt đầu bằng http://, https:// hoặc mã DOI (10.xxxx/...).",
     "invalidNumber": "Giá trị phải là một số hợp lệ."
   },
   "passwordOld": "Mật khẩu cũ",

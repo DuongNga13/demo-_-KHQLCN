@@ -93,6 +93,8 @@ export interface ModuleTranslationDictionary {
     colMaxScore: string;
     colLanguage: string;
     colTopic: string;
+    colRelatedProject: string;
+    colFundingSupport: string;
     colGroup: string;
     colProofFile: string;
     colPages: string;
@@ -237,6 +239,7 @@ export interface ModuleTranslationDictionary {
     colCode: string;
     colFullName: string;
     colEmail: string;
+    colPhone: string;
     colRole: string;
     colStatus: string;
     modalTitle: string;
@@ -248,10 +251,13 @@ export interface ModuleTranslationDictionary {
     colOrganizer: string;
     colDeadline: string;
     colEventDates: string;
+    colStartDate: string;
+    colEndDate: string;
     colLocation: string;
     colField: string;
     colStatus: string;
     colRegistration: string;
+    registrationUpdated: string;
     modalTitle: string;
   };
 }

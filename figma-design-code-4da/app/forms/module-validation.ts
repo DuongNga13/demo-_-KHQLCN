@@ -71,9 +71,34 @@ export function validateUniqueCode<T extends { id?: string; stt: string }>(
   const code = String(value ?? "").trim().toLowerCase();
   if (!code) return null;
   const duplicate = items.some((item) => {
-    if (editingId && (item.id === editingId || item.stt === editingId)) return false;
     const record = item as unknown as Record<string, unknown>;
+    if (
+      editingId &&
+      (item.id === editingId ||
+        item.stt === editingId ||
+        String(record[field] ?? "").trim().toLowerCase() === editingId.trim().toLowerCase())
+    ) {
+      return false;
+    }
     return String(record[field] ?? "").trim().toLowerCase() === code;
   });
   return duplicate ? message : null;
+}
+
+export function validateEmail(value: unknown, message: string): string | null {
+  const email = String(value ?? "").trim();
+  if (!email) return null;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? null : message;
+}
+
+export function validatePhone(value: unknown, message: string): string | null {
+  const phone = String(value ?? "").trim();
+  if (!phone) return null;
+  return /^[0-9+\-\s]{9,16}$/.test(phone) ? null : message;
+}
+
+export function validateUrl(value: unknown, message: string): string | null {
+  const raw = String(value ?? "").trim();
+  if (!raw) return null;
+  return /^https?:\/\/.+/i.test(raw) || /^10\.\d{4,9}\/.+/i.test(raw) ? null : message;
 }

@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { TableList } from "@/components/shared/table/TableList";
 import type { CrudModalConfig } from "@/forms/module-schema.types";
+import {
+  validateEmail,
+  validatePhone,
+  validateUniqueCode,
+} from "@/forms/module-validation";
 import { useAccountsModule } from "@/hooks/useModuleCrud";
 import { trData, type Language, type TranslationDictionary } from "@/i18n/translations";
 import { errorMessage } from "@/lib/errors";
@@ -47,9 +52,11 @@ export function AccountsModuleView({
   const isAdmin = user.role === "admin";
 
   const accountFields = [
-    { name: "unit", label: t.accounts.colUnit, tab: "t1", required: true },
+    { name: "fullName", label: t.accounts.colFullName, tab: "t1", required: true },
     { name: "code", label: t.accounts.colCode, tab: "t1", required: true, placeholder: "GV-005" },
-    { name: "email", label: t.accounts.colEmail, tab: "t1", required: true, placeholder: "user@vju.ac.vn" },
+    { name: "email", label: t.accounts.colEmail, tab: "t1", required: true, placeholder: "user@vju.edu.vn" },
+    { name: "phone", label: t.accounts.colPhone, tab: "t1", placeholder: "0912345678" },
+    { name: "unit", label: t.accounts.colUnit, tab: "t1", required: true },
     {
       name: "role",
       label: t.accounts.colRole,
@@ -73,6 +80,12 @@ export function AccountsModuleView({
     },
   ];
 
+  const validateAccount = (vals: Record<string, unknown>, editingId: string | null) =>
+    validateEmail(vals.email, t.validation.invalidEmail) ||
+    validatePhone(vals.phone, t.validation.invalidPhone) ||
+    validateUniqueCode(vals.code, accountsCrud.items, "code", editingId, t.validation.duplicateCode) ||
+    validateUniqueCode(vals.email, accountsCrud.items, "email", editingId, t.validation.duplicateEmail);
+
   return (
     <TableList<AccountRecord>
       breadcrumbLabel={t.nav.accounts}
@@ -82,6 +95,7 @@ export function AccountsModuleView({
       onSearchChange={setSearch}
       searchPlaceholder={t.accounts.searchPlaceholder}
       searchPredicate={(acc, q) =>
+        (acc.fullName || "").toLowerCase().includes(q) ||
         acc.unit.toLowerCase().includes(q) ||
         trData(acc.unit, lang).toLowerCase().includes(q) ||
         acc.code.toLowerCase().includes(q) ||
@@ -175,15 +189,17 @@ export function AccountsModuleView({
         </div>
       }
       columns={[
-        { key: "stt", header: t.crud.stt, className: "table-col-stt", render: (acc) => acc.stt },
+        { key: "stt", header: t.crud.stt, className: "table-col-stt", render: (acc) => acc.stt, csvValue: (acc) => acc.stt },
         {
-          key: "unit",
-          header: t.accounts.colUnit,
-          render: (acc, sel) => <strong className={sel ? "vju-text-crimson" : undefined}>{trData(acc.unit, lang)}</strong>,
+          key: "fullName",
+          header: t.accounts.colFullName,
+          render: (acc, sel) => <strong className={sel ? "vju-text-crimson" : undefined}>{trData(acc.fullName, lang) || acc.code}</strong>,
+          csvValue: (acc) => trData(acc.fullName, lang) || acc.code,
         },
-        { key: "code", header: t.accounts.colCode, render: (acc) => acc.code },
-        { key: "email", header: t.accounts.colEmail, render: (acc) => acc.email },
-        { key: "role", header: t.accounts.colRole, render: (acc) => trData(acc.role, lang) },
+        { key: "code", header: t.accounts.colCode, render: (acc) => acc.code, csvValue: (acc) => acc.code },
+        { key: "email", header: t.accounts.colEmail, render: (acc) => acc.email, csvValue: (acc) => acc.email },
+        { key: "unit", header: t.accounts.colUnit, render: (acc) => trData(acc.unit, lang) || "—", csvValue: (acc) => trData(acc.unit, lang) },
+        { key: "role", header: t.accounts.colRole, render: (acc) => trData(acc.role, lang), csvValue: (acc) => trData(acc.role, lang) },
         {
           key: "status",
           header: t.accounts.colStatus,
@@ -192,13 +208,16 @@ export function AccountsModuleView({
               {acc.status === "active" ? t.statuses.active : t.statuses.locked}
             </span>
           ),
+          csvValue: (acc) => (acc.status === "active" ? t.statuses.active : t.statuses.locked),
         },
       ]}
-      detailTitle={(acc) => `${acc.code} - ${acc.email}`}
+      detailTitle={(acc) => `${trData(acc.fullName, lang) || acc.code} - ${acc.email}`}
       detailFields={[
-        { label: t.accounts.colUnit, value: (acc) => trData(acc.unit, lang) },
+        { label: t.accounts.colFullName, value: (acc) => trData(acc.fullName, lang) || "—" },
         { label: t.accounts.colCode, value: (acc) => acc.code },
         { label: t.accounts.colEmail, value: (acc) => acc.email },
+        { label: t.accounts.colPhone, value: (acc) => acc.phone || "—" },
+        { label: t.accounts.colUnit, value: (acc) => trData(acc.unit, lang) || "—" },
         { label: t.accounts.colRole, value: (acc) => trData(acc.role, lang) },
         { label: t.accounts.colStatus, value: (acc) => (acc.status === "active" ? t.statuses.active : t.statuses.locked), highlight: true },
       ]}
@@ -213,14 +232,11 @@ export function AccountsModuleView({
           editingId: null,
           initialValues: { role: "Giảng viên", status: "active" },
           fields: accountFields,
+          validate: (vals) => validateAccount(vals, null),
           onSave: async (vals) => {
-            try {
-              const res = await accountsCrud.createItem(vals);
-              setSelected(res.item);
-              onToast(t.crud.addedSuccess);
-            } catch (err) {
-              onToast(errorMessage(err));
-            }
+            const res = await accountsCrud.createItem(vals);
+            setSelected(res.item);
+            onToast(t.crud.addedSuccess);
           },
         })
       }
@@ -239,15 +255,12 @@ export function AccountsModuleView({
           editingId: acc.id || acc.stt,
           initialValues: acc as unknown as Record<string, unknown>,
           fields: accountFields,
+          validate: (vals) => validateAccount(vals, acc.id || acc.stt),
           onSave: async (vals, editingId) => {
             if (!editingId) return;
-            try {
-              const res = await accountsCrud.updateItem(editingId, vals);
-              setSelected(res.item);
-              onToast(t.crud.updatedSuccess);
-            } catch (err) {
-              onToast(errorMessage(err));
-            }
+            const res = await accountsCrud.updateItem(editingId, vals);
+            setSelected(res.item);
+            onToast(t.crud.updatedSuccess);
           },
         });
       }}

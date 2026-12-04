@@ -67,6 +67,7 @@ export function ModalForm<T extends Record<string, unknown>>({
   const [manualDocName, setManualDocName] = useState("");
   const [validationError, setValidationError] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -141,6 +142,22 @@ export function ModalForm<T extends Record<string, unknown>>({
     setValidationError(null);
 
     const finalValues: Record<string, unknown> = { ...values };
+    for (const f of fields) {
+      if (f.type === "number") {
+        const raw = finalValues[f.name];
+        if (raw === "" || raw === undefined || raw === null) {
+          delete finalValues[f.name];
+        } else {
+          const parsed = Number(raw);
+          if (!Number.isFinite(parsed)) {
+            if (tabs && f.tab) setActiveTab(f.tab);
+            setValidationError(`${sanitizeFormLabel(f.label)}: ${t.validation.invalidNumber}`);
+            return;
+          }
+          finalValues[f.name] = parsed;
+        }
+      }
+    }
     if (showUpload) {
       let nextAttachment = attachment;
       const trimmedName = manualDocName.trim();
@@ -167,13 +184,23 @@ export function ModalForm<T extends Record<string, unknown>>({
       return;
     }
 
-    await onSubmit(finalValues);
+    setIsSubmitting(true);
+    try {
+      await onSubmit(finalValues);
+    } catch (err) {
+      setValidationError(errorMessage(err));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const visibleFields =
     tabs && tabs.length > 0
       ? fields.filter((f) => (f.tab || tabs[0]?.id) === activeTab)
       : fields;
+  const activeTabIndex = tabs ? tabs.findIndex((tb) => tb.id === activeTab) : -1;
+  const hasPrevTab = Boolean(tabs && activeTabIndex > 0);
+  const hasNextTab = Boolean(tabs && activeTabIndex >= 0 && activeTabIndex < tabs.length - 1);
   const isLastTab = !tabs || tabs.length === 0 || activeTab === tabs[tabs.length - 1]?.id;
 
   return (
@@ -215,7 +242,7 @@ export function ModalForm<T extends Record<string, unknown>>({
               const indicator = resolveFormFieldIndicator({
                 required: field.required,
                 optional: field.optional,
-                hideIndicator: field.hideIndicator ?? true,
+                hideIndicator: field.hideIndicator,
               });
               const cleanLabel = sanitizeFormLabel(field.label);
               return (
@@ -265,7 +292,7 @@ export function ModalForm<T extends Record<string, unknown>>({
                       onChange={(e) =>
                         setValues((p) => ({
                           ...p,
-                          [field.name]: field.type === "number" ? Number(e.target.value) : e.target.value,
+                          [field.name]: e.target.value,
                         }))
                       }
                     />
@@ -332,10 +359,32 @@ export function ModalForm<T extends Record<string, unknown>>({
           </div>
 
           <div className="modal-footer-actions">
+            {hasPrevTab && tabs && (
+              <button
+                type="button"
+                className="btn-modal-nav"
+                onClick={() => setActiveTab(tabs[activeTabIndex - 1]!.id)}
+              >
+                {t.crud.prevTab}
+              </button>
+            )}
             <button type="button" className="btn-modal-cancel" onClick={onClose}>
               {t.cancel}
             </button>
-            <button type="submit" className="btn-modal-submit" disabled={isUploading}>
+            {hasNextTab && tabs ? (
+              <button
+                type="button"
+                className="btn-modal-nav"
+                onClick={() => setActiveTab(tabs[activeTabIndex + 1]!.id)}
+              >
+                {t.crud.nextTab}
+              </button>
+            ) : null}
+            <button
+              type="submit"
+              className="btn-modal-submit"
+              disabled={isUploading || isSubmitting}
+            >
               <SendAirplaneIcon />
               <span>{submitLabel || t.submitApproval}</span>
             </button>

@@ -17,6 +17,7 @@ interface TableDetailCardProps<T extends { stt: string }> {
   detailFields: DetailField<T>[];
   showApproval: boolean;
   canApprove: boolean;
+  canSubmitProject?: boolean;
   canEdit: boolean;
   lang: Language;
   t: TranslationDictionary;
@@ -24,6 +25,7 @@ interface TableDetailCardProps<T extends { stt: string }> {
   approvalStatusClass: (status?: string) => string;
   onApprove?: (item: T) => void;
   onRequestSupplement?: (item: T) => void;
+  onSubmitProject?: (item: T) => void;
   onEdit: (item: T) => void;
   onPreviewAttachment: (att: AttachmentMeta) => void;
 }
@@ -35,6 +37,7 @@ export function TableDetailCard<T extends { stt: string }>({
   detailFields,
   showApproval,
   canApprove,
+  canSubmitProject = false,
   canEdit,
   lang,
   t,
@@ -42,6 +45,7 @@ export function TableDetailCard<T extends { stt: string }>({
   approvalStatusClass,
   onApprove,
   onRequestSupplement,
+  onSubmitProject,
   onEdit,
   onPreviewAttachment,
 }: TableDetailCardProps<T>) {
@@ -86,6 +90,11 @@ export function TableDetailCard<T extends { stt: string }>({
                 {t.approval.requestBtn}
               </button>
             </>
+          )}
+          {canSubmitProject && onSubmitProject && (
+            <button type="button" className="btn-approve-record" onClick={() => onSubmitProject(item)}>
+              {t.crud.submitProjectBtn}
+            </button>
           )}
           {canEdit && (
             <button type="button" className="btn-edit-selected" onClick={() => onEdit(item)}>

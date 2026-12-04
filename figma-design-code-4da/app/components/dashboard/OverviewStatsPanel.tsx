@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { useOverviewStats } from "@/hooks/useOverviewStats";
 import type { TranslationDictionary } from "@/i18n/translations";
 import type { OverviewStatistics, Role } from "@/types";
 
 export function OverviewStatsPanel({
-  stats,
+  stats: initialStats,
   t,
   role = "admin",
 }: {
@@ -13,6 +14,8 @@ export function OverviewStatsPanel({
 }) {
   const [academicYear, setAcademicYear] = useState("2025-2026");
   const [unit, setUnit] = useState("all");
+  const statsQuery = useOverviewStats(true, { academicYear, unit });
+  const stats = statsQuery.data ?? initialStats;
   const topicsTotal = stats?.topicsTotal ?? 0;
   const pubsTotal = stats?.publicationsTotal ?? 0;
   const advisingTotal = stats?.advisingTotal ?? 0;
@@ -60,6 +63,12 @@ export function OverviewStatsPanel({
 
   const fields = stats?.fieldDistribution ?? [];
   const series = stats?.publicationSeries ?? [];
+  const maxBar = Math.max(
+    1,
+    ...series.flatMap((bar) => [bar.international, bar.domestic]),
+  );
+  const scaleBar = (val: number) =>
+    val > 0 ? Math.max(8, Math.round((val / maxBar) * 102)) : 0;
 
   return (
     <div className="overview-section-wrap">
@@ -162,21 +171,27 @@ export function OverviewStatsPanel({
               </div>
             </div>
           </div>
-          {pubsTotal > 0 ? (
+          {pubsTotal > 0 && series.length > 0 ? (
             <div className="bars-container">
               {series.map((bar) => (
                 <div key={bar.label} className="chart-bar-group">
                   <div className="bars-pair">
-                    <div
-                      className="bar-col bar-col-intl"
-                      style={{ height: `${bar.international}px` }}
-                      title={`${t.overview.international}: ${bar.international}`}
-                    />
-                    <div
-                      className="bar-col bar-col-dom"
-                      style={{ height: `${bar.domestic}px` }}
-                      title={`${t.overview.domestic}: ${bar.domestic}`}
-                    />
+                    <div className="bar-col-wrap">
+                      <span className="bar-val">{bar.international}</span>
+                      <div
+                        className="bar-col bar-col-intl"
+                        style={{ height: `${scaleBar(bar.international)}px` }}
+                        title={`${t.overview.international}: ${bar.international}`}
+                      />
+                    </div>
+                    <div className="bar-col-wrap">
+                      <span className="bar-val">{bar.domestic}</span>
+                      <div
+                        className="bar-col bar-col-dom"
+                        style={{ height: `${scaleBar(bar.domestic)}px` }}
+                        title={`${t.overview.domestic}: ${bar.domestic}`}
+                      />
+                    </div>
                   </div>
                   <span className="bar-label">{seriesLabels[bar.label] || bar.label}</span>
                 </div>

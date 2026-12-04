@@ -51,6 +51,8 @@ export function AcademicModuleView({
 
   const ctx = { t, lang, user, stats };
   const isConference = moduleKey === "conference";
+  const isProjectModule =
+    moduleKey === "student-research" || moduleKey === "lecturer-topics";
   const recordKey = (item: { id?: string; stt: string }) =>
     cfg.recordId?.(item) || item.id || item.stt;
   // SRS: Sinh viên chỉ được tra cứu Công bố khoa học (read-only).
@@ -67,23 +69,80 @@ export function AcademicModuleView({
         };
       })
     : crud.items;
-  const canCreate = readOnlyPublications
-    ? false
-    : isConference
-      ? user.role === "admin"
-      : permission.create;
-  const canDelete = readOnlyPublications
-    ? false
-    : isConference
-      ? user.role === "admin"
-      : permission.delete;
+  const canCreate = readOnlyPublications ? false : permission.create;
+  const canDelete = readOnlyPublications ? false : permission.delete;
   const canEdit = readOnlyPublications
     ? false
-    : isConference
-      ? user.role === "admin"
-      : cfg.canEditRow
-        ? (row: { id?: string; stt: string }) => Boolean(permission.edit && cfg.canEditRow!(row, user))
-        : permission.edit;
+    : cfg.canEditRow
+      ? (row: { id?: string; stt: string }) => Boolean(permission.edit && cfg.canEditRow!(row, user))
+      : permission.edit;
+
+  const handleConferenceRegChange = (
+    item: { id?: string; stt: string },
+    next: ConferenceRegistrationStatus,
+  ) => {
+    const key = recordKey(item);
+    setRegistrationByKey((prev) => ({ ...prev, [key]: next }));
+    onToast(t.conference.registrationUpdated);
+    void modulesApi.setConferenceRegistration(item.id || key, next).catch(() => undefined);
+  };
+
+  const baseColumns = cfg.columns(ctx);
+  const columns = isConference
+    ? baseColumns.map((col) =>
+        col.key !== "registrationStatus"
+          ? col
+          : {
+              ...col,
+              render: (item: { id?: string; stt: string }) => {
+                const key = recordKey(item);
+                const current =
+                  registrationByKey[key] ??
+                  (item as { registrationStatus?: ConferenceRegistrationStatus }).registrationStatus ??
+                  "open";
+                return (
+                  <select
+                    className={`conf-reg-select conf-reg-select--${current}`}
+                    value={current}
+                    aria-label={t.conference.colRegistration}
+                    onClick={(e) => e.stopPropagation()}
+                    onChange={(e) =>
+                      handleConferenceRegChange(
+                        item,
+                        e.target.value as ConferenceRegistrationStatus,
+                      )
+                    }
+                  >
+                    <option value="open">{t.statuses.register}</option>
+                    <option value="registered">{t.statuses.registered}</option>
+                    <option value="declined">{t.statuses.declined}</option>
+                  </select>
+                );
+              },
+            },
+      )
+    : baseColumns;
+
+  const checkSubmitProject = (item: { id?: string; stt: string }) => {
+    if (!isProjectModule) return false;
+    const rec = item as Record<string, unknown>;
+    if (rec.status === "done" || rec.approvalStatus === "approved") return false;
+    if (user.role === "admin") return true;
+    const canModify =
+      (permission.create || permission.edit) &&
+      (!cfg.canEditRow || cfg.canEditRow(item, user));
+    return Boolean(canModify);
+  };
+
+  const handleSubmitProject = async (item: { id?: string; stt: string }) => {
+    try {
+      const res = await crud.submitProjectItem(recordKey(item));
+      setSelected(res.item);
+      onToast(t.crud.submitProjectSuccess);
+    } catch (err) {
+      onToast(errorMessage(err));
+    }
+  };
 
   return (
     <TableList
@@ -105,58 +164,32 @@ export function AcademicModuleView({
       canEdit={canEdit}
       canDelete={canDelete}
       extraRowActions={
-        isConference
-          ? (item) => {
-              const key = recordKey(item);
-              const current =
-                registrationByKey[key] ??
-                (item as { registrationStatus?: ConferenceRegistrationStatus }).registrationStatus ??
-                "open";
-              const next: ConferenceRegistrationStatus =
-                current === "open"
-                  ? "registered"
-                  : current === "registered"
-                    ? "declined"
-                    : "open";
-              return (
+        isProjectModule
+          ? (item) =>
+              checkSubmitProject(item) ? (
                 <button
                   type="button"
-                  className={`table-action-icon ${
-                    current === "registered"
-                      ? "vju-text-success"
-                      : current === "declined"
-                        ? "vju-text-danger"
-                        : "vju-text-wine"
-                  }`}
-                  title={t.statuses[current]}
-                  onClick={() => {
-                    // Cập nhật lạc quan trước để UI phản hồi ngay, sau đó thử
-                    // đồng bộ với BE nếu endpoint hội thảo hỗ trợ trường này.
-                    setRegistrationByKey((prev) => ({ ...prev, [key]: next }));
-                    void modulesApi
-                      .setConferenceRegistration(item.id || key, next)
-                      .catch(() => undefined);
-                  }}
+                  className="table-action-icon vju-text-success"
+                  title={t.crud.submitProjectBtn}
+                  onClick={() => void handleSubmitProject(item)}
                 >
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="3" y="4" width="18" height="18" rx="2" />
-                    <line x1="16" y1="2" x2="16" y2="6" />
-                    <line x1="8" y1="2" x2="8" y2="6" />
-                    <line x1="3" y1="10" x2="21" y2="10" />
-                    <path d="m9 16 2 2 4-4" />
+                    <path d="M22 2 11 13" />
+                    <path d="m22 2-7 20-4-9-9-4Z" />
                   </svg>
                 </button>
-              );
-            }
+              ) : null
           : undefined
       }
       selectedItem={selected}
       onSelectItem={setSelected}
-      columns={cfg.columns(ctx)}
+      columns={columns}
       detailTitle={(item) => cfg.detailTitle(item, ctx)}
       detailFields={cfg.detailFields(ctx)}
       showApproval={Boolean(cfg.showApproval)}
       canApprove={user.role === "admin"}
+      canSubmitProject={checkSubmitProject}
+      onSubmitProject={handleSubmitProject}
       onApprove={async (item) => {
         try {
           const res = await crud.approveItem(recordKey(item));
@@ -187,15 +220,12 @@ export function AcademicModuleView({
           initialValues: cfg.initialAddValues,
           fields: cfg.addFields(ctx),
           validate: (vals) =>
-            cfg.validate ? cfg.validate(vals, ctx, crud.items, null) : null,          onSave: async (vals) => {
-            try {
-              const payload = cfg.normalizePayload(vals, ctx);
-              const res = await crud.createItem(payload);
-              setSelected(res.item);
-              onToast(t.crud.addedSuccess);
-            } catch (err) {
-              onToast(errorMessage(err));
-            }
+            cfg.validate ? cfg.validate(vals, ctx, crud.items, null) : null,
+          onSave: async (vals) => {
+            const payload = cfg.normalizePayload(vals, ctx);
+            const res = await crud.createItem(payload);
+            setSelected(res.item);
+            onToast(t.crud.addedSuccess);
           },
         })
       }
@@ -213,14 +243,10 @@ export function AcademicModuleView({
               : null,
           onSave: async (vals, editingId) => {
             if (!editingId) return;
-            try {
-              const payload = cfg.normalizePayload(vals, ctx);
-              const res = await crud.updateItem(editingId, payload);
-              setSelected(res.item);
-              onToast(t.crud.updatedSuccess);
-            } catch (err) {
-              onToast(errorMessage(err));
-            }
+            const payload = cfg.normalizePayload(vals, ctx);
+            const res = await crud.updateItem(editingId, payload);
+            setSelected(res.item);
+            onToast(t.crud.updatedSuccess);
           },
         })
       }

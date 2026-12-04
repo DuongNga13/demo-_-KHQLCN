@@ -77,15 +77,15 @@ export const EN_MODULES: ModuleTranslationDictionary = {
     "fieldStatus": "Status"
   },
   "publications": {
-    "listTitle": "Publications List",
+    "listTitle": "Scientific Publications",
     "searchPlaceholder": "Search title, author, ISSN...",
     "allSemesters": "Semester: All",
     "allJournalTypes": "Type: All",
-    "colTitle": "Title / Book / Patent",
+    "colTitle": "Publication Title",
     "colAuthorsCount": "Authors Count",
     "colAuthors": "Author Names",
     "colJournalType": "Publication Type",
-    "colJournalName": "Journal / Publisher",
+    "colJournalName": "Journal / Conference",
     "colPublishDate": "Publish Date",
     "colSemester": "Semester / Academic Year",
     "colEvidence": "Approval Status",
@@ -94,12 +94,14 @@ export const EN_MODULES: ModuleTranslationDictionary = {
     "colBudget": "Funding Support",
     "colMaxScore": "Max Score",
     "colLanguage": "Language",
-    "colTopic": "Related Project",
+    "colTopic": "Research Topic",
+    "colRelatedProject": "Related Project",
+    "colFundingSupport": "Funding Support (VND)",
     "colGroup": "Research Group",
     "colProofFile": "Proof File",
     "colPages": "Pages",
     "colLink": "DOI / Link",
-    "modalTitle": "Publication / Patent"
+    "modalTitle": "Scientific Publication"
   },
   "masterGuide": {
     "listTitle": "Master's Advising List",
@@ -239,21 +241,25 @@ export const EN_MODULES: ModuleTranslationDictionary = {
     "colCode": "ID Code",
     "colFullName": "Full Name",
     "colEmail": "Email Address",
+    "colPhone": "Phone Number",
     "colRole": "Role",
     "colStatus": "Status",
     "modalTitle": "User Account"
   },
   "conference": {
-    "listTitle": "International Conferences",
+    "listTitle": "Scientific Conferences",
     "searchPlaceholder": "Search conference, location, field...",
     "colConference": "Conference",
     "colOrganizer": "Organizer",
     "colDeadline": "Submission Deadline",
     "colEventDates": "Event Dates",
+    "colStartDate": "Start Date",
+    "colEndDate": "End Date",
     "colLocation": "Location",
     "colField": "Field",
     "colStatus": "Status",
-    "colRegistration": "Registration Status",
+    "colRegistration": "Registration",
+    "registrationUpdated": "Conference registration status updated!",
     "modalTitle": "Scientific Conference"
   }
 };

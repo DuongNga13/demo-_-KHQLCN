@@ -1,5 +1,10 @@
 import { trData } from "@/i18n/translations";
 import type { FacultyTopicRecord, PhdCandidateRecord, StudentResearchRecord } from "@/types";
+import {
+  validateDateOrder,
+  validateNonNegative,
+  validateUniqueCode,
+} from "./module-validation";
 import type { AcademicModuleDescriptor } from "./module-schema.types";
 
 export const STUDENT_RESEARCH_CONFIG: AcademicModuleDescriptor<StudentResearchRecord> = {
@@ -86,7 +91,8 @@ export const STUDENT_RESEARCH_CONFIG: AcademicModuleDescriptor<StudentResearchRe
         { value: "Tiếng Nhật", label: trData("Tiếng Nhật", lang) },
       ],
     },
-    { name: "startDate", label: t.studentResearch.colDuration, tab: "t3", placeholder: "01/2025 - 12/2025" },
+    { name: "startDate", label: t.lecturerTopics.colStartDate, tab: "t3", type: "date", placeholder: "01/01/2025" },
+    { name: "endDate", label: t.studentResearch.colEndDate, tab: "t3", type: "date", placeholder: "31/12/2025" },
     { name: "reportDate", label: t.studentResearch.colReportDate, tab: "t3", type: "date", placeholder: "18/12/2025" },
     {
       name: "status",
@@ -111,6 +117,10 @@ export const STUDENT_RESEARCH_CONFIG: AcademicModuleDescriptor<StudentResearchRe
       statusText: status === "doing" ? t.statuses.doing_ungraded : status === "pending_report" ? t.statuses.pending_report : t.statuses.done,
     };
   },
+  validate: (vals, { t }, items, editingId) =>
+    validateUniqueCode(vals.topicCode, items, "topicCode", editingId, t.validation.duplicateCode) ||
+    validateDateOrder(vals.startDate, vals.endDate, t.validation.dateOrder) ||
+    validateDateOrder(vals.startDate, vals.reportDate, t.validation.dateOrder),
 };
 
 export const LECTURER_TOPICS_CONFIG: AcademicModuleDescriptor<FacultyTopicRecord> = {
@@ -181,17 +191,28 @@ export const LECTURER_TOPICS_CONFIG: AcademicModuleDescriptor<FacultyTopicRecord
     { name: "unit", label: t.lecturerTopics.colUnit, tab: "t2", required: true },
     { name: "membersCount", label: t.lecturerTopics.colMembersCount, tab: "t2", type: "number" },
     { name: "members", label: t.lecturerTopics.colMembers, tab: "t2" },
-    { name: "duration", label: t.lecturerTopics.colDuration, tab: "t3", placeholder: "01/01/2025 - 31/12/2026" },
+    { name: "startDate", label: t.lecturerTopics.colStartDate, tab: "t3", type: "date", placeholder: "01/01/2025" },
+    { name: "endDate", label: t.lecturerTopics.colEndDate, tab: "t3", type: "date", placeholder: "31/12/2026" },
     { name: "evaluation", label: t.lecturerTopics.colEvaluation, tab: "t3" },
     { name: "proofFile", label: t.lecturerTopics.colProofFile, tab: "t3" },
   ],
   editFields: (ctx) => LECTURER_TOPICS_CONFIG.addFields(ctx),
-  normalizePayload: (vals) => ({
-    ...vals,
-    reward: vals.reward || "Chưa có",
-    acceptanceDate: vals.acceptanceDate || "15/12/2026 - dự kiến",
-    projectProgram: vals.projectProgram || "Chiến lược KHCN VJU",
-  }),
+  normalizePayload: (vals) => {
+    const duration =
+      [vals.startDate, vals.endDate].filter(Boolean).join(" - ") ||
+      String(vals.duration || "");
+    return {
+      ...vals,
+      duration,
+      reward: vals.reward || "Chưa có",
+      acceptanceDate: vals.acceptanceDate || "15/12/2026 - dự kiến",
+      projectProgram: vals.projectProgram || "Chiến lược KHCN VJU",
+    };
+  },
+  validate: (vals, { t }, items, editingId) =>
+    validateUniqueCode(vals.code, items, "code", editingId, t.validation.duplicateCode) ||
+    validateNonNegative(vals.membersCount, t.validation.nonNegative) ||
+    validateDateOrder(vals.startDate, vals.endDate, t.validation.dateOrder),
 };
 
 export const PHD_CONFIG: AcademicModuleDescriptor<PhdCandidateRecord> = {

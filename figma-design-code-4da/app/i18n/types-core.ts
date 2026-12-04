@@ -124,6 +124,8 @@ export interface CoreTranslationDictionary {
     submitProjectBtn: string;
     submitProjectSuccess: string;
     submissionStatus: string;
+    resetFilter: string;
+    showingRange: string;
   };
   modalTabs: {
     overview: [string, string, string];
@@ -188,6 +190,10 @@ export interface CoreTranslationDictionary {
     progress: string;
     score: string;
     duplicateCode: string;
+    duplicateEmail: string;
+    invalidEmail: string;
+    invalidPhone: string;
+    invalidUrl: string;
     invalidNumber: string;
   };
   passwordOld: string;

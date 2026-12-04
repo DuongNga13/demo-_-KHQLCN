@@ -9,7 +9,9 @@ import { AccountsModuleView } from "@/components/accounts/AccountsModuleView";
 import { DeleteConfirm } from "@/components/shared/modals/DeleteConfirm";
 import { ModalForm } from "@/components/shared/modals/ModalForm";
 import type { NavItemKey } from "@/config/navigation";
+import { ACADEMIC_MODULE_REGISTRY } from "@/forms/module-registry";
 import type { CrudModalConfig } from "@/forms/module-schema.types";
+import { validateEmail, validatePhone } from "@/forms/module-validation";
 import { useAccountsModule } from "@/hooks/useModuleCrud";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useOverviewStats } from "@/hooks/useOverviewStats";
@@ -111,18 +113,17 @@ export function DashboardPage({
         { name: "phone", label: t.permissions.phoneLabel, tab: "t2" },
         { name: "department", label: t.workUnit, tab: "t2" },
       ],
+      validate: (vals) =>
+        validateEmail(vals.email, t.validation.invalidEmail) ||
+        validatePhone(vals.phone, t.validation.invalidPhone),
       onSave: async (vals) => {
-        try {
-          await updateProfile({
-            fullName: String(vals.fullName || ""),
-            email: String(vals.email || ""),
-            phone: String(vals.phone || ""),
-            department: String(vals.department || ""),
-          });
-          showToast(t.permissions.profileSavedSuccess);
-        } catch (err) {
-          showToast(errorMessage(err));
-        }
+        await updateProfile({
+          fullName: String(vals.fullName || ""),
+          email: String(vals.email || ""),
+          phone: String(vals.phone || ""),
+          department: String(vals.department || ""),
+        });
+        showToast(t.permissions.profileSavedSuccess);
       },
     });
   };
@@ -150,6 +151,12 @@ export function DashboardPage({
     }
   };
 
+  const isWorkflowSubmit =
+    user.role !== "admin" &&
+    currentView !== "accounts" &&
+    currentView !== "change-password" &&
+    Boolean(ACADEMIC_MODULE_REGISTRY[currentView as AcademicModuleKey]?.showApproval);
+
   return (
     <div className="figma-portal">
       <SceneBackdrop />
@@ -170,6 +177,7 @@ export function DashboardPage({
         notifications={notificationsHook.items}
         unreadCount={notificationsHook.unreadCount}
         onToggleSidebar={() => setIsSidebarCollapsed((c) => !c)}
+        onGoOverview={() => setCurrentView("overview")}
         onChangeLang={setLang}
         onMarkAllRead={async () => {
           await notificationsHook.markAllRead();
@@ -232,7 +240,9 @@ export function DashboardPage({
         fields={crudModal?.fields || []}
         initialValues={crudModal?.initialValues}
         showUpload={Boolean(crudModal?.showUpload)}
-        submitLabel={crudModal?.editingId ? t.save : t.submitApproval}
+        submitLabel={
+          crudModal?.editingId || !isWorkflowSubmit ? t.save : t.submitApproval
+        }
         lang={lang}
         validate={crudModal?.validate}
         onClose={() => setCrudModal(null)}

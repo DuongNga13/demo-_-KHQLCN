@@ -1,6 +1,7 @@
+import { normalizeKey } from "@/api/module-adapter-utils";
 import { trData } from "@/i18n/translations";
 import type { ConferenceRecord, FacultyProfileRecord } from "@/types";
-import { validateNonNegative } from "./module-validation";
+import { validateDateOrder, validateEmail, validateNonNegative } from "./module-validation";
 import type { AcademicModuleDescriptor } from "./module-schema.types";
 
 export const LECTURER_INFO_CONFIG: AcademicModuleDescriptor<FacultyProfileRecord> = {
@@ -10,23 +11,48 @@ export const LECTURER_INFO_CONFIG: AcademicModuleDescriptor<FacultyProfileRecord
   searchPredicate: (f, q) =>
     f.fullName.toLowerCase().includes(q) ||
     f.title.toLowerCase().includes(q) ||
+    (f.unit || "").toLowerCase().includes(q) ||
+    (f.email || "").toLowerCase().includes(q) ||
+    (f.position || "").toLowerCase().includes(q) ||
+    (f.expertise || "").toLowerCase().includes(q) ||
     f.englishCert.toLowerCase().includes(q),
   filterOptions: ({ t, lang }) => [
     { value: "all", label: `${t.lecturerInfo.colTitle}: ${t.crud.all}` },
     { value: "Phó giáo sư", label: trData("Phó giáo sư", lang) },
     { value: "Tiến sĩ", label: trData("Tiến sĩ", lang) },
   ],
-  filterPredicate: (f, val) => f.title === val,
+  filterPredicate: (f, val) => {
+    const key = normalizeKey(f.title);
+    if (val === "Phó giáo sư") return key.includes("pho giao su") || key.includes("pgs");
+    if (val === "Tiến sĩ") return key.includes("tien si") || key.includes("ts");
+    return f.title === val;
+  },
+  canEditRow: (f, user) => {
+    if (user.role === "admin") return true;
+    if (user.role !== "teacher") return false;
+    const ownerMatches = Boolean(f.userId && user.id && f.userId === user.id) ||
+      Boolean(f.ownerUserId && user.id && f.ownerUserId === user.id);
+    const emailMatches = Boolean(
+      f.email && user.email && f.email.toLowerCase() === user.email.toLowerCase(),
+    );
+    const codeMatches = Boolean(
+      f.lecturerCode && user.code && f.lecturerCode.toLowerCase() === user.code.toLowerCase(),
+    );
+    const nameMatches = Boolean(
+      f.fullName && user.fullName && normalizeKey(f.fullName).includes(normalizeKey(user.fullName)),
+    );
+    return ownerMatches || emailMatches || codeMatches || nameMatches;
+  },
   columns: ({ t, lang }) => [
     { key: "stt", header: t.crud.stt, className: "table-col-stt", render: (f) => f.stt },
-    { key: "fullName", header: t.lecturerInfo.colName, render: (f, sel) => <strong className={sel ? "vju-text-crimson" : undefined}>{trData(f.fullName, lang)}</strong> },
-    { key: "email", header: t.lecturerInfo.colEmail, render: (f) => f.email || "—" },
-    { key: "position", header: t.lecturerInfo.colPosition, render: (f) => trData(f.position, lang) || "—" },
-    { key: "expertise", header: t.lecturerInfo.colExpertise, render: (f) => trData(f.expertise, lang) || "—" },
-    { key: "englishCert", header: t.lecturerInfo.colEnglishCert, render: (f) => trData(f.englishCert, lang) },
-    { key: "itCert", header: t.lecturerInfo.colItCert, render: (f) => trData(f.itCert, lang) },
-    { key: "leadBooks", header: t.lecturerInfo.colLeadBooks, render: (f) => f.leadBooks },
-    { key: "coBooks", header: t.lecturerInfo.colCoBooks, render: (f) => f.coBooks },
+    { key: "fullName", header: t.lecturerInfo.colName, render: (f, sel) => <strong className={sel ? "vju-text-crimson" : undefined}>{trData(f.fullName, lang)}</strong>, csvValue: (f) => trData(f.fullName, lang) },
+    { key: "title", header: t.lecturerInfo.colTitle, render: (f) => trData(f.title, lang) || "—", csvValue: (f) => trData(f.title, lang) || "" },
+    { key: "email", header: t.lecturerInfo.colEmail, render: (f) => f.email || "—", csvValue: (f) => f.email || "" },
+    { key: "position", header: t.lecturerInfo.colPosition, render: (f) => trData(f.position, lang) || "—", csvValue: (f) => trData(f.position, lang) || "" },
+    { key: "unit", header: t.lecturerInfo.colUnit, render: (f) => trData(f.unit, lang) || "—", csvValue: (f) => trData(f.unit, lang) || "" },
+    { key: "expertise", header: t.lecturerInfo.colExpertise, render: (f) => trData(f.expertise, lang) || "—", csvValue: (f) => trData(f.expertise, lang) || "" },
+    { key: "leadBooks", header: t.lecturerInfo.colLeadBooks, className: "table-col-num", render: (f) => f.leadBooks, csvValue: (f) => f.leadBooks },
+    { key: "projectsLed", header: t.lecturerInfo.colProjectsLed, className: "table-col-num", render: (f) => f.projectsLed, csvValue: (f) => f.projectsLed },
   ],
   detailTitle: (f, { t, lang }) => `${trData(f.fullName, lang)} - ${t.lecturerInfo.detailSuffix}`,
   detailFields: ({ t, lang }) => [
@@ -34,11 +60,16 @@ export const LECTURER_INFO_CONFIG: AcademicModuleDescriptor<FacultyProfileRecord
     { label: t.lecturerInfo.colTitle, value: (f) => trData(f.title, lang) },
     { label: t.lecturerInfo.colEmail, value: (f) => f.email || "—" },
     { label: t.lecturerInfo.colPosition, value: (f) => trData(f.position, lang) || "—" },
+    { label: t.lecturerInfo.colUnit, value: (f) => trData(f.unit, lang) || "—" },
     { label: t.lecturerInfo.colExpertise, value: (f) => trData(f.expertise, lang) || "—" },
+    { label: t.lecturerInfo.colEnglishCert, value: (f) => trData(f.englishCert, lang) || "—" },
+    { label: t.lecturerInfo.colItCert, value: (f) => trData(f.itCert, lang) || "—" },
+    { label: t.lecturerInfo.colLeadBooks, value: (f) => f.leadBooks },
+    { label: t.lecturerInfo.colCoBooks, value: (f) => f.coBooks },
     { label: t.lecturerInfo.colPhdAdvisees, value: (f) => f.phdAdvisees },
     { label: t.lecturerInfo.colBachelorAdvisees, value: (f) => f.bachelorAdvisees },
     { label: t.lecturerInfo.colProjectsLed, value: (f) => f.projectsLed },
-    { label: t.lecturerInfo.colPassport, value: (f) => trData(f.passport, lang) },
+    { label: t.lecturerInfo.colPassport, value: (f) => trData(f.passport, lang) || "—" },
   ],
   recordLabel: (f) => f.fullName,
   recordId: (f) => f.userId || f.lecturerCode || f.id || f.stt,
@@ -53,8 +84,8 @@ export const LECTURER_INFO_CONFIG: AcademicModuleDescriptor<FacultyProfileRecord
   addFields: ({ t }) => [
     { name: "fullName", label: t.lecturerInfo.colName, tab: "t1", required: true },
     { name: "title", label: t.lecturerInfo.colTitle, tab: "t1", required: true },
-    { name: "unit", label: t.lecturerInfo.colUnit, tab: "t1" },
-    { name: "email", label: t.lecturerInfo.colEmail, tab: "t1" },
+    { name: "unit", label: t.lecturerInfo.colUnit, tab: "t1", required: true },
+    { name: "email", label: t.lecturerInfo.colEmail, tab: "t1", required: true, placeholder: "giangvien@vju.edu.vn" },
     { name: "position", label: t.lecturerInfo.colPosition, tab: "t1" },
     { name: "expertise", label: t.lecturerInfo.colExpertise, tab: "t1" },
     { name: "englishCert", label: t.lecturerInfo.colEnglishCert, tab: "t2" },
@@ -69,6 +100,7 @@ export const LECTURER_INFO_CONFIG: AcademicModuleDescriptor<FacultyProfileRecord
   editFields: (ctx) => LECTURER_INFO_CONFIG.addFields(ctx),
   normalizePayload: (vals) => vals,
   validate: (vals, { t }) =>
+    validateEmail(vals.email, t.validation.invalidEmail) ||
     validateNonNegative(vals.leadBooks, t.validation.nonNegative) ||
     validateNonNegative(vals.coBooks, t.validation.nonNegative) ||
     validateNonNegative(vals.phdAdvisees, t.validation.nonNegative) ||
@@ -161,7 +193,9 @@ export const CONFERENCE_CONFIG: AcademicModuleDescriptor<ConferenceRecord> = {
     { name: "organizer", label: t.conference.colOrganizer, tab: "t1" },
     { name: "field", label: t.conference.colField, tab: "t1", required: true },
     { name: "deadline", label: t.conference.colDeadline, tab: "t2", type: "date", required: true, placeholder: "20/11/2025" },
-    { name: "eventDates", label: t.conference.colEventDates, tab: "t2", type: "date", required: true, placeholder: "15-17/12/2025" },
+    { name: "startDate", label: t.conference.colStartDate, tab: "t2", type: "date", placeholder: "15/12/2025" },
+    { name: "endDate", label: t.conference.colEndDate, tab: "t2", type: "date", placeholder: "17/12/2025" },
+    { name: "eventDates", label: t.conference.colEventDates, tab: "t2", placeholder: "15-17/12/2025" },
     { name: "location", label: t.conference.colLocation, tab: "t2", required: true, placeholder: "Tokyo, Nhật Bản" },
     {
       name: "status",
@@ -178,6 +212,12 @@ export const CONFERENCE_CONFIG: AcademicModuleDescriptor<ConferenceRecord> = {
   editFields: (ctx) => CONFERENCE_CONFIG.addFields(ctx),
   normalizePayload: (vals, { t }) => {
     const status = (vals.status as ConferenceRecord["status"]) || "open";
-    return { ...vals, status, statusText: t.statuses[status] };
+    const eventDates =
+      String(vals.eventDates || "").trim() ||
+      [vals.startDate, vals.endDate].filter(Boolean).join(" - ");
+    return { ...vals, eventDates, status, statusText: t.statuses[status] };
   },
+  validate: (vals, { t }) =>
+    validateDateOrder(vals.startDate, vals.endDate, t.validation.dateOrder) ||
+    validateDateOrder(vals.deadline, vals.endDate, t.validation.dateOrder),
 };

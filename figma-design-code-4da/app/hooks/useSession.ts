@@ -78,8 +78,17 @@ export function useSession() {
     if (moduleKey === "accounts") {
       return FALLBACK_PERM;
     }
-    // SRS: Sinh viên chỉ được tra cứu Công bố khoa học (read-only).
-    if (moduleKey === "publications" && user?.role === "student") {
+    // SRS: Sinh viên chỉ được xem (read-only) các phân hệ đào tạo, công bố, hướng dẫn và đề tài giảng viên.
+    if (
+      user?.role === "student" &&
+      (moduleKey === "overview" ||
+        moduleKey === "courses" ||
+        moduleKey === "publications" ||
+        moduleKey === "master-guide" ||
+        moduleKey === "bachelor-guide" ||
+        moduleKey === "lecturer-topics" ||
+        moduleKey === "conference")
+    ) {
       return FALLBACK_PERM;
     }
     return effectivePerms?.modules?.[moduleKey] ?? FALLBACK_PERM;

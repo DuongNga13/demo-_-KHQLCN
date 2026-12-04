@@ -31,7 +31,7 @@ export const JA_CORE: CoreTranslationDictionary = {
     "home": "ホーム",
     "overview": "科学技術概要",
     "courses": "開講科目一覧",
-    "publications": "著作・特許報告",
+    "publications": "学術発表・論文",
     "masterGuide": "修士論文指導",
     "bachelorGuide": "学士論文指導",
     "studentResearch": "学生科学研究",
@@ -123,7 +123,9 @@ export const JA_CORE: CoreTranslationDictionary = {
     "notes": "備考",
     "submitProjectBtn": "課題を提出",
     "submitProjectSuccess": "課題を提出しました！",
-    "submissionStatus": "提出状況"
+    "submissionStatus": "提出状況",
+    "resetFilter": "フィルターをリセット",
+    "showingRange": "表示"
   },
   "modalTabs": {
     "overview": [
@@ -228,6 +230,10 @@ export const JA_CORE: CoreTranslationDictionary = {
     "progress": "進捗率は0〜100%の範囲で入力してください。",
     "score": "評価点は0以上の数値を入力してください。",
     "duplicateCode": "このコードは既に存在します。別のコードを入力してください。",
+    "duplicateEmail": "このメールアドレスは既に登録されています。",
+    "invalidEmail": "メールアドレスの形式が正しくありません。",
+    "invalidPhone": "電話番号は9〜16桁の有効な数字で入力してください。",
+    "invalidUrl": "リンクは http://、https:// または DOI (10.xxxx/...) で始めてください。",
     "invalidNumber": "有効な数値を入力してください。"
   },
   "passwordOld": "現在のパスワード",

@@ -117,7 +117,11 @@ export const COURSES_CONFIG: AcademicModuleDescriptor<CourseRow> = {
     { value: "Thạc sĩ", label: t.courses.levelMaster },
     { value: "Tiến sĩ", label: t.courses.levelPhd },
   ],
-  filterPredicate: (c, f) => !c.level || c.level === f,
+  filterPredicate: (c, f) => {
+    if (!c.level) return true;
+    if (f === "Cử nhân") return c.level === "Cử nhân" || c.level === "Đại học";
+    return c.level === f;
+  },
   columns: ({ t, lang }) => [
     { key: "stt", header: t.crud.stt, className: "table-col-stt", render: (c) => c.stt },
     {
@@ -126,14 +130,15 @@ export const COURSES_CONFIG: AcademicModuleDescriptor<CourseRow> = {
       render: (c, sel) => (
         <strong className={sel ? "vju-text-crimson" : undefined}>{trData(c.name, lang)}</strong>
       ),
+      csvValue: (c) => trData(c.name, lang),
     },
-    { key: "code", header: t.courses.colCode, render: (c) => c.code || "—" },
-    { key: "level", header: t.courses.colLevel, render: (c) => trData(c.level || "Thạc sĩ", lang) },
-    { key: "program", header: t.courses.colProgram, render: (c) => trData(c.program || "Khoa học máy tính", lang) },
-    { key: "credits", header: t.courses.fieldCredits, render: (c) => c.credits ?? 3 },
-    { key: "academicYear", header: t.courses.fieldAcademicYear, render: (c) => c.academicYear || "—" },
-    { key: "lecturer", header: t.courses.colLecturer, render: (c) => trData(c.lecturer, lang) || "—" },
-    { key: "status", header: t.courses.fieldStatus, render: (c) => trData(c.status || "Đang diễn ra", lang) },
+    { key: "code", header: t.courses.colCode, render: (c) => c.code || "—", csvValue: (c) => c.code || "" },
+    { key: "level", header: t.courses.colLevel, render: (c) => trData(c.level || "Thạc sĩ", lang), csvValue: (c) => trData(c.level || "Thạc sĩ", lang) },
+    { key: "program", header: t.courses.colProgram, render: (c) => trData(c.program || "Khoa học máy tính", lang), csvValue: (c) => trData(c.program || "Khoa học máy tính", lang) },
+    { key: "credits", header: t.courses.fieldCredits, className: "table-col-num", render: (c) => c.credits ?? 3, csvValue: (c) => c.credits ?? 3 },
+    { key: "academicYear", header: t.courses.fieldAcademicYear, render: (c) => c.academicYear || "—", csvValue: (c) => c.academicYear || "" },
+    { key: "lecturer", header: t.courses.colLecturer, render: (c) => trData(c.lecturer, lang) || "—", csvValue: (c) => trData(c.lecturer, lang) || "" },
+    { key: "status", header: t.courses.fieldStatus, render: (c) => trData(c.status || "Đang diễn ra", lang), csvValue: (c) => trData(c.status || "Đang diễn ra", lang) },
   ],
   detailTitle: (c, { lang }) => `${c.code || c.stt} - ${trData(c.name, lang)}`,
   detailFields: ({ t, lang }) => [
