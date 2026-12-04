@@ -1,7 +1,5 @@
 import type { PermissionModuleKey } from "@/types";
 
-export const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080/api/v1";
-
 export const API_ROUTES = {
   auth: {
     csrf: "/auth/csrf",
@@ -41,6 +39,8 @@ export const API_ROUTES = {
     projectSubmit: (id: string) => `/projects/${id}/submit`,
     guidance: "/guidance",
     guidanceItem: (id: string) => `/guidance/${id}`,
+    candidates: "/candidates",
+    candidate: (id: string) => `/candidates/${id}`,
   },
   accounts: {
     list: "/accounts",

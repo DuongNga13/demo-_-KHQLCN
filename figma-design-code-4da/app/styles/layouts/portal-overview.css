@@ -1,6 +1,59 @@
 /* ==========================================================================
    4. Màn hình "Tổng quan khoa học công nghệ" (Figma Image 3)
    ========================================================================== */
+.overview-role-banner {
+  align-items: center;
+  background: linear-gradient(135deg, #fff7f7 0%, #ffffff 62%);
+  border: 1px solid #f1d7d7;
+  border-radius: 14px;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 16px 20px;
+}
+
+.overview-role-banner--teacher {
+  background: linear-gradient(135deg, #f2f7ff 0%, #ffffff 62%);
+  border-color: #d6e4f7;
+}
+
+.overview-role-banner--student {
+  background: linear-gradient(135deg, #f3fbf6 0%, #ffffff 62%);
+  border-color: #d5ecdf;
+}
+
+.overview-role-title {
+  color: #1e293b;
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+.overview-role-sub {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.overview-role-badge {
+  background: #7f1d1d;
+  border-radius: 999px;
+  color: #ffffff;
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 6px 12px;
+}
+
+.overview-role-banner--teacher .overview-role-badge {
+  background: #1d4ed8;
+}
+
+.overview-role-banner--student .overview-role-badge {
+  background: #15803d;
+}
+
 .overview-kpi-row {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -80,6 +133,20 @@
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.overview-empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 140px;
+  padding: 16px;
+  border: 1px dashed #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 12px;
+  text-align: center;
 }
 
 .legend-dot {

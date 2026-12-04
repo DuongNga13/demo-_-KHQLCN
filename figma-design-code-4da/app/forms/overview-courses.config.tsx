@@ -1,6 +1,11 @@
 import { OverviewStatsPanel } from "@/components/dashboard/OverviewStatsPanel";
 import { trData } from "@/i18n/translations";
 import type { CourseRow, OverviewTask } from "@/types";
+import {
+  validateDateOrder,
+  validateNonNegative,
+  validateUniqueCode,
+} from "./module-validation";
 import type { AcademicModuleDescriptor } from "./module-schema.types";
 
 export const OVERVIEW_CONFIG: AcademicModuleDescriptor<OverviewTask> = {
@@ -20,7 +25,9 @@ export const OVERVIEW_CONFIG: AcademicModuleDescriptor<OverviewTask> = {
     { value: "done", label: t.statuses.done },
   ],
   filterPredicate: (task, f) => task.status === f,
-  topSlot: ({ stats, t }) => <OverviewStatsPanel stats={stats} t={t} />,
+  topSlot: ({ stats, t, user }) => (
+    <OverviewStatsPanel stats={stats} t={t} role={user.role} />
+  ),
   columns: ({ t, lang }) => [
     { key: "stt", header: t.crud.stt, className: "table-col-stt", render: (row) => row.stt },
     {
@@ -123,7 +130,10 @@ export const COURSES_CONFIG: AcademicModuleDescriptor<CourseRow> = {
     { key: "code", header: t.courses.colCode, render: (c) => c.code || "—" },
     { key: "level", header: t.courses.colLevel, render: (c) => trData(c.level || "Thạc sĩ", lang) },
     { key: "program", header: t.courses.colProgram, render: (c) => trData(c.program || "Khoa học máy tính", lang) },
+    { key: "credits", header: t.courses.fieldCredits, render: (c) => c.credits ?? 3 },
+    { key: "academicYear", header: t.courses.fieldAcademicYear, render: (c) => c.academicYear || "—" },
     { key: "lecturer", header: t.courses.colLecturer, render: (c) => trData(c.lecturer, lang) || "—" },
+    { key: "status", header: t.courses.fieldStatus, render: (c) => trData(c.status || "Đang diễn ra", lang) },
   ],
   detailTitle: (c, { lang }) => `${c.code || c.stt} - ${trData(c.name, lang)}`,
   detailFields: ({ t, lang }) => [
@@ -134,9 +144,14 @@ export const COURSES_CONFIG: AcademicModuleDescriptor<CourseRow> = {
     { label: t.courses.fieldCredits, value: (c) => c.credits ?? 3 },
     { label: t.courses.fieldAcademicYear, value: (c) => c.academicYear || "2025-2026" },
     { label: t.courses.fieldLecturer, value: (c) => trData(c.lecturer, lang) || "—" },
+    { label: t.courses.fieldCoLecturer, value: (c) => trData(c.coLecturer, lang) || "—" },
     { label: t.courses.fieldLanguage, value: (c) => trData(c.language || "Tiếng Anh", lang) },
+    { label: t.courses.fieldStartDate, value: (c) => c.startDate || "—" },
+    { label: t.courses.fieldEndDate, value: (c) => c.endDate || "—" },
+    { label: t.courses.fieldStatus, value: (c) => trData(c.status || "Đang diễn ra", lang), highlight: true },
   ],
   recordLabel: (c) => c.name,
+  recordId: (c) => c.code || c.id || c.stt,
   modalTitleAdd: ({ t }) => t.courses.modalTitleAdd,
   modalTitleEdit: ({ t }) => t.courses.modalTitleEdit,
   modalTabs: ({ t }) => [
@@ -203,4 +218,8 @@ export const COURSES_CONFIG: AcademicModuleDescriptor<CourseRow> = {
   ],
   editFields: (ctx) => COURSES_CONFIG.addFields(ctx),
   normalizePayload: (vals) => vals,
+  validate: (vals, { t }, items, editingId) =>
+    validateUniqueCode(vals.code, items, "code", editingId, t.validation.duplicateCode) ||
+    validateNonNegative(vals.credits, t.validation.nonNegative) ||
+    validateDateOrder(vals.startDate, vals.endDate, t.validation.dateOrder),
 };

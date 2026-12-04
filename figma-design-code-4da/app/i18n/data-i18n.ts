@@ -56,7 +56,7 @@ const DATA_I18N: Record<string, { en: string; ja: string }> = {
   "Nộp báo cáo chuyên đề nghiên cứu sinh đợt 2": { en: "Submit PhD thematic report (Phase 2)", ja: "博士課程研究報告書の提出（第2期）" },
   "Nghiên cứu sinh": { en: "PhD Candidates", ja: "博士課程" },
   "Đang xử lý": { en: "In Review", ja: "審査中" },
-  "Rà soát hồ sơ chứng chỉ giảng viên cơ hữu": { en: "Review full-time faculty certificate records", ja: "専任教員の資格書類の確認" },
+  "Rà soát hồ sơ khoa học của giảng viên cơ hữu": { en: "Review full-time faculty research records", ja: "専任教員の研究書類の確認" },
   "Chứng chỉ sư phạm": { en: "Teaching Certificates", ja: "教育資格" },
   "Đúng hạn": { en: "On Time", ja: "期限内" },
   "Gửi bài tham luận Diễn đàn quốc tế Tokyo": { en: "Submit paper to Tokyo International Forum", ja: "東京国際フォーラムへの論文提出" },

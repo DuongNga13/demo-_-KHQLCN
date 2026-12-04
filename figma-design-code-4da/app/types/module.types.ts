@@ -155,6 +155,7 @@ export interface PhdCandidateRecord extends WorkflowFields {
 
 export interface FacultyProfileRecord extends WorkflowFields {
   stt: string;
+  userId?: string;
   lecturerCode?: string;
   fullName: string;
   title: string;

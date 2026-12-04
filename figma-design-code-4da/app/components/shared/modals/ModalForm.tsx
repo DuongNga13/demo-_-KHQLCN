@@ -41,6 +41,7 @@ interface ModalFormProps<T extends Record<string, unknown>> {
   showUpload?: boolean;
   submitLabel?: string;
   lang?: Language;
+  validate?: (values: Record<string, unknown>) => string | null;
   onClose: () => void;
   onSubmit: (values: Record<string, unknown>) => void | Promise<void>;
   t: TranslationDictionary;
@@ -55,6 +56,7 @@ export function ModalForm<T extends Record<string, unknown>>({
   showUpload = false,
   submitLabel,
   lang = "vi",
+  validate,
   onClose,
   onSubmit,
   t,
@@ -157,6 +159,12 @@ export function ModalForm<T extends Record<string, unknown>>({
           ? `${nextAttachment.name} (${formatFileSize(nextAttachment.size)})`
           : nextAttachment.name
         : "";
+    }
+
+    const clientError = validate?.(finalValues);
+    if (clientError) {
+      setValidationError(clientError);
+      return;
     }
 
     await onSubmit(finalValues);

@@ -39,13 +39,20 @@ const BY_STATUS: Record<number, string> = {
   429: "Bạn thao tác quá nhanh. Vui lòng đợi một lát.",
 };
 
+/** Message mặc định do client tạo khi response không có body JSON. */
+const GENERIC_MESSAGE = /^Request failed \(\d{3}\)$/;
+
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     const byCode = error.code ? MESSAGES[error.code] : undefined;
     if (byCode) return byCode;
+    // Ưu tiên thông điệp cụ thể từ response (vd. "Tài khoản đang bị tạm khóa",
+    // "Mã tài khoản đã tồn tại") thay vì để message theo mã HTTP che mất.
+    const detail = error.message?.trim();
+    if (detail && !GENERIC_MESSAGE.test(detail)) return detail;
     const byStatus = BY_STATUS[error.status];
     if (byStatus) return byStatus;
-    return error.status >= 500 ? MESSAGES.INTERNAL_ERROR ?? error.message : error.message;
+    return error.status >= 500 ? MESSAGES.INTERNAL_ERROR ?? detail : detail;
   }
   if (error instanceof TypeError) {
     return "Không kết nối được máy chủ. Vui lòng kiểm tra mạng và thử lại.";

@@ -6,11 +6,13 @@ export function NotificationDetailModal({
   lang,
   t,
   onClose,
+  onRemove,
 }: {
   notification: NotificationItem | null;
   lang: Language;
   t: TranslationDictionary;
   onClose: () => void;
+  onRemove: (item: NotificationItem) => void;
 }) {
   if (!notification) return null;
   const title = notification.i18n?.[lang]?.title || trData(notification.title, lang);
@@ -26,6 +28,13 @@ export function NotificationDetailModal({
         <h4 className="notif-detail-title">{title}</h4>
         <p className="notif-detail-body">{content}</p>
         <div className="dialog-actions-end">
+          <button
+            type="button"
+            className="btn-modal-cancel vju-text-danger"
+            onClick={() => onRemove(notification)}
+          >
+            {t.crud.deleteBtn}
+          </button>
           <button type="button" className="btn-modal-cancel" onClick={onClose}>
             {t.close}
           </button>

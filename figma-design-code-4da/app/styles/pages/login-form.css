@@ -3,8 +3,14 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 440px;
-  padding: 16px 25px 24px;
+  justify-content: center;
+  width: 326px;
+  height: 326px;
+  box-sizing: border-box;
+  min-height: 0;
+  max-height: 326px;
+  padding: 10px 16px;
+  gap: 2px;
 }
 
 .back-link {
@@ -24,34 +30,36 @@
 }
 
 .form-title {
-  margin: 16px 0 0;
+  margin: 0;
   color: var(--login-navy);
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 800;
-  line-height: 28px;
-  letter-spacing: -0.27px;
+  line-height: 24px;
+  letter-spacing: -0.24px;
   text-align: center;
 }
 
 .form-subtitle {
-  margin: 4px 0 0;
+  margin: 0;
   color: #64748b;
-  font-size: 11px;
-  line-height: 15px;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 12px;
   text-align: center;
 }
 
 .login-form {
   display: flex;
   flex-direction: column;
-  margin-top: 14px;
+  gap: 6px;
+  margin-top: 4px;
 }
 
 .field-list {
   display: flex;
   flex-direction: column;
-  gap: 17px;
-  padding: 4px 5px;
+  gap: 8px;
+  padding: 0;
 }
 
 .field {
@@ -75,8 +83,8 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 26px;
-  padding: 3px 8px;
+  height: 24px;
+  padding: 2px 6px;
   border: 0.5px solid #000;
 }
 
@@ -95,8 +103,8 @@
   background: none;
   color: #000;
   font-family: "Noto Sans", -apple-system, Roboto, Helvetica, sans-serif;
-  font-size: 11px;
-  line-height: 16px;
+  font-size: 10px;
+  line-height: 12px;
   letter-spacing: 0.043px;
 }
 
@@ -117,15 +125,15 @@
 .submit-button {
   display: grid;
   place-items: center;
-  width: calc(100% - 10px);
-  height: 47px;
-  margin: 8px auto 0;
+  width: calc(100% - 8px);
+  height: 34px;
+  margin: 2px auto 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--submit-bg);
   color: #fff;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
   cursor: pointer;
 }
@@ -144,14 +152,14 @@
 }
 
 .forgot-link {
-  align-self: flex-start;
-  margin: 12px 0 0 9px;
+  align-self: center;
+  margin: 2px auto 0;
   padding: 0;
   border: 0;
   background: none;
   color: var(--login-navy);
   font-family: inherit;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 700;
   line-height: 12px;
   letter-spacing: 0.077px;

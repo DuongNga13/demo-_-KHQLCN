@@ -1,18 +1,80 @@
-import { api, API_ROUTES, cleanParams } from "@/lib/api";
-import { normalizeRole, toBackendRole } from "@/lib/roles";
+import { api, API_ROUTES, cleanParams, unwrapPage } from "@/lib/api";
+import { normalizeRole, roleLabelVi, toBackendRole } from "@/lib/roles";
 import type {
   AccountRecord,
   EffectivePermissionsResponse,
-  PageEnvelope,
   Role,
   RolePermissionMap,
 } from "@/types";
 
-function normalizeAccount(account: AccountRecord): AccountRecord {
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value !== null && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+function text(...values: unknown[]): string {
+  for (const value of values) {
+    if (typeof value === "string" && value.trim()) return value.trim();
+    if (typeof value === "number") return String(value);
+  }
+  return "";
+}
+
+/** Backend trả `status = "Hoạt động" | "Tạm khóa"`; FE dùng active/locked/inactive. */
+function normalizeStatus(value: unknown): AccountRecord["status"] {
+  const normalized = text(value).toLowerCase();
+  if (
+    normalized === "active" ||
+    normalized.includes("hoạt động") ||
+    normalized.includes("hoat dong")
+  ) {
+    return "active";
+  }
+  if (
+    normalized === "locked" ||
+    normalized.includes("tạm khóa") ||
+    normalized.includes("tam khoa")
+  ) {
+    return "locked";
+  }
+  return "inactive";
+}
+
+export function normalizeAccount(rawAccount: unknown): AccountRecord {
+  const raw = asRecord(rawAccount) ?? {};
+  const role = normalizeRole(raw.role ?? raw.roleKey ?? raw.roleName ?? raw.effectiveRole);
+  const status = normalizeStatus(raw.status);
   return {
-    ...account,
-    ...(account.roleKey ? { roleKey: normalizeRole(account.roleKey) } : {}),
+    id: text(raw.id, raw.userId, raw.username),
+    stt: text(raw.stt, raw.id, raw.userId),
+    unit: text(raw.unit, raw.department, raw.faculty),
+    code: text(raw.code, raw.identifierCode, raw.userCode),
+    fullName: text(raw.fullName, raw.name),
+    email: text(raw.email),
+    phone: text(raw.phone, raw.phoneNumber),
+    role: roleLabelVi(role),
+    roleKey: role,
+    status,
+    statusText:
+      status === "active"
+        ? "Hoạt động"
+        : status === "locked"
+          ? "Tạm khóa"
+          : "Ngừng hoạt động",
+    notes: text(raw.notes, raw.note) || undefined,
+    approvalStatus: (raw.approvalStatus as AccountRecord["approvalStatus"]) ?? undefined,
+    attachment: (raw.attachment as AccountRecord["attachment"]) ?? undefined,
   };
+}
+
+function toBackendAccountPayload(payload: Record<string, unknown>) {
+  const next = withBackendRole({ ...payload });
+  if (payload.unit !== undefined) next.department = payload.unit;
+  if (payload.code !== undefined) next.identifierCode = payload.code;
+  if (payload.phone !== undefined) next.phoneNumber = payload.phone;
+  if (payload.fullName !== undefined) next.fullName = payload.fullName;
+  return next;
 }
 
 function normalizePermissionResponse(
@@ -33,32 +95,44 @@ export const accountsApi = {
   list: async (
     params: { search?: string; filter?: string; offset?: number; limit?: number } = {},
   ) => {
-    const qs = cleanParams(params);
-    const page = await api<PageEnvelope<AccountRecord>>(
+    const qs = cleanParams({
+      ...params,
+      page: Math.floor((params.offset ?? 0) / Math.max(1, params.limit ?? 200)),
+      size: params.limit ?? 200,
+      keyword: params.search,
+    });
+    const page = await api<unknown>(
       `${API_ROUTES.users.list}${qs ? `?${qs}` : ""}`,
     );
-    return { ...page, items: page.items.map(normalizeAccount) };
+    const normalized = unwrapPage<unknown>(page);
+    return {
+      ...normalized,
+      items: normalized.items.map(normalizeAccount),
+    };
   },
   create: async (payload: Record<string, unknown>) => {
-    const res = await api<{ item: AccountRecord }>(API_ROUTES.users.list, {
+    const res = await api<{ item?: unknown } | unknown>(API_ROUTES.users.list, {
       method: "POST",
-      body: JSON.stringify(withBackendRole(payload)),
+      body: JSON.stringify(toBackendAccountPayload(payload)),
     });
-    return { ...res, item: normalizeAccount(res.item) };
+    const record = asRecord(res);
+    return { item: normalizeAccount(record?.item ?? res) };
   },
   update: async (id: string, patch: Record<string, unknown>) => {
-    const res = await api<{ item: AccountRecord }>(API_ROUTES.users.detail(id), {
+    const res = await api<{ item?: unknown } | unknown>(API_ROUTES.users.detail(id), {
       method: "PUT",
-      body: JSON.stringify(withBackendRole(patch)),
+      body: JSON.stringify(toBackendAccountPayload(patch)),
     });
-    return { ...res, item: normalizeAccount(res.item) };
+    const record = asRecord(res);
+    return { item: normalizeAccount(record?.item ?? res) };
   },
   setStatus: async (id: string, status: "active" | "locked") => {
-    const res = await api<{ item: AccountRecord }>(API_ROUTES.users.status(id), {
+    const res = await api<{ item?: unknown } | unknown>(API_ROUTES.users.status(id), {
       method: "PATCH",
       body: JSON.stringify({ status }),
     });
-    return { ...res, item: normalizeAccount(res.item) };
+    const record = asRecord(res);
+    return { item: normalizeAccount(record?.item ?? res) };
   },
   remove: (id: string) =>
     api<void>(API_ROUTES.users.detail(id), { method: "DELETE" }),
@@ -70,7 +144,7 @@ export const accountsApi = {
     normalizePermissionResponse(
       await api<EffectivePermissionsResponse>(API_ROUTES.users.permissions(id), {
         method: "PUT",
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ ...payload, role: toBackendRole(payload.role) }),
       }),
     ),
 };

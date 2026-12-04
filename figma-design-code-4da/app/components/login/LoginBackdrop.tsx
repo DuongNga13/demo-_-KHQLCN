@@ -6,7 +6,6 @@ import {
   BackArrowIcon,
   EyeIcon,
   EyeOffIcon,
-  GoogleIcon,
   RoleArrowIcon,
   StudentIcon,
   TeacherIcon,
@@ -65,33 +64,27 @@ const ROLES: {
   {
     id: "admin",
     name: "Quản trị viên",
-    desc: "Quản lý sinh viên, giảng viên, chương trình đào tạo và chuẩn đầu ra",
-    tag: "Cán bộ/ Ban giám hiệu",
+    desc: "Quản trị tài khoản, phân quyền và phê duyệt hồ sơ khoa học công nghệ toàn trường",
+    tag: "Quản trị & phê duyệt hồ sơ",
     icon: <AdminIcon />,
   },
   {
     id: "student",
     name: "Sinh viên",
-    desc: "Xem điểm, lịch học, kết quả học tập và chuẩn đầu ra của bản thân",
-    tag: "Tra cứu điểm & lịch học",
+    desc: "Tra cứu công bố khoa học, đề tài nghiên cứu sinh viên và hội thảo khoa học",
+    tag: "Tra cứu & theo dõi nghiên cứu",
     icon: <StudentIcon />,
   },
   {
     id: "teacher",
     name: "Giảng viên",
-    desc: "Nhập điểm, quản lý lớp học và đánh giá chuẩn đầu ra môn học",
-    tag: "Quản lý lớp & điểm",
+    desc: "Quản lý công bố, đề tài nghiên cứu, hướng dẫn luận văn và hồ sơ khoa học cá nhân",
+    tag: "Nghiên cứu & hướng dẫn",
     icon: <TeacherIcon />,
   },
 ];
 
-export function RoleSelectStep({
-  onSelect,
-  onGoogleLogin,
-}: {
-  onSelect: (role: Role) => void;
-  onGoogleLogin: (role: Role) => void;
-}) {
+export function RoleSelectStep({ onSelect }: { onSelect: (role: Role) => void }) {
   return (
     <section className="login-card login-card--roles">
       <h1 className="roles-title">Đăng nhập hệ thống</h1>
@@ -115,19 +108,6 @@ export function RoleSelectStep({
         ))}
       </ul>
       <p className="roles-hint">– Chọn vai trò của bạn để tiếp tục đăng nhập –</p>
-
-      <div className="login-divider login-divider-full">
-        <span>Hoặc</span>
-      </div>
-
-      <button
-        type="button"
-        className="google-login-btn google-btn-full"
-        onClick={() => onGoogleLogin("student")}
-      >
-        <GoogleIcon />
-        Đăng nhập với Google (@vju.edu.vn)
-      </button>
     </section>
   );
 }

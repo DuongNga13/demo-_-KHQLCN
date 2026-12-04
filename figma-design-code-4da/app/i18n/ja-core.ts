@@ -222,6 +222,14 @@ export const JA_CORE: CoreTranslationDictionary = {
     "registered": "登録済み",
     "declined": "辞退"
   },
+  "validation": {
+    "nonNegative": "負の値は入力できません。",
+    "dateOrder": "終了日は開始日以降の日付を指定してください。",
+    "progress": "進捗率は0〜100%の範囲で入力してください。",
+    "score": "評価点は0以上の数値を入力してください。",
+    "duplicateCode": "このコードは既に存在します。別のコードを入力してください。",
+    "invalidNumber": "有効な数値を入力してください。"
+  },
   "passwordOld": "現在のパスワード",
   "passwordNew": "新しいパスワード",
   "passwordConfirm": "新しいパスワード（確認）",

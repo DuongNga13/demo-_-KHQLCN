@@ -222,6 +222,14 @@ export const VI_CORE: CoreTranslationDictionary = {
     "registered": "Đã đăng ký",
     "declined": "Từ chối"
   },
+  "validation": {
+    "nonNegative": "Giá trị không được là số âm.",
+    "dateOrder": "Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu.",
+    "progress": "Tiến độ phải nằm trong khoảng 0–100%.",
+    "score": "Điểm phải là số không âm.",
+    "duplicateCode": "Mã này đã tồn tại. Vui lòng nhập mã khác.",
+    "invalidNumber": "Giá trị phải là một số hợp lệ."
+  },
   "passwordOld": "Mật khẩu cũ",
   "passwordNew": "Mật khẩu mới",
   "passwordConfirm": "Xác nhận mật khẩu mới",

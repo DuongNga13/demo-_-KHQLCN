@@ -1,6 +1,6 @@
 import type { PermissionModuleKey, Role } from "@/types";
 
-export type NavItemKey = "home" | PermissionModuleKey | "change-password";
+export type NavItemKey = PermissionModuleKey | "change-password";
 
 export interface SidebarNavDefinition {
   id: NavItemKey;
@@ -8,7 +8,6 @@ export interface SidebarNavDefinition {
 }
 
 export const SIDEBAR_NAV_DEFINITIONS: SidebarNavDefinition[] = [
-  { id: "home", roles: ["admin", "student", "teacher"] },
   { id: "overview", roles: ["admin", "student", "teacher"] },
   { id: "courses", roles: ["admin", "student", "teacher"] },
   { id: "publications", roles: ["admin", "teacher", "student"] },

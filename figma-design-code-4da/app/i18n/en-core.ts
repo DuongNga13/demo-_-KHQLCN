@@ -222,6 +222,14 @@ export const EN_CORE: CoreTranslationDictionary = {
     "registered": "Registered",
     "declined": "Decline"
   },
+  "validation": {
+    "nonNegative": "Value cannot be negative.",
+    "dateOrder": "End date must be on or after the start date.",
+    "progress": "Progress must be between 0 and 100%.",
+    "score": "Score must be a non-negative number.",
+    "duplicateCode": "This code already exists. Please enter a different code.",
+    "invalidNumber": "Value must be a valid number."
+  },
   "passwordOld": "Current Password",
   "passwordNew": "New Password",
   "passwordConfirm": "Confirm New Password",

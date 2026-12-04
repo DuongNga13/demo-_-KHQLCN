@@ -1,5 +1,11 @@
 import { trData } from "@/i18n/translations";
 import type { BachelorThesisRecord, MasterThesisRecord, PublicationRecord } from "@/types";
+import {
+  validateDateOrder,
+  validateNonNegative,
+  validateProgress,
+  validateUniqueCode,
+} from "./module-validation";
 import type { AcademicModuleDescriptor } from "./module-schema.types";
 
 export const PUBLICATIONS_CONFIG: AcademicModuleDescriptor<PublicationRecord> = {
@@ -27,6 +33,7 @@ export const PUBLICATIONS_CONFIG: AcademicModuleDescriptor<PublicationRecord> = 
       csvValue: (p) => trData(p.title, lang),
     },
     { key: "authorsCount", header: t.publications.colAuthorsCount, render: (p) => String(p.authorsCount).padStart(2, "0") },
+    { key: "maxScore", header: t.publications.colMaxScore, render: (p) => p.maxScore ?? 0 },
     { key: "journalType", header: t.publications.colJournalType, render: (p) => trData(p.journalType, lang), csvValue: (p) => trData(p.journalType, lang) },
     { key: "publishDate", header: t.publications.colPublishDate, render: (p) => p.publishDate },
     { key: "semesterYear", header: t.publications.colSemester, render: (p) => trData(p.semesterYear, lang), csvValue: (p) => trData(p.semesterYear, lang) },
@@ -45,6 +52,7 @@ export const PUBLICATIONS_CONFIG: AcademicModuleDescriptor<PublicationRecord> = 
   detailFields: ({ t, lang }) => [
     { label: t.crud.stt, value: (p) => p.stt },
     { label: t.publications.colAuthorsCount, value: (p) => p.authorsCount },
+    { label: t.publications.colMaxScore, value: (p) => p.maxScore ?? 0 },
     { label: t.publications.colJournalType, value: (p) => trData(p.journalType, lang) },
     { label: t.publications.colJournalName, value: (p) => p.journalName },
     { label: t.publications.colPublishDate, value: (p) => p.publishDate },
@@ -53,8 +61,9 @@ export const PUBLICATIONS_CONFIG: AcademicModuleDescriptor<PublicationRecord> = 
     { label: t.publications.colIssn, value: (p) => p.issn },
     { label: t.publications.colVolPage, value: (p) => trData(p.volumeIssuePage, lang) },
     { label: t.publications.colBudget, value: (p) => trData(p.budget, lang) },
+    { label: t.publications.colBudget, value: (p) => trData(p.fundingSupport, lang) || "—" },
     { label: t.publications.colLanguage, value: (p) => trData(p.language, lang) },
-    { label: t.publications.colTopic, value: (p) => trData(p.topic, lang) },
+    { label: t.publications.colTopic, value: (p) => trData(p.relatedProject || p.topic, lang) },
     { label: t.publications.colGroup, value: (p) => trData(p.researchGroup, lang) },
     { label: t.publications.colAuthors, value: (p) => p.authors },
   ],
@@ -78,6 +87,7 @@ export const PUBLICATIONS_CONFIG: AcademicModuleDescriptor<PublicationRecord> = 
     { name: "title", label: t.publications.colTitle, tab: "t1", required: true },
     { name: "authors", label: t.publications.colAuthors, tab: "t1", required: true },
     { name: "authorsCount", label: t.publications.colAuthorsCount, tab: "t1", type: "number", required: true },
+    { name: "maxScore", label: t.publications.colMaxScore, tab: "t1", type: "number" },
     { name: "topic", label: t.publications.colTopic, tab: "t1" },
     {
       name: "journalType",
@@ -97,6 +107,8 @@ export const PUBLICATIONS_CONFIG: AcademicModuleDescriptor<PublicationRecord> = 
     { name: "publishDate", label: t.publications.colPublishDate, tab: "t3", type: "date", required: true, placeholder: "15/09/2025" },
     { name: "semesterYear", label: t.publications.colSemester, tab: "t3" },
     { name: "budget", label: t.publications.colBudget, tab: "t3", placeholder: "25.000.000 VNĐ" },
+    { name: "fundingSupport", label: t.publications.colBudget, tab: "t3" },
+    { name: "relatedProject", label: t.publications.colTopic, tab: "t3" },
     {
       name: "evidenceCode",
       label: t.publications.colEvidence,
@@ -121,6 +133,9 @@ export const PUBLICATIONS_CONFIG: AcademicModuleDescriptor<PublicationRecord> = 
       evidenceCodeText: code === "updated" ? t.statuses.updated : t.statuses.need_supplement,
     };
   },
+  validate: (vals, { t }) =>
+    validateNonNegative(vals.authorsCount, t.validation.nonNegative) ||
+    validateNonNegative(vals.maxScore, t.validation.score),
 };
 
 export const MASTER_GUIDE_CONFIG: AcademicModuleDescriptor<MasterThesisRecord> = {
@@ -156,6 +171,9 @@ export const MASTER_GUIDE_CONFIG: AcademicModuleDescriptor<MasterThesisRecord> =
       csvValue: (m) => t.statuses[m.status],
     },
     { key: "defenseDate", header: t.masterGuide.colDefenseDate, render: (m) => trData(m.defenseDate, lang), csvValue: (m) => trData(m.defenseDate, lang) },
+    { key: "deadline", header: t.masterGuide.colDeadline, render: (m) => m.deadline || "—" },
+    { key: "progressPercent", header: t.masterGuide.colProgress, render: (m) => `${m.progressPercent ?? 0}%` },
+    { key: "score", header: t.masterGuide.colScore, render: (m) => m.score ?? "—" },
     { key: "supervisor", header: t.masterGuide.colSupervisor, render: (m) => trData(m.supervisor, lang), csvValue: (m) => trData(m.supervisor, lang) },
   ],
   detailTitle: (m, { t }) => `${m.studentName} - ${t.masterGuide.detailSuffix}`,
@@ -165,6 +183,11 @@ export const MASTER_GUIDE_CONFIG: AcademicModuleDescriptor<MasterThesisRecord> =
     { label: t.masterGuide.colCohort, value: (m) => m.classCohort },
     { label: t.masterGuide.colDegreeProgram, value: (m) => `${trData(m.degree, lang)} - ${trData(m.program, lang)}` },
     { label: t.masterGuide.colStatus, value: (m) => t.statuses[m.status], highlight: true },
+    { label: t.masterGuide.colStartDate, value: (m) => m.startDate || "—" },
+    { label: t.masterGuide.colDeadline, value: (m) => m.deadline || "—" },
+    { label: t.masterGuide.colProgress, value: (m) => `${m.progressPercent ?? 0}%` },
+    { label: t.masterGuide.colScore, value: (m) => m.score ?? "—" },
+    { label: t.masterGuide.colEvaluation, value: (m) => m.evaluationNotes || "—" },
     { label: t.masterGuide.colDefenseDate, value: (m) => trData(m.defenseDate, lang) },
     { label: t.masterGuide.colSupervisor, value: (m) => trData(m.supervisor, lang) },
     { label: t.masterGuide.colNotes, value: (m) => trData(m.notes, lang) },
@@ -200,6 +223,10 @@ export const MASTER_GUIDE_CONFIG: AcademicModuleDescriptor<MasterThesisRecord> =
       ],
     },
     { name: "startDate", label: t.masterGuide.colStartDate, tab: "t3", type: "date", placeholder: "10/02/2025" },
+    { name: "deadline", label: t.masterGuide.colDeadline, tab: "t3", type: "date", placeholder: "15/11/2025" },
+    { name: "progressPercent", label: t.masterGuide.colProgress, tab: "t3", type: "number" },
+    { name: "score", label: t.masterGuide.colScore, tab: "t3", type: "number" },
+    { name: "evaluationNotes", label: t.masterGuide.colEvaluation, tab: "t3", type: "textarea" },
     { name: "defenseDate", label: t.masterGuide.colDefenseDate, tab: "t3", type: "date", placeholder: "20/12/2025" },
     {
       name: "status",
@@ -227,6 +254,11 @@ export const MASTER_GUIDE_CONFIG: AcademicModuleDescriptor<MasterThesisRecord> =
       statusText: t.statuses[status],
     };
   },
+  validate: (vals, { t }) =>
+    validateProgress(vals.progressPercent, t.validation.progress) ||
+    validateNonNegative(vals.score, t.validation.score) ||
+    validateDateOrder(vals.startDate, vals.deadline, t.validation.dateOrder) ||
+    validateDateOrder(vals.startDate, vals.defenseDate, t.validation.dateOrder),
 };
 
 export const BACHELOR_GUIDE_CONFIG: AcademicModuleDescriptor<BachelorThesisRecord> = {
@@ -261,6 +293,9 @@ export const BACHELOR_GUIDE_CONFIG: AcademicModuleDescriptor<BachelorThesisRecor
     },
     { key: "classCohort", header: t.bachelorGuide.colCohort, render: (b) => b.classCohort },
     { key: "assignDate", header: t.bachelorGuide.colAssignDate, render: (b) => b.assignDate },
+    { key: "deadline", header: t.bachelorGuide.colDeadline, render: (b) => b.deadline || "—" },
+    { key: "progressPercent", header: t.bachelorGuide.colProgress, render: (b) => `${b.progressPercent ?? 0}%` },
+    { key: "score", header: t.bachelorGuide.colScore, render: (b) => b.score ?? "—" },
     { key: "supervisor", header: t.bachelorGuide.colSupervisor, render: (b) => trData(b.supervisor, lang), csvValue: (b) => trData(b.supervisor, lang) },
   ],
   detailTitle: (b, { t }) => `${b.studentName} - ${t.bachelorGuide.detailSuffix}`,
@@ -269,8 +304,12 @@ export const BACHELOR_GUIDE_CONFIG: AcademicModuleDescriptor<BachelorThesisRecor
     { label: t.bachelorGuide.colCapstone, value: (b) => trData(b.capstoneName, lang) },
     { label: t.bachelorGuide.colProgress, value: (b) => `${b.progressPercent}%`, highlight: true },
     { label: t.bachelorGuide.colAssignDate, value: (b) => b.assignDate },
+    { label: t.bachelorGuide.colDeadline, value: (b) => b.deadline || "—" },
     { label: t.bachelorGuide.colExpectedEnd, value: (b) => b.expectedEndDate },
+    { label: t.bachelorGuide.colScore, value: (b) => b.score ?? "—" },
+    { label: t.bachelorGuide.colEvaluation, value: (b) => b.evaluationNotes || "—" },
     { label: t.bachelorGuide.colSupervisor, value: (b) => trData(b.supervisor, lang) },
+    { label: t.bachelorGuide.colLanguage, value: (b) => trData(b.language, lang) },
     { label: t.bachelorGuide.colNotes, value: (b) => trData(b.notes, lang) },
   ],
   recordLabel: (b) => b.capstoneName,
@@ -283,7 +322,7 @@ export const BACHELOR_GUIDE_CONFIG: AcademicModuleDescriptor<BachelorThesisRecor
   ],
   showUpload: true,
   initialAddValues: { status: "doing", progressPercent: 25, language: "Tiếng Việt" },
-  addFields: ({ t }) => [
+  addFields: ({ t, lang }) => [
     { name: "studentCode", label: t.bachelorGuide.colStudentCode, tab: "t1", placeholder: "21020001" },
     { name: "studentName", label: t.bachelorGuide.colStudent, tab: "t1", required: true },
     { name: "program", label: t.bachelorGuide.colProgram, tab: "t1", required: true },
@@ -291,6 +330,17 @@ export const BACHELOR_GUIDE_CONFIG: AcademicModuleDescriptor<BachelorThesisRecor
     { name: "classCohort", label: t.bachelorGuide.colCohortOnly, tab: "t1", required: true, placeholder: "BJS / K2022" },
     { name: "capstoneName", label: t.bachelorGuide.colCapstone, tab: "t2", required: true },
     { name: "supervisor", label: t.bachelorGuide.colSupervisor, tab: "t2", required: true },
+    {
+      name: "language",
+      label: t.bachelorGuide.colLanguage,
+      tab: "t2",
+      type: "select",
+      options: [
+        { value: "Tiếng Việt", label: trData("Tiếng Việt", lang) },
+        { value: "Tiếng Anh", label: trData("Tiếng Anh", lang) },
+        { value: "Tiếng Nhật", label: trData("Tiếng Nhật", lang) },
+      ],
+    },
     { name: "progressPercent", label: t.bachelorGuide.colProgress, tab: "t2", type: "number" },
     {
       name: "status",
@@ -303,7 +353,10 @@ export const BACHELOR_GUIDE_CONFIG: AcademicModuleDescriptor<BachelorThesisRecor
       ],
     },
     { name: "assignDate", label: t.bachelorGuide.colAssignDate, tab: "t3", type: "date", placeholder: "05/09/2025" },
+    { name: "deadline", label: t.bachelorGuide.colDeadline, tab: "t3", type: "date", placeholder: "15/12/2025" },
     { name: "expectedEndDate", label: t.bachelorGuide.colExpectedEnd, tab: "t3", type: "date", placeholder: "20/01/2026" },
+    { name: "score", label: t.bachelorGuide.colScore, tab: "t3", type: "number" },
+    { name: "evaluationNotes", label: t.bachelorGuide.colEvaluation, tab: "t3", type: "textarea" },
     { name: "notes", label: t.bachelorGuide.colNotes, tab: "t3", type: "textarea" },
   ],
   editFields: (ctx) => BACHELOR_GUIDE_CONFIG.addFields(ctx),
@@ -317,4 +370,9 @@ export const BACHELOR_GUIDE_CONFIG: AcademicModuleDescriptor<BachelorThesisRecor
       statusText: status === "doing" ? t.statuses.doing : t.statuses.defended,
     };
   },
+  validate: (vals, { t }) =>
+    validateProgress(vals.progressPercent, t.validation.progress) ||
+    validateNonNegative(vals.score, t.validation.score) ||
+    validateDateOrder(vals.assignDate, vals.deadline, t.validation.dateOrder) ||
+    validateDateOrder(vals.assignDate, vals.expectedEndDate, t.validation.dateOrder),
 };

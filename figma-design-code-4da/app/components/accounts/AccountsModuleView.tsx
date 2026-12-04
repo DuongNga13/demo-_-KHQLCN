@@ -38,6 +38,14 @@ export function AccountsModuleView({
   const activeAccounts = accountsCrud.items.filter((a) => a.status === "active").length;
   const lockedAccounts = accountsCrud.items.filter((a) => a.status === "locked").length;
 
+  const isSelf = (acc: AccountRecord) =>
+    Boolean(
+      (user.id && acc.id === user.id) ||
+        (user.email && acc.email.toLowerCase() === user.email.toLowerCase()) ||
+        (user.code && acc.code.toLowerCase() === user.code.toLowerCase()),
+    );
+  const isAdmin = user.role === "admin";
+
   const accountFields = [
     { name: "unit", label: t.accounts.colUnit, tab: "t1", required: true },
     { name: "code", label: t.accounts.colCode, tab: "t1", required: true, placeholder: "GV-005" },
@@ -89,27 +97,60 @@ export function AccountsModuleView({
         ],
         predicate: (acc, f) => acc.status === f,
       }}
-      canCreate={permission.create}
-      canEdit={(acc) =>
-        permission.edit ||
-        acc.code.toLowerCase() === (user.code || "").toLowerCase() ||
-        acc.email.toLowerCase() === (user.email || "").toLowerCase()
-      }
-      canDelete={permission.delete}
+      canCreate={isAdmin && permission.create}
+      canEdit={() => isAdmin && permission.edit}
+      canDelete={(acc) => isAdmin && permission.delete && !isSelf(acc)}
       extraRowActions={
-        user.role === "admin"
-          ? (acc) => (
-              <button
-                type="button"
-                className="table-action-icon vju-text-wine"
-                title={t.permissions.managePermBtn}
-                onClick={() => onOpenPermMatrix(acc)}
-              >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                </svg>
-              </button>
-            )
+        isAdmin
+          ? (acc) => {
+              const self = isSelf(acc);
+              const nextStatus = acc.status === "active" ? "locked" : "active";
+              return (
+                <>
+                  <button
+                    type="button"
+                    className={`table-action-icon ${
+                      acc.status === "active" ? "vju-text-danger" : "vju-text-success"
+                    }`}
+                    title={
+                      self
+                        ? t.permissions.cannotLockSelf
+                        : acc.status === "active"
+                          ? t.permissions.lockBtn
+                          : t.permissions.unlockBtn
+                    }
+                    onClick={() => {
+                      if (self) {
+                        onToast(t.permissions.cannotLockSelf);
+                        return;
+                      }
+                      void accountsCrud
+                        .setStatus(acc.id || acc.stt, nextStatus)
+                        .then((res) => {
+                          setSelected(res.item);
+                          onToast(t.permissions.statusSavedSuccess);
+                        })
+                        .catch((err) => onToast(errorMessage(err)));
+                    }}
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="11" width="18" height="11" rx="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    className="table-action-icon vju-text-wine"
+                    title={t.permissions.managePermBtn}
+                    onClick={() => onOpenPermMatrix(acc)}
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    </svg>
+                  </button>
+                </>
+              );
+            }
           : undefined
       }
       selectedItem={selected}

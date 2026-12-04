@@ -182,6 +182,14 @@ export interface CoreTranslationDictionary {
     registered: string;
     declined: string;
   };
+  validation: {
+    nonNegative: string;
+    dateOrder: string;
+    progress: string;
+    score: string;
+    duplicateCode: string;
+    invalidNumber: string;
+  };
   passwordOld: string;
   passwordNew: string;
   passwordConfirm: string;

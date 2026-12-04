@@ -4,6 +4,17 @@ export interface ModuleTranslationDictionary {
     allUnits: string;
     unitIT: string;
     unitEnv: string;
+    roleAdminTitle: string;
+    roleAdminSub: string;
+    roleTeacherTitle: string;
+    roleTeacherSub: string;
+    roleStudentTitle: string;
+    roleStudentSub: string;
+    myTopics: string;
+    myPubs: string;
+    myAdvising: string;
+    studentTopics: string;
+    studentTheses: string;
     kpiTopics: string;
     kpiTopicsSub: string;
     kpiPubs: string;
@@ -32,6 +43,7 @@ export interface ModuleTranslationDictionary {
     colStatus: string;
     searchTasks: string;
     modalTitle: string;
+    noData: string;
   };
   courses: {
     searchPlaceholder: string;
@@ -209,30 +221,6 @@ export interface ModuleTranslationDictionary {
     colBachelorAdvisees: string;
     colProjectsLed: string;
     colPassport: string;
-    detailSuffix: string;
-    modalTitle: string;
-  };
-  certificate: {
-    listTitle: string;
-    searchPlaceholder: string;
-    colLecturerCode: string;
-    colUnit: string;
-    colCertNumber: string;
-    colIssueDate: string;
-    colIssuedBy: string;
-    colCertStatus: string;
-    colName: string;
-    colDob: string;
-    colBirthPlace: string;
-    colGender: string;
-    colDegree: string;
-    colMajor: string;
-    colEntryYear: string;
-    colCertTypes: string;
-    colPedagogy: string;
-    colManager: string;
-    colItBasic: string;
-    colItAdvanced: string;
     detailSuffix: string;
     modalTitle: string;
   };

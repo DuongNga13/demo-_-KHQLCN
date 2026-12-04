@@ -37,7 +37,7 @@ export function DashboardPage({
   const { user: sessionUser, perm, updateProfile, refreshSession } = useSession();
   const user = sessionUser || initialUser;
 
-  const [currentView, setCurrentView] = useState<NavItemKey>("home");
+  const [currentView, setCurrentView] = useState<NavItemKey>("overview");
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -73,7 +73,7 @@ export function DashboardPage({
       currentView !== "change-password" &&
       !sidebarItems.some((item) => item.id === currentView)
     ) {
-      setCurrentView("home");
+      setCurrentView("overview");
     }
   }, [user.role, currentView, sidebarItems]);
 
@@ -140,6 +140,16 @@ export function DashboardPage({
     setSelectedNotif(item);
   };
 
+  const handleRemoveNotification = async (item: NotificationItem) => {
+    try {
+      await notificationsHook.remove(item.id);
+      if (selectedNotif?.id === item.id) setSelectedNotif(null);
+      showToast(t.crud.deletedSuccess);
+    } catch (err) {
+      showToast(errorMessage(err));
+    }
+  };
+
   return (
     <div className="figma-portal">
       <SceneBackdrop />
@@ -166,6 +176,7 @@ export function DashboardPage({
           showToast(t.markAllRead);
         }}
         onOpenNotification={handleOpenNotification}
+        onRemoveNotification={handleRemoveNotification}
         onOpenProfile={() => setIsProfileModalOpen(true)}
         onOpenChangePassword={() => setIsChangePasswordOpen(true)}
         onRequestLogout={() => setIsLogoutConfirmOpen(true)}
@@ -182,8 +193,6 @@ export function DashboardPage({
 
         <main className="figma-screen-content">
           <div className="figma-interactive-layer">
-            {currentView === "home" && <div className="home-canvas-view" />}
-
             {currentView === "accounts" && user.role === "admin" && (
               <AccountsModuleView
                 user={user}
@@ -198,7 +207,7 @@ export function DashboardPage({
               />
             )}
 
-            {currentView !== "home" && currentView !== "accounts" && currentView !== "change-password" && (
+            {currentView !== "accounts" && currentView !== "change-password" && (
               <AcademicModuleView
                 moduleKey={currentView as AcademicModuleKey}
                 user={user}
@@ -225,6 +234,7 @@ export function DashboardPage({
         showUpload={Boolean(crudModal?.showUpload)}
         submitLabel={crudModal?.editingId ? t.save : t.submitApproval}
         lang={lang}
+        validate={crudModal?.validate}
         onClose={() => setCrudModal(null)}
         onSubmit={async (values) => {
           if (crudModal) {
@@ -275,6 +285,7 @@ export function DashboardPage({
         lang={lang}
         t={t}
         onClose={() => setSelectedNotif(null)}
+        onRemove={handleRemoveNotification}
       />
 
       <ProfileModal

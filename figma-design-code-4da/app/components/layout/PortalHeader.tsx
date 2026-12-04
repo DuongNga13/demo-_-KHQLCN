@@ -24,6 +24,7 @@ interface PortalHeaderProps {
   onChangeLang: (lang: Language) => void;
   onMarkAllRead: () => void;
   onOpenNotification: (item: NotificationItem) => void;
+  onRemoveNotification: (item: NotificationItem) => void;
   onOpenProfile: () => void;
   onOpenChangePassword: () => void;
   onRequestLogout: () => void;
@@ -41,6 +42,7 @@ export function PortalHeader({
   onChangeLang,
   onMarkAllRead,
   onOpenNotification,
+  onRemoveNotification,
   onOpenProfile,
   onOpenChangePassword,
   onRequestLogout,
@@ -160,7 +162,7 @@ export function PortalHeader({
                   <li className="notif-empty-item">{t.noNotifications}</li>
                 ) : (
                   notifications.map((item) => (
-                    <li key={item.id}>
+                    <li key={item.id} className="notif-item-row">
                       <button
                         type="button"
                         className={`notif-item-btn ${!item.read ? "notif-item-btn--unread" : ""}`}
@@ -178,6 +180,23 @@ export function PortalHeader({
                             <span>{trData(item.time, lang)}</span>
                           </div>
                         </div>
+                      </button>
+                      <button
+                        type="button"
+                        className="notif-delete-btn"
+                        title={t.crud.deleteBtn}
+                        aria-label={t.crud.deleteBtn}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onRemoveNotification(item);
+                        }}
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <polyline points="3 6 5 6 21 6" />
+                          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                          <path d="M10 11v6" />
+                          <path d="M14 11v6" />
+                        </svg>
                       </button>
                     </li>
                   ))

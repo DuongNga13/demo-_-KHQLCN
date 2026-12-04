@@ -2,17 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import type { ClipboardEvent, FormEvent, KeyboardEvent } from "react";
 import { authApi } from "@/api/auth.api";
 import { errorMessage } from "@/lib/errors";
-import type { Role } from "@/types";
-import { QUICK_FILL_HINTS } from "./login-constants";
 import { BackButton, LoginField } from "./LoginBackdrop";
 import { LockIcon, PhoneIcon, UserIcon } from "./login-icons";
 
 export function ForgotStep({
-  role,
   onBack,
   onSubmit,
 }: {
-  role: Role;
   onBack: () => void;
   onSubmit: (data: { account: string; phone: string; demoOtp: string }) => void;
 }) {
@@ -37,7 +33,7 @@ export function ForgotStep({
     setIsLoading(true);
     try {
       const res = await authApi.requestOtp({ account: account.trim(), phone: phone.trim() });
-      onSubmit({ account: account.trim(), phone: phone.trim(), demoOtp: res.otpPreview || "123456" });
+      onSubmit({ account: account.trim(), phone: phone.trim(), demoOtp: res.otpPreview || "" });
     } catch (err) {
       setErrors({ general: errorMessage(err) });
     } finally {
@@ -87,24 +83,6 @@ export function ForgotStep({
           {isLoading ? "Đang gửi mã..." : "Gửi mã OTP"}
         </button>
       </form>
-
-      <div className="demo-credentials-card">
-        <div className="demo-credentials-header">
-          <span>Gợi ý thử nghiệm:</span>
-          <button
-            type="button"
-            className="demo-fill-btn"
-            onClick={() => {
-              setAccount(QUICK_FILL_HINTS[role].username);
-              setPhone("0912345678");
-              setErrors({});
-            }}
-          >
-            Điền nhanh
-          </button>
-        </div>
-        <div>Nhập tài khoản đã đăng ký để nhận mã OTP thử nghiệm.</div>
-      </div>
     </section>
   );
 }
@@ -112,7 +90,7 @@ export function ForgotStep({
 export function OtpStep({
   account,
   phone,
-  demoOtp = "123456",
+  demoOtp = "",
   onBack,
   onSubmit,
 }: {
@@ -254,19 +232,21 @@ export function OtpStep({
         </div>
       </form>
 
-      <div className="otp-demo-badge">
-        <span>Mã OTP thử nghiệm: <strong>{demoOtp}</strong></span>
-        <button
-          type="button"
-          className="otp-quick-fill-btn"
-          onClick={() => {
-            setOtp((demoOtp || "123456").split(""));
-            setError("");
-          }}
-        >
-          Điền mã
-        </button>
-      </div>
+      {demoOtp && (
+        <div className="otp-demo-badge">
+          <span>Mã OTP thử nghiệm: <strong>{demoOtp}</strong></span>
+          <button
+            type="button"
+            className="otp-quick-fill-btn"
+            onClick={() => {
+              setOtp(demoOtp.split(""));
+              setError("");
+            }}
+          >
+            Điền mã
+          </button>
+        </div>
+      )}
     </section>
   );
 }

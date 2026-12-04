@@ -3,7 +3,6 @@ import type { FormEvent } from "react";
 import { authApi } from "@/api/auth.api";
 import { errorMessage } from "@/lib/errors";
 import type { Role, User } from "@/types";
-import { QUICK_FILL_HINTS } from "./login-constants";
 import { BackButton, LoginField } from "./LoginBackdrop";
 import { GoogleIcon, LockIcon, UserIcon } from "./login-icons";
 
@@ -67,8 +66,6 @@ export function CredentialsStep({
     }
   };
 
-  const hint = QUICK_FILL_HINTS[role];
-
   return (
     <section className="login-card login-card--form">
       <BackButton label="Chọn vai trò khác" onClick={onBack} />
@@ -85,7 +82,11 @@ export function CredentialsStep({
           "Đăng nhập Quản trị viên"
         )}
       </h1>
-      <p className="form-subtitle">Nhập tên đăng nhập và truy cập hệ thống quản lý</p>
+      <p className="form-subtitle">
+        {role === "student"
+          ? "Nhập tên đăng nhập hoặc email @st.vju.ac.vn"
+          : "Nhập tên đăng nhập hoặc email @vju.edu.vn"}
+      </p>
 
       {noticeMessage && <div className="form-alert form-alert--success">{noticeMessage}</div>}
       {errors.general && <div className="form-alert form-alert--error">{errors.general}</div>}
@@ -164,26 +165,6 @@ export function CredentialsStep({
           Quên mật khẩu?
         </button>
       </form>
-
-      <div className="demo-credentials-card">
-        <div className="demo-credentials-header">
-          <span>Tài khoản mẫu gợi ý:</span>
-          <button
-            type="button"
-            className="demo-fill-btn"
-            onClick={() => {
-              setUsername(hint.username);
-              setPassword(hint.password);
-              setErrors({});
-            }}
-          >
-            Điền nhanh
-          </button>
-        </div>
-        <div>
-          Tài khoản: <strong>{hint.username}</strong> | Mật khẩu: <strong>{hint.password}</strong>
-        </div>
-      </div>
     </section>
   );
 }

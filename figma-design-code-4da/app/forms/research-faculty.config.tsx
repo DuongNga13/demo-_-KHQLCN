@@ -207,6 +207,7 @@ export const PHD_CONFIG: AcademicModuleDescriptor<PhdCandidateRecord> = {
     { value: "all", label: `${t.phd.colStatus}: ${t.crud.all}` },
     { value: "doing", label: t.statuses.researching },
     { value: "pending_defense", label: t.statuses.pending_defense },
+    { value: "defended", label: t.statuses.defended },
   ],
   filterPredicate: (p, f) => p.status === f,
   showApproval: true,
@@ -219,11 +220,11 @@ export const PHD_CONFIG: AcademicModuleDescriptor<PhdCandidateRecord> = {
       key: "status",
       header: t.phd.colStatus,
       render: (p) => (
-        <span className={`badge-tag-status ${p.status === "doing" ? "badge-tag-status--warning" : "badge-tag-status--danger"}`}>
-          {p.status === "doing" ? t.statuses.researching : t.statuses.pending_defense}
+        <span className={`badge-tag-status ${p.status === "defended" ? "badge-tag-status--success" : p.status === "doing" ? "badge-tag-status--warning" : "badge-tag-status--danger"}`}>
+          {p.status === "doing" ? t.statuses.researching : p.status === "pending_defense" ? t.statuses.pending_defense : t.statuses.defended}
         </span>
       ),
-      csvValue: (p) => (p.status === "doing" ? t.statuses.researching : t.statuses.pending_defense),
+      csvValue: (p) => (p.status === "doing" ? t.statuses.researching : p.status === "pending_defense" ? t.statuses.pending_defense : t.statuses.defended),
     },
     { key: "unit", header: t.phd.colUnit, render: (p) => trData(p.unit, lang), csvValue: (p) => trData(p.unit, lang) },
     { key: "supervisor", header: t.phd.colSupervisor, render: (p) => trData(p.supervisor, lang), csvValue: (p) => trData(p.supervisor, lang) },
@@ -234,6 +235,7 @@ export const PHD_CONFIG: AcademicModuleDescriptor<PhdCandidateRecord> = {
     { label: t.phd.colThesis, value: (p) => trData(p.thesis, lang) },
     { label: t.phd.colCohort, value: (p) => p.cohort },
     { label: t.phd.colInstitution, value: (p) => trData(p.institution, lang) },
+    { label: t.phd.colStatus, value: (p) => (p.status === "doing" ? t.statuses.researching : p.status === "pending_defense" ? t.statuses.pending_defense : t.statuses.defended), highlight: true },
     { label: t.phd.colSupervisor, value: (p) => trData(p.supervisor, lang) },
     { label: t.phd.colNotes, value: (p) => trData(p.notes, lang) },
   ],
@@ -262,6 +264,7 @@ export const PHD_CONFIG: AcademicModuleDescriptor<PhdCandidateRecord> = {
       options: [
         { value: "doing", label: t.statuses.researching },
         { value: "pending_defense", label: t.statuses.pending_defense },
+        { value: "defended", label: t.statuses.defended },
       ],
     },
     { name: "notes", label: t.phd.colNotes, tab: "t3", type: "textarea" },
@@ -273,7 +276,12 @@ export const PHD_CONFIG: AcademicModuleDescriptor<PhdCandidateRecord> = {
       ...vals,
       degree: "Tiến sĩ",
       status,
-      statusText: status === "doing" ? t.statuses.researching : t.statuses.pending_defense,
+      statusText:
+        status === "doing"
+          ? t.statuses.researching
+          : status === "pending_defense"
+            ? t.statuses.pending_defense
+            : t.statuses.defended,
     };
   },
 };

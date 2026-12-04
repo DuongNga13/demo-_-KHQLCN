@@ -17,9 +17,3 @@ export const LOGIN_SCENE = {
 };
 
 export const LOGIN_LOGO = `${VJU_IMG_ASSETS}/c77277e559dc06d5c7bceac4eedfd00fd03dcf64?width=60`;
-
-export const QUICK_FILL_HINTS: Record<Role, { username: string; password: string }> = {
-  admin: { username: "admin", password: "password123" },
-  student: { username: "student", password: "password123" },
-  teacher: { username: "teacher", password: "password123" },
-};

@@ -1,5 +1,6 @@
 import { trData } from "@/i18n/translations";
 import type { ConferenceRecord, FacultyProfileRecord } from "@/types";
+import { validateNonNegative } from "./module-validation";
 import type { AcademicModuleDescriptor } from "./module-schema.types";
 
 export const LECTURER_INFO_CONFIG: AcademicModuleDescriptor<FacultyProfileRecord> = {
@@ -19,6 +20,9 @@ export const LECTURER_INFO_CONFIG: AcademicModuleDescriptor<FacultyProfileRecord
   columns: ({ t, lang }) => [
     { key: "stt", header: t.crud.stt, className: "table-col-stt", render: (f) => f.stt },
     { key: "fullName", header: t.lecturerInfo.colName, render: (f, sel) => <strong className={sel ? "vju-text-crimson" : undefined}>{trData(f.fullName, lang)}</strong> },
+    { key: "email", header: t.lecturerInfo.colEmail, render: (f) => f.email || "—" },
+    { key: "position", header: t.lecturerInfo.colPosition, render: (f) => trData(f.position, lang) || "—" },
+    { key: "expertise", header: t.lecturerInfo.colExpertise, render: (f) => trData(f.expertise, lang) || "—" },
     { key: "englishCert", header: t.lecturerInfo.colEnglishCert, render: (f) => trData(f.englishCert, lang) },
     { key: "itCert", header: t.lecturerInfo.colItCert, render: (f) => trData(f.itCert, lang) },
     { key: "leadBooks", header: t.lecturerInfo.colLeadBooks, render: (f) => f.leadBooks },
@@ -28,12 +32,16 @@ export const LECTURER_INFO_CONFIG: AcademicModuleDescriptor<FacultyProfileRecord
   detailFields: ({ t, lang }) => [
     { label: t.lecturerInfo.colName, value: (f) => trData(f.fullName, lang) },
     { label: t.lecturerInfo.colTitle, value: (f) => trData(f.title, lang) },
+    { label: t.lecturerInfo.colEmail, value: (f) => f.email || "—" },
+    { label: t.lecturerInfo.colPosition, value: (f) => trData(f.position, lang) || "—" },
+    { label: t.lecturerInfo.colExpertise, value: (f) => trData(f.expertise, lang) || "—" },
     { label: t.lecturerInfo.colPhdAdvisees, value: (f) => f.phdAdvisees },
     { label: t.lecturerInfo.colBachelorAdvisees, value: (f) => f.bachelorAdvisees },
     { label: t.lecturerInfo.colProjectsLed, value: (f) => f.projectsLed },
     { label: t.lecturerInfo.colPassport, value: (f) => trData(f.passport, lang) },
   ],
   recordLabel: (f) => f.fullName,
+  recordId: (f) => f.userId || f.lecturerCode || f.id || f.stt,
   modalTitleAdd: ({ t }) => `${t.crud.addTitlePrefix} ${t.lecturerInfo.modalTitle}`,
   modalTitleEdit: ({ t }) => `${t.crud.editTitlePrefix} ${t.lecturerInfo.modalTitle}`,
   modalTabs: ({ t }) => [
@@ -45,6 +53,10 @@ export const LECTURER_INFO_CONFIG: AcademicModuleDescriptor<FacultyProfileRecord
   addFields: ({ t }) => [
     { name: "fullName", label: t.lecturerInfo.colName, tab: "t1", required: true },
     { name: "title", label: t.lecturerInfo.colTitle, tab: "t1", required: true },
+    { name: "unit", label: t.lecturerInfo.colUnit, tab: "t1" },
+    { name: "email", label: t.lecturerInfo.colEmail, tab: "t1" },
+    { name: "position", label: t.lecturerInfo.colPosition, tab: "t1" },
+    { name: "expertise", label: t.lecturerInfo.colExpertise, tab: "t1" },
     { name: "englishCert", label: t.lecturerInfo.colEnglishCert, tab: "t2" },
     { name: "itCert", label: t.lecturerInfo.colItCert, tab: "t2" },
     { name: "leadBooks", label: t.lecturerInfo.colLeadBooks, tab: "t2", type: "number" },
@@ -56,6 +68,12 @@ export const LECTURER_INFO_CONFIG: AcademicModuleDescriptor<FacultyProfileRecord
   ],
   editFields: (ctx) => LECTURER_INFO_CONFIG.addFields(ctx),
   normalizePayload: (vals) => vals,
+  validate: (vals, { t }) =>
+    validateNonNegative(vals.leadBooks, t.validation.nonNegative) ||
+    validateNonNegative(vals.coBooks, t.validation.nonNegative) ||
+    validateNonNegative(vals.phdAdvisees, t.validation.nonNegative) ||
+    validateNonNegative(vals.bachelorAdvisees, t.validation.nonNegative) ||
+    validateNonNegative(vals.projectsLed, t.validation.nonNegative),
 };
 
 export const CONFERENCE_CONFIG: AcademicModuleDescriptor<ConferenceRecord> = {
@@ -96,6 +114,27 @@ export const CONFERENCE_CONFIG: AcademicModuleDescriptor<ConferenceRecord> = {
       ),
       csvValue: (conf) => t.statuses[conf.status],
     },
+    {
+      key: "registrationStatus",
+      header: t.conference.colRegistration,
+      render: (conf) => {
+        const registration = conf.registrationStatus ?? "open";
+        return (
+          <span
+            className={`badge-tag-status ${
+              registration === "registered"
+                ? "badge-tag-status--success"
+                : registration === "declined"
+                  ? "badge-tag-status--danger"
+                  : "badge-tag-status--info"
+            }`}
+          >
+            {t.statuses[registration]}
+          </span>
+        );
+      },
+      csvValue: (conf) => t.statuses[conf.registrationStatus ?? "open"],
+    },
   ],
   detailTitle: (conf, { lang }) => trData(conf.conference, lang),
   detailFields: ({ t, lang }) => [
@@ -106,6 +145,7 @@ export const CONFERENCE_CONFIG: AcademicModuleDescriptor<ConferenceRecord> = {
     { label: t.conference.colLocation, value: (conf) => trData(conf.location, lang) },
     { label: t.conference.colField, value: (conf) => trData(conf.field, lang) },
     { label: t.conference.colStatus, value: (conf) => t.statuses[conf.status], highlight: true },
+    { label: t.conference.colRegistration, value: (conf) => t.statuses[conf.registrationStatus ?? "open"] },
   ],
   recordLabel: (conf) => conf.conference,
   modalTitleAdd: ({ t }) => `${t.crud.addTitlePrefix} ${t.conference.modalTitle}`,

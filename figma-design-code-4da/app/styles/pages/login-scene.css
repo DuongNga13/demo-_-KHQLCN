@@ -8,10 +8,12 @@
 
   position: fixed;
   inset: 0;
+  z-index: 0;
   width: 100vw;
   height: 100vh;
   overflow: hidden;
   background: #fff;
+  color: #0f172a;
   font-family: "Inter Variable", Inter, -apple-system, Roboto, Helvetica, sans-serif;
 }
 
@@ -264,6 +266,7 @@
   position: absolute;
   top: 16px;
   right: 29px;
+  display: block;
   width: 81px;
   height: 12px;
   border-radius: 6px;
@@ -274,6 +277,9 @@
   line-height: 12px;
   letter-spacing: 0.045px;
   text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .role-arrow {

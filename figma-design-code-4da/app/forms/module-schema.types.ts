@@ -11,6 +11,8 @@ export interface CrudModalConfig {
   editingId: string | null;
   initialValues: Record<string, unknown> | null;
   showUpload?: boolean;
+  /** Trả về thông báo lỗi tiếng Việt trước khi gửi API; null nếu hợp lệ. */
+  validate?: (values: Record<string, unknown>) => string | null;
   onSave: (values: Record<string, unknown>, editingId: string | null) => Promise<void>;
 }
 
@@ -35,6 +37,8 @@ export interface AcademicModuleDescriptor<T extends { id?: string; stt: string }
   showApproval?: boolean;
   canEditRow?: (item: T, user: User) => boolean;
   recordLabel: (item: T) => string;
+  /** Khoá dùng cho endpoint item (courses dùng courseCode, lecturer-info dùng userId). */
+  recordId?: (item: T) => string | undefined;
   modalTitleAdd: (ctx: ModuleViewContext) => string;
   modalTitleEdit: (ctx: ModuleViewContext) => string;
   modalTabs: (ctx: ModuleViewContext) => ModalTabDef[];

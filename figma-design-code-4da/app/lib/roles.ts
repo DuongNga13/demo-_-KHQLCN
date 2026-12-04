@@ -3,7 +3,7 @@ import type { Role } from "@/types";
 /** Backend SRS dùng nhãn TitleCase, FE dùng khoá thường. Chuẩn hoá 2 chiều tại biên API. */
 export type BackendRole = "Admin" | "Lecturer" | "Student";
 
-export function normalizeRole(value: unknown): Role {
+export function normalizeRole(value: unknown, fallbackRole: Role = "student"): Role {
   const normalized = String(value ?? "")
     .trim()
     .toLowerCase();
@@ -26,7 +26,15 @@ export function normalizeRole(value: unknown): Role {
     return "teacher";
   }
 
-  return "student";
+  if (
+    normalized === "student" ||
+    normalized.includes("sinh viên") ||
+    normalized.includes("sinh viện")
+  ) {
+    return "student";
+  }
+
+  return fallbackRole;
 }
 
 export function toBackendRole(value: unknown): BackendRole {

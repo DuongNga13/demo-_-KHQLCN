@@ -95,6 +95,12 @@ export function useAccountsModule(enabled = true) {
     onSuccess: invalidate,
   });
 
+  const setStatusMutation = useMutation({
+    mutationFn: ({ id, status }: { id: string; status: "active" | "locked" }) =>
+      accountsApi.setStatus(id, status),
+    onSuccess: invalidate,
+  });
+
   const savePermissionsMutation = useMutation({
     mutationFn: ({
       id,
@@ -118,6 +124,8 @@ export function useAccountsModule(enabled = true) {
     updateItem: (id: string, patch: Record<string, unknown>) =>
       updateMutation.mutateAsync({ id, patch }),
     deleteItem: (id: string) => deleteMutation.mutateAsync(id),
+    setStatus: (id: string, status: "active" | "locked") =>
+      setStatusMutation.mutateAsync({ id, status }),
     savePermissions: (id: string, role: Role, modules: RolePermissionMap) =>
       savePermissionsMutation.mutateAsync({ id, role, modules }),
   };

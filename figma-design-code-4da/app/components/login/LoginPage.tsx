@@ -1,10 +1,8 @@
 import { useState } from "react";
-import "@/styles/pages/login.css";
-import { authApi } from "@/api/auth.api";
 import { DashboardPage } from "@/components/dashboard/DashboardPage";
 import { useSession } from "@/hooks/useSession";
-import { errorMessage } from "@/lib/errors";
 import type { Role, User } from "@/types";
+import "../../styles/pages/login.css";
 import { CredentialsStep } from "./CredentialsStep";
 import { LoginBackdrop, LoginBrand, RoleSelectStep } from "./LoginBackdrop";
 import type { LoginStep } from "./login-constants";
@@ -20,22 +18,12 @@ export function LoginPage() {
     phone: string;
     demoOtp: string;
     resetToken?: string;
-  }>({ account: "", phone: "", demoOtp: "123456" });
+  }>({ account: "", phone: "", demoOtp: "" });
 
   const handleLoginSuccess = async (nextUser: User) => {
     setRole(nextUser.role);
     setNoticeMessage(null);
     await setSessionUser(nextUser);
-  };
-
-  const handleGoogleQuickLogin = async (selectedRole: Role) => {
-    setRole(selectedRole);
-    try {
-      const res = await authApi.loginWithGoogle(selectedRole);
-      await handleLoginSuccess(res.user);
-    } catch (err) {
-      setNoticeMessage(errorMessage(err));
-    }
   };
 
   const handleLogout = async () => {
@@ -60,7 +48,6 @@ export function LoginPage() {
               setStep(next);
               setNoticeMessage(null);
             }}
-            onGoogleLogin={handleGoogleQuickLogin}
           />
         )}
 
@@ -82,7 +69,6 @@ export function LoginPage() {
 
         {step === "forgot" && (
           <ForgotStep
-            role={role}
             onBack={() => setStep(role)}
             onSubmit={(data) => {
               setRecoveryData(data);

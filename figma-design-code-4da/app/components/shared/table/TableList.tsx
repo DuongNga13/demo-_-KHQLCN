@@ -100,7 +100,7 @@ export function TableList<T extends { stt: string }>({
   t,
 }: TableListProps<T>) {
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(6);
+  const [pageSize, setPageSize] = useState(10);
   const [previewAttachment, setPreviewAttachment] = useState<AttachmentMeta | null>(null);
   const tableWrapRef = useRef<HTMLDivElement>(null);
   const detailCardRef = useRef<HTMLDivElement>(null);

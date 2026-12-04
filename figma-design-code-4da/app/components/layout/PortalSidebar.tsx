@@ -4,7 +4,6 @@ import {
   BachelorGuideNavIcon,
   ConferenceNavIcon,
   CoursesNavIcon,
-  HomeNavIcon,
   LecturerInfoNavIcon,
   LecturerTopicNavIcon,
   MasterGuideNavIcon,
@@ -19,7 +18,6 @@ import type { Role } from "@/types";
 
 export function getSidebarItems(role: Role, t: TranslationDictionary) {
   const metaMap: Record<string, { label: string; icon: ReactNode }> = {
-    home: { label: t.nav.home, icon: <HomeNavIcon /> },
     overview: { label: t.nav.overview, icon: <OverviewNavIcon /> },
     courses: { label: t.nav.courses, icon: <CoursesNavIcon /> },
     publications: { label: t.nav.publications, icon: <PublicationsNavIcon /> },

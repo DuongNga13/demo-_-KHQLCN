@@ -1,5 +1,6 @@
-import { api, API_ROUTES, cleanParams } from "@/lib/api";
+import { api, API_ROUTES, cleanParams, unwrapPage } from "@/lib/api";
 import type { PageEnvelope, PermissionModuleKey } from "@/types";
+import { normalizeModuleRecord, toModulePayload } from "./module-adapters";
 
 export type AcademicModuleKey = Exclude<PermissionModuleKey, "accounts">;
 
@@ -18,7 +19,8 @@ interface ResourceSpec {
 
 /**
  * Ánh xạ moduleKey của FE sang endpoint REST thật trong SRS V3.0.
- * Các module chưa có endpoint riêng (vd. `phd`) giữ đường dẫn `/modules/:moduleKey`.
+ * Module `phd` dùng `/candidates`; các module chưa có endpoint riêng
+ * giữ đường dẫn `/modules/:moduleKey`.
  */
 const RESOURCE_SPECS: Partial<Record<AcademicModuleKey, ResourceSpec>> = {
   overview: {
@@ -70,85 +72,169 @@ const RESOURCE_SPECS: Partial<Record<AcademicModuleKey, ResourceSpec>> = {
     updateMethod: "PUT",
     typeParam: { key: "guidanceType", value: "Hướng dẫn Đại học" },
   },
+  phd: {
+    collection: API_ROUTES.resources.candidates,
+    item: API_ROUTES.resources.candidate,
+    updateMethod: "PUT",
+  },
 };
 
 function specFor(moduleKey: AcademicModuleKey): ResourceSpec | undefined {
   return RESOURCE_SPECS[moduleKey];
 }
 
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value !== null && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+function listParams(params: {
+  search?: string;
+  filter?: string;
+  offset?: number;
+  limit?: number;
+}): Record<string, string | number | boolean | undefined> {
+  const offset = params.offset ?? 0;
+  const limit = params.limit ?? 200;
+  return {
+    ...params,
+    // Spring Page dùng page/size; local API dùng offset/limit.
+    page: Math.floor(offset / Math.max(1, limit)),
+    size: limit,
+    // Một số DTO lọc dùng keyword thay vì search.
+    keyword: params.search,
+    status: params.filter && params.filter !== "all" ? params.filter : undefined,
+  };
+}
+
 function withTypeQuery(
   spec: ResourceSpec,
-  params: { search?: string; filter?: string; offset?: number; limit?: number },
+  params: {
+    search?: string;
+    filter?: string;
+    offset?: number;
+    limit?: number;
+  },
 ): string {
   const qs = cleanParams({
-    ...params,
+    ...listParams(params),
     ...(spec.typeParam ? { [spec.typeParam.key]: spec.typeParam.value } : {}),
   });
   return qs ? `${spec.collection}?${qs}` : spec.collection;
 }
 
+function extractItem(
+  moduleKey: AcademicModuleKey,
+  response: unknown,
+  fallback: Record<string, unknown>,
+): Record<string, unknown> {
+  const record = asRecord(response);
+  const item = record?.item ?? record?.data ?? response;
+  const resolved = asRecord(item) ?? fallback;
+  return normalizeModuleRecord(moduleKey, resolved, 0);
+}
+
 export const modulesApi = {
-  list: <T>(
+  list: async <T>(
     moduleKey: AcademicModuleKey,
     params: { search?: string; filter?: string; offset?: number; limit?: number } = {},
-  ) => {
+  ): Promise<PageEnvelope<T>> => {
     const spec = specFor(moduleKey);
-    if (spec) {
-      return api<PageEnvelope<T>>(withTypeQuery(spec, params));
-    }
-    const qs = cleanParams(params);
-    const path = `${API_ROUTES.modules.collection(moduleKey)}${qs ? `?${qs}` : ""}`;
-    return api<PageEnvelope<T>>(path);
+    const path = spec
+      ? withTypeQuery(spec, params)
+      : (() => {
+          const qs = cleanParams(listParams(params));
+          return `${API_ROUTES.modules.collection(moduleKey)}${qs ? `?${qs}` : ""}`;
+        })();
+
+    const rawPage = await api<unknown>(path);
+    const page = unwrapPage<unknown>(rawPage);
+    return {
+      ...page,
+      items: page.items.map(
+        (item, index) => normalizeModuleRecord(moduleKey, item, index) as T,
+      ),
+    };
   },
-  create: <T>(moduleKey: AcademicModuleKey, payload: Record<string, unknown>) => {
+
+  create: async <T>(
+    moduleKey: AcademicModuleKey,
+    payload: Record<string, unknown>,
+  ): Promise<{ item: T }> => {
     const spec = specFor(moduleKey);
-    if (spec) {
-      const body = spec.typeParam
-        ? { ...payload, [spec.typeParam.key]: spec.typeParam.value }
-        : payload;
-      return api<{ item: T }>(spec.collection, {
+    const body = toModulePayload(moduleKey, payload);
+    if (spec?.typeParam) body[spec.typeParam.key] = spec.typeParam.value;
+
+    const raw = await api<unknown>(
+      spec ? spec.collection : API_ROUTES.modules.collection(moduleKey),
+      {
         method: "POST",
         body: JSON.stringify(body),
-      });
-    }
-    return api<{ item: T }>(API_ROUTES.modules.collection(moduleKey), {
-      method: "POST",
-      body: JSON.stringify(payload),
-    });
+      },
+    );
+    return {
+      item: extractItem(moduleKey, raw, { ...body, id: body.id }) as T,
+    };
   },
-  update: <T>(
+
+  update: async <T>(
     moduleKey: AcademicModuleKey,
     id: string,
     patch: Record<string, unknown>,
-  ) => {
+  ): Promise<{ item: T }> => {
     const spec = specFor(moduleKey);
-    if (spec) {
-      return api<{ item: T }>(spec.item(id), {
-        method: spec.updateMethod,
-        body: JSON.stringify(patch),
-      });
+    const body = toModulePayload(moduleKey, patch);
+    if (spec?.typeParam && body[spec.typeParam.key] === undefined) {
+      body[spec.typeParam.key] = spec.typeParam.value;
     }
-    return api<{ item: T }>(API_ROUTES.modules.item(moduleKey, id), {
-      method: "PATCH",
-      body: JSON.stringify(patch),
-    });
+
+    const raw = await api<unknown>(
+      spec ? spec.item(id) : API_ROUTES.modules.item(moduleKey, id),
+      {
+        method: spec?.updateMethod ?? "PATCH",
+        body: JSON.stringify(body),
+      },
+    );
+    return {
+      item: extractItem(moduleKey, raw, { ...body, id, stt: patch.stt }) as T,
+    };
   },
+
   remove: (moduleKey: AcademicModuleKey, id: string) => {
     const spec = specFor(moduleKey);
-    if (spec) {
-      return api<void>(spec.item(id), { method: "DELETE" });
-    }
-    return api<void>(API_ROUTES.modules.item(moduleKey, id), { method: "DELETE" });
+    return spec
+      ? api<void>(spec.item(id), { method: "DELETE" })
+      : api<void>(API_ROUTES.modules.item(moduleKey, id), { method: "DELETE" });
   },
-  approve: <T>(moduleKey: AcademicModuleKey, id: string) =>
-    api<{ item: T }>(API_ROUTES.modules.approve(moduleKey, id), { method: "POST" }),
-  requestSupplement: <T>(
-    moduleKey: AcademicModuleKey,
-    id: string,
-    note: string,
-  ) =>
-    api<{ item: T }>(API_ROUTES.modules.supplement(moduleKey, id), {
+
+  submitProject: <T>(id: string, moduleKey: AcademicModuleKey = "student-research") =>
+    api<unknown>(API_ROUTES.resources.projectSubmit(id), { method: "POST" }).then(
+      (raw) => ({
+        item: extractItem(moduleKey, raw, { id }) as T,
+      }),
+    ),
+
+  approve: <T>(moduleKey: AcademicModuleKey, id: string) => {
+    // SRS dùng POST /projects/{id}/submit cho quy trình nộp đề tài.
+    if (moduleKey === "student-research" || moduleKey === "lecturer-topics") {
+      return modulesApi.submitProject<T>(id, moduleKey);
+    }
+    return api<unknown>(API_ROUTES.modules.approve(moduleKey, id), {
+      method: "POST",
+    }).then((raw) => ({ item: extractItem(moduleKey, raw, { id }) as T }));
+  },
+
+  requestSupplement: <T>(moduleKey: AcademicModuleKey, id: string, note: string) =>
+    api<unknown>(API_ROUTES.modules.supplement(moduleKey, id), {
       method: "POST",
       body: JSON.stringify({ note }),
+    }).then((raw) => ({ item: extractItem(moduleKey, raw, { id, notes: note }) as T })),
+
+  /** Cập nhật trạng thái đăng ký tham dự hội thảo (nếu Backend hỗ trợ). */
+  setConferenceRegistration: (id: string, registrationStatus: string) =>
+    api<unknown>(API_ROUTES.resources.conference(id), {
+      method: "PUT",
+      body: JSON.stringify({ registrationStatus }),
     }),
 };
