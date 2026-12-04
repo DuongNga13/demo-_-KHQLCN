@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { attachmentsApi } from "@/api/attachments.api";
 import type { Language, TranslationDictionary } from "@/i18n/translations";
 import { formatFileSize, formatUploadTime } from "@/lib/attachment";
+import { errorMessage } from "@/lib/errors";
 import type { AttachmentMeta } from "@/types";
 
 interface AttachmentPreviewModalProps {
@@ -16,7 +18,34 @@ export function AttachmentPreviewModal({
   t,
   onClose,
 }: AttachmentPreviewModalProps) {
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+
   if (!attachment) return null;
+
+  const handleDownload = async () => {
+    if (!attachment.id) return;
+    setDownloadError(null);
+    setIsDownloading(true);
+    try {
+      const blob = await attachmentsApi.downloadBlob(attachment.id);
+      const url = URL.createObjectURL(blob);
+      const popup = window.open(url, "_blank", "noopener,noreferrer");
+      if (!popup) {
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = attachment.name || "attachment";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (err) {
+      setDownloadError(errorMessage(err));
+    } finally {
+      setIsDownloading(false);
+    }
+  };
 
   return (
     <div className="attachment-preview-backdrop" onClick={onClose}>
@@ -62,16 +91,18 @@ export function AttachmentPreviewModal({
           </div>
         </div>
 
+        {downloadError && <div className="login-error-banner">{downloadError}</div>}
+
         <div className="attachment-preview-actions">
           {attachment.id && (
-            <a
+            <button
+              type="button"
               className="btn-modal-submit"
-              href={attachmentsApi.downloadUrl(attachment.id)}
-              target="_blank"
-              rel="noreferrer"
+              onClick={handleDownload}
+              disabled={isDownloading}
             >
-              {t.attachment.previewBtn}
-            </a>
+              {isDownloading ? "..." : t.attachment.previewBtn}
+            </button>
           )}
           <button type="button" className="btn-modal-cancel" onClick={onClose}>
             {t.close}
