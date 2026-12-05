@@ -4,6 +4,7 @@ import {
   conferenceStatus,
   displayDate,
   guidanceStatus,
+  normalizeKey,
   num,
   projectStatus,
   registrationStatus,
@@ -11,6 +12,17 @@ import {
   withStt,
   type JsonRecord,
 } from "./module-adapter-utils";
+
+function resolveApprovalStatus(raw: JsonRecord): string | undefined {
+  const explicit = text(raw.approvalStatus);
+  if (explicit) return explicit;
+  const statusKey = normalizeKey(raw.status ?? raw.researchStatus);
+  if (!statusKey) return undefined;
+  if (statusKey.includes("phe duyet") && !statusKey.includes("cho")) return "approved";
+  if (statusKey.includes("bo sung")) return "need_supplement";
+  if (statusKey.includes("cho phe duyet") || statusKey.includes("cho duyet")) return "pending";
+  return undefined;
+}
 
 /**
  * Chuẩn hoá record từ Backend Spring (`courseCode`, `projectTitle`, ...)
@@ -22,7 +34,12 @@ export function normalizeModuleRecord(
   index = 0,
 ): JsonRecord {
   const raw = asRecord(rawValue) ?? {};
-  const base: JsonRecord = { ...raw, stt: withStt(raw, index) };
+  const approvalStatus = resolveApprovalStatus(raw);
+  const base: JsonRecord = {
+    ...raw,
+    stt: withStt(raw, index),
+    ...(approvalStatus ? { approvalStatus } : {}),
+  };
 
   if (moduleKey === "overview") {
     const statusKey = text(raw.status) as "need_supplement" | "processing" | "on_time" | "done";

@@ -216,20 +216,25 @@ export const modulesApi = {
     ),
 
   approve: <T>(moduleKey: AcademicModuleKey, id: string) => {
-    // SRS dùng POST /projects/{id}/submit cho quy trình nộp đề tài.
-    if (moduleKey === "student-research" || moduleKey === "lecturer-topics") {
-      return modulesApi.submitProject<T>(id, moduleKey);
-    }
-    return api<unknown>(API_ROUTES.modules.approve(moduleKey, id), {
+    const spec = specFor(moduleKey);
+    const url = spec
+      ? `${spec.item(id)}/approve`
+      : API_ROUTES.modules.approve(moduleKey, id);
+    return api<unknown>(url, {
       method: "POST",
     }).then((raw) => ({ item: extractItem(moduleKey, raw, { id }) as T }));
   },
 
-  requestSupplement: <T>(moduleKey: AcademicModuleKey, id: string, note: string) =>
-    api<unknown>(API_ROUTES.modules.supplement(moduleKey, id), {
+  requestSupplement: <T>(moduleKey: AcademicModuleKey, id: string, note: string) => {
+    const spec = specFor(moduleKey);
+    const url = spec
+      ? `${spec.item(id)}/supplement`
+      : API_ROUTES.modules.supplement(moduleKey, id);
+    return api<unknown>(url, {
       method: "POST",
       body: JSON.stringify({ note }),
-    }).then((raw) => ({ item: extractItem(moduleKey, raw, { id, notes: note }) as T })),
+    }).then((raw) => ({ item: extractItem(moduleKey, raw, { id, notes: note }) as T }));
+  },
 
   /** Cập nhật trạng thái đăng ký tham dự hội thảo (nếu Backend hỗ trợ). */
   setConferenceRegistration: (id: string, registrationStatus: string) =>
