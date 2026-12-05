@@ -150,23 +150,127 @@ const DATA_I18N: Record<string, { en: string; ja: string }> = {
   "VJU-NH-2025-01: Vật liệu xanh": { en: "VJU-NH-2025-01: Green Materials", ja: "VJU-NH-2025-01: グリーン材料" },
   "35.000.000 VNĐ": { en: "35,000,000 VND", ja: "35,000,000 VND" },
   "20.000.000 VNĐ": { en: "20,000,000 VND", ja: "20,000,000 VND" },
+  "Quản trị viên Hệ thống (VJU)": { en: "System Administrator (VJU)", ja: "システム管理者 (VJU)" },
+  "Khoa Công nghệ Tiên tiến & Kỹ thuật": { en: "Faculty of Advanced Technology & Engineering", ja: "先端技術・工学部" },
+  "Khoa Kỹ thuật Môi trường": { en: "Faculty of Environmental Engineering", ja: "環境工学部" },
+  "Khoa Khoa học Máy tính": { en: "Faculty of Computer Science", ja: "計算機科学部" },
+  "Khoa Kinh tế & Quản lý": { en: "Faculty of Economics & Management", ja: "経済・経営学部" },
+  "Khoa Nhật Bản học": { en: "Faculty of Japanese Studies", ja: "日本学部" },
+  "Quản trị Kinh doanh": { en: "Business Administration", ja: "経営学" },
+  "Kinh tế Quốc tế": { en: "International Economics", ja: "国際経済学" },
+  "Khoa học và Kỹ thuật Máy tính": { en: "Computer Science & Engineering", ja: "計算機科学・工学" },
+  "Đã phê duyệt": { en: "Approved", ja: "承認済み" },
+  "Chờ phê duyệt": { en: "Pending Approval", ja: "承認待ち" },
+  "Chờ duyệt": { en: "Pending Review", ja: "審査待ち" },
+  "Đã nghiệm thu": { en: "Accepted", ja: "検収済み" },
+  "Đã nộp": { en: "Submitted", ja: "提出済み" },
+  "Đã bảo vệ": { en: "Defended", ja: "審査完了" },
+  "Đã giải quyết": { en: "Resolved", ja: "解決済み" },
+  "Hoàn thành": { en: "Completed", ja: "完了" },
+  "Đã đạt": { en: "Passed", ja: "合格" },
+  "Đạt": { en: "Passed", ja: "合格" },
+  "Chưa đạt": { en: "Not Passed", ja: "未達成" },
+  "Đang chờ duyệt": { en: "Pending Approval", ja: "承認待ち" },
+  "Ngừng hoạt động": { en: "Inactive", ja: "無効" },
+  "Chưa có đơn vị": { en: "No Unit", ja: "所属なし" },
+  "Đề tài cấp Trường": { en: "University-Level Project", ja: "大学レベル課題" },
+  "Đề tài cấp Trường/Bộ": { en: "University/Ministry Project", ja: "大学・省庁レベル課題" },
+  "Đề tài cấp cơ sở": { en: "Institutional Project", ja: "学内基礎課題" },
+  "NCKH Sinh viên": { en: "Student Research", ja: "学生研究" },
+  "Hướng dẫn Đại học": { en: "Undergraduate Supervision", ja: "学部指導" },
+  "Hướng dẫn Cao học": { en: "Master's Supervision", ja: "修士指導" },
+  "Khoa học dữ liệu và Trí tuệ nhân tạo": { en: "Data Science & Artificial Intelligence", ja: "データサイエンス・AI" },
+  "Kỹ thuật và công nghệ": { en: "Engineering & Technology", ja: "工学・技術" },
+  "Kinh tế và Quản lý": { en: "Economics & Management", ja: "経済・経営" },
+  "Khoa học xã hội": { en: "Social Sciences", ja: "社会科学" },
+  "Khoa học môi trường": { en: "Environmental Science", ja: "環境科学" },
+  "Công nghệ thông tin": { en: "Information Technology", ja: "情報技術" },
+  "Môi trường": { en: "Environment", ja: "環境" },
+  "Kỹ thuật điện tử": { en: "Electronic Engineering", ja: "電子工学" },
+  "Kinh tế bền vững": { en: "Sustainable Economics", ja: "持続可能経済" },
+  "Trí tuệ nhân tạo": { en: "Artificial Intelligence", ja: "人工知能" },
+  "Quản trị đại học": { en: "University Governance", ja: "大学ガバナンス" },
+  "Tự động hóa": { en: "Automation", ja: "自動化" },
+  "Phó giáo sư, Tiến sĩ": { en: "Assoc. Prof., PhD", ja: "准教授・博士" },
+  "Giảng viên cao cấp": { en: "Senior Lecturer", ja: "上級講師" },
+  "Giảng viên chính": { en: "Principal Lecturer", ja: "主任講師" },
+  "Trưởng bộ môn": { en: "Department Chair", ja: "学科長" },
+  "Trưởng bộ môn AI": { en: "Head of AI Department", ja: "AI学科長" },
+  "Phó trưởng khoa": { en: "Vice Dean", ja: "副学部長" },
+  "Trưởng phòng thí nghiệm": { en: "Lab Director", ja: "研究室長" },
+  "Phó bộ môn": { en: "Deputy Department Chair", ja: "副学科長" },
+  "Chủ nhiệm chương trình": { en: "Program Director", ja: "プログラム長" },
+  "Đề tài": { en: "Projects", ja: "研究課題" },
+  "Hướng dẫn": { en: "Supervision", ja: "研究指導" },
+  "Công bố": { en: "Publications", ja: "学術発表" },
+  "Quản lý đề tài": { en: "Project Management", ja: "課題管理" },
+  "Hướng dẫn sinh viên": { en: "Student Supervision", ja: "学生指導" },
+  "Thông tin giảng viên": { en: "Lecturer Profiles", ja: "教員情報" },
+  "Đề tài giảng viên": { en: "Lecturer Topics", ja: "教員課題" },
+  "Nhắc hạn nộp báo cáo đề tài": { en: "Project Progress Report Reminder", ja: "課題進捗報告提出リマインダー" },
+  "Đề tài VJU-CS-2025-01 sắp đến hạn nộp báo cáo tiến độ.": { en: "Project VJU-CS-2025-01 progress report deadline is approaching.", ja: "課題VJU-CS-2025-01の進捗報告提出期限が近づいています。" },
+  "Lịch duyệt đề cương khóa luận": { en: "Thesis Proposal Review Schedule", ja: "卒業論文要綱審査日程" },
+  "Giảng viên hướng dẫn đã cập nhật nhận xét cho đề cương của bạn.": { en: "Your advisor has updated comments on your thesis proposal.", ja: "指導教員があなたの論文要綱にコメントを更新しました。" },
+  "Hệ thống đã sẵn sàng": { en: "System Ready", ja: "システム準備完了" },
+  "Dữ liệu mẫu QLKHCN VJU đã được khởi tạo thành công.": { en: "VJU S&T Management sample data has been initialized.", ja: "VJU科学技術管理システムのサンプルデータが初期化されました。" },
+  "Yêu cầu bổ sung minh chứng công bố": { en: "Publication Evidence Supplement Required", ja: "学術発表の証明書類補足依頼" },
+  "Bài báo khoa học số 3 cần bổ sung file PDF minh chứng.": { en: "Publication #3 requires a supporting PDF evidence file.", ja: "学術論文#3にPDF証明ファイルの追加が必要です。" },
+  "Mở đăng ký hội thảo VJU-UTokyo 2026": { en: "VJU-UTokyo 2026 Symposium Registration Open", ja: "VJU-UTokyo 2026 シンポジウム登録開始" },
+  "Hạn chót nộp tóm tắt bài báo còn 20 ngày.": { en: "20 days remaining until abstract submission deadline.", ja: "要旨提出期限まで残り20日です。" },
+  "Phê duyệt đề tài NCKH Sinh viên": { en: "Student Research Project Approved", ja: "学生科学研究課題承認" },
+  "Đề tài VJU-SV-2025-12 đã được Hội đồng phê duyệt.": { en: "Project VJU-SV-2025-12 has been approved by the Council.", ja: "課題VJU-SV-2025-12が評議会により承認されました。" },
+  "Thông báo bảo vệ luận án Tiến sĩ": { en: "PhD Dissertation Defense Notice", ja: "博士論文審査通知" },
+  "NCS. Phạm Thu Hà được xếp lịch bảo vệ cấp cơ sở.": { en: "PhD Candidate Pham Thu Ha has been scheduled for department defense.", ja: "博士課程ファム・トゥ・ハさんの予備審査日程が決定しました。" },
+  "Cập nhật phân quyền tài khoản": { en: "Account Permissions Updated", ja: "アカウント権限更新" },
+  "Quản trị viên đã rà soát quyền truy cập các phân hệ.": { en: "Administrator has reviewed module access permissions.", ja: "管理者が各モジュールのアクセス権限を確認しました。" },
+  "Nhắc nhở rà soát hồ sơ giảng viên": { en: "Lecturer Profile Review Reminder", ja: "教員プロフィール確認リマインダー" },
+  "Vui lòng cập nhật thông tin lý lịch khoa học kỳ mới.": { en: "Please update your academic CV for the new semester.", ja: "新学期に向けて研究者情報を更新してください。" },
+  "Tổng hợp kết quả nghiệm thu quý I": { en: "Q1 Acceptance Summary Report", ja: "第1四半期検収結果まとめ" },
+  "Báo cáo tổng hợp các đề tài đã nghiệm thu đã sẵn sàng.": { en: "Summary report of accepted projects is ready.", ja: "検収済み課題の総括報告書が準備できました。" },
+  "Có 2 tài khoản mới đang chờ xét duyệt": { en: "2 New Accounts Pending Approval", ja: "承認待ちの新規アカウントが2件あります" },
+  "Tài khoản giảng viên GV-007 và sinh viên 23020188 đang chờ Admin phê duyệt.": { en: "Lecturer GV-007 and student 23020188 are awaiting Admin approval.", ja: "教員GV-007と学生23020188のアカウントが管理者承認待ちです。" },
+  "Đề tài VJU-EM-2025-05 cần phê duyệt": { en: "Project VJU-EM-2025-05 Needs Approval", ja: "課題VJU-EM-2025-05承認待ち" },
+  "Đề tài cấp Trường của Khoa Kinh tế & Quản lý vừa được gửi lên chờ duyệt.": { en: "University-level project from Economics & Management is awaiting approval.", ja: "経済・経営学部の大学レベル課題が承認待ちで提出されました。" },
+  "Cảnh báo công bố thiếu minh chứng": { en: "Missing Publication Evidence Alert", ja: "論文証明書類不足アラート" },
+  "Có 3 bài báo khoa học đang ở trạng thái Cần bổ sung hồ sơ minh chứng.": { en: "3 scientific publications are marked Needs Supplement for evidence.", ja: "3件の学術論文が証明書類の補足待ち状態になっています。" },
+  "Hội thảo quốc tế sắp hết hạn nộp bài": { en: "International Conference Deadline Approaching", ja: "国際会議の投稿期限間近" },
+  "Hội thảo VJU-UTokyo Joint Symposium 2026 còn 12 ngày trước hạn chót.": { en: "12 days left before VJU-UTokyo Joint Symposium 2026 deadline.", ja: "VJU-UTokyo Joint Symposium 2026の締切まで残り12日です。" },
+  "Báo cáo KPI nghiên cứu khoa học học kỳ 2": { en: "Semester 2 Research KPI Report", ja: "第2学期 研究KPIレポート" },
+  "Số liệu thống kê công bố và đề tài học kỳ 2 năm 2025–2026 đã được đồng bộ.": { en: "Semester 2 (2025–2026) publication and project KPIs have been synced.", ja: "2025–2026年度第2学期の論文・課題統計が同期されました。" },
 };
 
 const TITLE_PREFIXES: { vi: string; en: string; ja: string }[] = [
+  { vi: "PGS.TS. ", en: "Assoc. Prof. Dr. ", ja: "准教授・博士 " },
   { vi: "PGS. TS. ", en: "Assoc. Prof. Dr. ", ja: "准教授・博士 " },
+  { vi: "GS.TS. ", en: "Prof. Dr. ", ja: "教授・博士 " },
   { vi: "GS. TS. ", en: "Prof. Dr. ", ja: "教授・博士 " },
   { vi: "Phó giáo sư ", en: "Assoc. Prof. ", ja: "准教授 " },
   { vi: "Tiến sĩ ", en: "Dr. ", ja: "博士 " },
   { vi: "TS. ", en: "Dr. ", ja: "博士 " },
+  { vi: "ThS. ", en: "MSc. ", ja: "修士 " },
+  { vi: "NCS. ", en: "PhD Cand. ", ja: "博士課程 " },
 ];
 
 export function trData(value: string | undefined | null, lang: Language): string {
   if (!value) return "";
   if (lang === "vi") return value;
-  const entry = DATA_I18N[value];
+  const trimmed = value.trim();
+  const entry = DATA_I18N[trimmed];
   if (entry) return entry[lang];
 
-  let translated = value;
+  // Dynamic patterns: Học kỳ X · YY-YY, Khóa YYYY-YYYY
+  const semMatch = trimmed.match(/^Học kỳ\s*(\d+)\s*[·/]\s*(.+)$/i);
+  if (semMatch) {
+    return lang === "en"
+      ? `Semester ${semMatch[1]} · ${semMatch[2]}`
+      : `${semMatch[2]} 第${semMatch[1]}学期`;
+  }
+  const cohortMatch = trimmed.match(/^Khóa\s+(?:Cao học\s+)?(.+)$/i);
+  if (cohortMatch) {
+    return lang === "en" ? `Cohort ${cohortMatch[1]}` : `${cohortMatch[1]}期`;
+  }
+
+  let translated = trimmed;
   let changed = false;
   for (const p of TITLE_PREFIXES) {
     if (translated.includes(p.vi)) {
