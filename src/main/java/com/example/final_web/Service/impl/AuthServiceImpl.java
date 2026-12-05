@@ -107,8 +107,7 @@ public class AuthServiceImpl implements AuthService {
             throw new UnauthorizedException("Mật khẩu không chính xác. Vui lòng kiểm tra lại.");
         }
 
-        String token = "Bearer-" + UUID.randomUUID();
-        tokenStore.put(token, user.getUsername());
+        String token = tokenStore.issueToken(user.getUsername());
         return new LoginResponse(token, "Bearer", User.toDTO(user));
     }
 
@@ -127,8 +126,7 @@ public class AuthServiceImpl implements AuthService {
                     .filter(u -> "Admin".equalsIgnoreCase(u.getRole()))
                     .orElseThrow(() -> new ForbiddenException(MessageConstants.ERR_AUTH_013));
             ensureAccountCanLogin(adminUser);
-            String adminToken = "Bearer-" + UUID.randomUUID();
-            tokenStore.put(adminToken, adminUser.getUsername());
+            String adminToken = tokenStore.issueToken(adminUser.getUsername());
             return new LoginResponse(adminToken, "Bearer", User.toDTO(adminUser));
         }
 
@@ -146,8 +144,7 @@ public class AuthServiceImpl implements AuthService {
 
         ensureAccountCanLogin(user);
 
-        String token = "Bearer-" + UUID.randomUUID();
-        tokenStore.put(token, user.getUsername());
+        String token = tokenStore.issueToken(user.getUsername());
         return new LoginResponse(token, "Bearer", User.toDTO(user));
     }
 
