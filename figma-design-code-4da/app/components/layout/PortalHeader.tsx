@@ -103,6 +103,20 @@ export function PortalHeader({
       </div>
 
       <div className="vju-header-right">
+        <a
+          href="https://drive.google.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="lang-trigger-btn"
+          style={{ textDecoration: "none" }}
+          title="Google Drive"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 2L2 19h20L12 2z" />
+            <path d="M2 19l5-8.5h10L22 19" />
+          </svg>
+          <span className="lang-trigger-text">Drive</span>
+        </a>
         <div className="lang-switcher-wrap" ref={langRef}>
           <button
             type="button"

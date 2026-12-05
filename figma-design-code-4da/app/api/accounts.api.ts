@@ -32,6 +32,13 @@ function normalizeStatus(value: unknown): AccountRecord["status"] {
     return "active";
   }
   if (
+    normalized === "pending" ||
+    normalized.includes("chờ duyệt") ||
+    normalized.includes("cho duyet")
+  ) {
+    return "pending";
+  }
+  if (
     normalized === "locked" ||
     normalized.includes("tạm khóa") ||
     normalized.includes("tam khoa")
@@ -39,6 +46,22 @@ function normalizeStatus(value: unknown): AccountRecord["status"] {
     return "locked";
   }
   return "inactive";
+}
+
+export interface LecturerWorksResponse {
+  user: Record<string, unknown>;
+  profile: Record<string, unknown>;
+  summary: {
+    projectCount: number;
+    publicationCount: number;
+    guidanceCount: number;
+    candidateCount: number;
+    totalWorks: number;
+  };
+  projects: Array<{ id: number; code?: string; title?: string; type?: string; status?: string }>;
+  publications: Array<{ id: number; title?: string; type?: string; venue?: string; status?: string }>;
+  guidances: Array<{ id: number; title?: string; type?: string; studentName?: string; status?: string }>;
+  candidates: Array<{ id: number; name?: string; title?: string; cohort?: string; status?: string }>;
 }
 
 export function normalizeAccount(rawAccount: unknown, index = 0): AccountRecord {
@@ -59,9 +82,11 @@ export function normalizeAccount(rawAccount: unknown, index = 0): AccountRecord 
     statusText:
       status === "active"
         ? "Hoạt động"
-        : status === "locked"
-          ? "Tạm khóa"
-          : "Ngừng hoạt động",
+        : status === "pending"
+          ? "Chờ duyệt"
+          : status === "locked"
+            ? "Tạm khóa"
+            : "Ngừng hoạt động",
     notes: text(raw.notes, raw.note) || undefined,
     approvalStatus: (raw.approvalStatus as AccountRecord["approvalStatus"]) ?? undefined,
     attachment: (raw.attachment as AccountRecord["attachment"]) ?? undefined,
@@ -148,4 +173,20 @@ export const accountsApi = {
         body: JSON.stringify({ ...payload, role: toBackendRole(payload.role) }),
       }),
     ),
+  approve: async (id: string) => {
+    const res = await api<{ item?: unknown } | unknown>(`${API_ROUTES.users.list}/${id}/approve`, {
+      method: "PATCH",
+    });
+    const record = asRecord(res);
+    return { item: normalizeAccount(record?.item ?? res) };
+  },
+  reject: async (id: string) => {
+    const res = await api<{ item?: unknown } | unknown>(`${API_ROUTES.users.list}/${id}/reject`, {
+      method: "PATCH",
+    });
+    const record = asRecord(res);
+    return { item: normalizeAccount(record?.item ?? res) };
+  },
+  getWorks: (id: string) =>
+    api<LecturerWorksResponse>(`${API_ROUTES.users.list}/${id}/works`),
 };

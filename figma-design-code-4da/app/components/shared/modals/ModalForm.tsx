@@ -323,12 +323,23 @@ export function ModalForm<T extends Record<string, unknown>>({
                 </label>
 
                 <div className="modal-manual-name-row">
-                  <label className="modal-form-label">{t.attachment.manualNameLabel}</label>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                    <label className="modal-form-label">{t.attachment.manualNameLabel} / Google Drive</label>
+                    <a
+                      href="https://drive.google.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-preview-attachment"
+                      style={{ textDecoration: "none", fontSize: 12, padding: "4px 10px" }}
+                    >
+                      Google Drive ↗
+                    </a>
+                  </div>
                   <input
                     className="modal-form-input"
                     type="text"
                     value={manualDocName}
-                    placeholder={t.attachment.manualNamePlaceholder}
+                    placeholder="Nhập tên tài liệu hoặc dán link Google Drive (https://drive.google.com/...)"
                     onChange={(e) => handleManualDocName(e.target.value)}
                   />
                 </div>

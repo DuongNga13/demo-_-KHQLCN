@@ -184,7 +184,7 @@ export interface AccountRecord extends WorkflowFields {
   phone?: string;
   role: string;
   roleKey?: Role;
-  status: "active" | "locked" | "inactive";
+  status: "active" | "locked" | "pending" | "inactive";
   statusText: string;
   notes?: string;
 }

@@ -16,9 +16,11 @@ export function useAcademicModule<T extends { id?: string; stt: string }>(
   });
 
   const invalidate = () => {
-    qc.invalidateQueries({ queryKey: ["modules", moduleKey] });
+    qc.invalidateQueries({ queryKey: ["modules"] });
+    qc.invalidateQueries({ queryKey: ["accounts"] });
     qc.invalidateQueries({ queryKey: queryKeys.overviewStats });
     qc.invalidateQueries({ queryKey: queryKeys.notifications });
+    qc.invalidateQueries({ queryKey: ["lecturer-works"] });
   };
 
   const createMutation = useMutation({
@@ -81,8 +83,10 @@ export function useAccountsModule(enabled = true) {
 
   const invalidate = () => {
     qc.invalidateQueries({ queryKey: ["accounts"] });
+    qc.invalidateQueries({ queryKey: ["modules"] });
     qc.invalidateQueries({ queryKey: queryKeys.notifications });
     qc.invalidateQueries({ queryKey: queryKeys.myPermissions });
+    qc.invalidateQueries({ queryKey: ["lecturer-works"] });
   };
 
   const createMutation = useMutation({
@@ -120,6 +124,16 @@ export function useAccountsModule(enabled = true) {
     onSuccess: invalidate,
   });
 
+  const approveMutation = useMutation({
+    mutationFn: (id: string) => accountsApi.approve(id),
+    onSuccess: invalidate,
+  });
+
+  const rejectMutation = useMutation({
+    mutationFn: (id: string) => accountsApi.reject(id),
+    onSuccess: invalidate,
+  });
+
   const items: AccountRecord[] = query.data?.items ?? [];
 
   return {
@@ -132,6 +146,8 @@ export function useAccountsModule(enabled = true) {
     deleteItem: (id: string) => deleteMutation.mutateAsync(id),
     setStatus: (id: string, status: "active" | "locked") =>
       setStatusMutation.mutateAsync({ id, status }),
+    approveAccount: (id: string) => approveMutation.mutateAsync(id),
+    rejectAccount: (id: string) => rejectMutation.mutateAsync(id),
     savePermissions: (id: string, role: Role, modules: RolePermissionMap) =>
       savePermissionsMutation.mutateAsync({ id, role, modules }),
   };
