@@ -126,7 +126,9 @@ export function AcademicModuleView({
   const checkSubmitProject = (item: { id?: string; stt: string }) => {
     if (!isProjectModule) return false;
     const rec = item as Record<string, unknown>;
-    if (rec.status === "done" || rec.approvalStatus === "approved") return false;
+    if (rec.approvalStatus === "approved" || rec.approvalStatus === "pending") {
+      return false;
+    }
     if (user.role === "admin") return true;
     const canModify =
       (permission.create || permission.edit) &&

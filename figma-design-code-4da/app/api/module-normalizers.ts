@@ -18,9 +18,20 @@ function resolveApprovalStatus(raw: JsonRecord): string | undefined {
   if (explicit) return explicit;
   const statusKey = normalizeKey(raw.status ?? raw.researchStatus);
   if (!statusKey) return undefined;
-  if (statusKey.includes("phe duyet") && !statusKey.includes("cho")) return "approved";
+  if (
+    (statusKey.includes("phe duyet") && !statusKey.includes("cho")) ||
+    statusKey.includes("nghiem thu")
+  ) {
+    return "approved";
+  }
   if (statusKey.includes("bo sung")) return "need_supplement";
-  if (statusKey.includes("cho phe duyet") || statusKey.includes("cho duyet")) return "pending";
+  if (
+    statusKey.includes("cho phe duyet") ||
+    statusKey.includes("cho duyet") ||
+    statusKey === "da nop"
+  ) {
+    return "pending";
+  }
   return undefined;
 }
 
