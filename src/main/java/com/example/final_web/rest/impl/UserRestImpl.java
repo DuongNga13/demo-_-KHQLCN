@@ -124,4 +124,9 @@ public class UserRestImpl implements UserRest {
         UserPermissionResponseDTO response = userPermissionService.updateUserPermissions(id, request);
         return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_PERMISSION_UPDATED, response));
     }
+
+    @Override
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getLecturerWorks(Integer id) {
+        return ResponseEntity.ok(ApiResponse.ok(userService.getLecturerWorks(id)));
+    }
 }

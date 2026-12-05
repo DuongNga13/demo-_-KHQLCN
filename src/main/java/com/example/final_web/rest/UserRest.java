@@ -69,4 +69,7 @@ public interface UserRest {
     ResponseEntity<ApiResponse<UserPermissionResponseDTO>> updateUserPermissions(
             @PathVariable Integer id,
             @Valid @RequestBody UserPermissionRequestDTO request);
+
+    @GetMapping("/{id}/works")
+    ResponseEntity<ApiResponse<Map<String, Object>>> getLecturerWorks(@PathVariable Integer id);
 }

@@ -17,4 +17,5 @@ public interface UserService {
     UserResponseDTO changeStatus(Integer userId, String status);
     UserResponseDTO approveLecturer(Integer userId);
     UserResponseDTO rejectLecturer(Integer userId);
+    Map<String, Object> getLecturerWorks(Integer userId);
 }
