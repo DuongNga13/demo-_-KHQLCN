@@ -5,7 +5,7 @@ COPY pom.xml .
 COPY .mvn .mvn
 COPY mvnw .
 COPY src src
-RUN mvn clean package -DskipTests
+RUN mvn clean package -Dmaven.test.skip=true
 
 # Stage 2: Run JAR (optimized for 512MB free-tier RAM)
 FROM eclipse-temurin:21-jre-alpine
