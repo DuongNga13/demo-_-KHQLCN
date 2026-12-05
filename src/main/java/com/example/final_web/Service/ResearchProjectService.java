@@ -12,4 +12,6 @@ public interface ResearchProjectService {
     ResearchProjectResponseDTO updateProject(Integer projectId, ResearchProjectRequestDTO request);
     void deleteProject(Integer projectId);
     ResearchProjectResponseDTO submitForApproval(Integer projectId);
+    ResearchProjectResponseDTO approveProject(Integer projectId);
+    ResearchProjectResponseDTO requestSupplement(Integer projectId, String note);
 }

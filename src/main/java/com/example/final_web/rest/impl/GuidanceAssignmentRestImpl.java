@@ -11,6 +11,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Map;
+
 @RestController
 public class GuidanceAssignmentRestImpl implements GuidanceAssignmentRest {
 
@@ -50,5 +52,18 @@ public class GuidanceAssignmentRestImpl implements GuidanceAssignmentRest {
     public ResponseEntity<ApiResponse<Void>> deleteGuidance(Integer id) {
         guidanceService.deleteGuidance(id);
         return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_DELETED, null));
+    }
+
+    @Override
+    public ResponseEntity<ApiResponse<GuidanceAssignmentResponseDTO>> approveGuidance(Integer id) {
+        GuidanceAssignmentResponseDTO response = guidanceService.approveGuidance(id);
+        return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_UPDATED, response));
+    }
+
+    @Override
+    public ResponseEntity<ApiResponse<GuidanceAssignmentResponseDTO>> requestSupplement(Integer id, Map<String, Object> body) {
+        String note = body != null && body.get("note") != null ? String.valueOf(body.get("note")) : "";
+        GuidanceAssignmentResponseDTO response = guidanceService.requestSupplement(id, note);
+        return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_UPDATED, response));
     }
 }

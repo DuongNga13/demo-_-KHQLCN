@@ -9,5 +9,7 @@ public interface ScientificPublicationService {
     ScientificPublicationResponseDTO getPublicationById(Integer publicationId);
     ScientificPublicationResponseDTO createPublication(ScientificPublicationRequestDTO request);
     ScientificPublicationResponseDTO updatePublication(Integer publicationId, ScientificPublicationRequestDTO request);
+    ScientificPublicationResponseDTO approvePublication(Integer publicationId);
+    ScientificPublicationResponseDTO requestSupplement(Integer publicationId, String note);
     void deletePublication(Integer publicationId);
 }

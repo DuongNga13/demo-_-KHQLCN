@@ -77,6 +77,23 @@ public class DoctoralCandidateServiceImpl implements DoctoralCandidateService {
     }
 
     @Override
+    public DoctoralCandidateDTO approveCandidate(Integer candidateId) {
+        DoctoralCandidate candidate = findActiveCandidate(candidateId);
+        candidate.setResearchStatus("Đã phê duyệt");
+        return DoctoralCandidate.toDTO(candidateCrudDao.save(candidate));
+    }
+
+    @Override
+    public DoctoralCandidateDTO requestSupplement(Integer candidateId, String note) {
+        DoctoralCandidate candidate = findActiveCandidate(candidateId);
+        candidate.setResearchStatus("Cần bổ sung");
+        if (note != null && !note.trim().isEmpty()) {
+            candidate.setNotes(note.trim());
+        }
+        return DoctoralCandidate.toDTO(candidateCrudDao.save(candidate));
+    }
+
+    @Override
     public void deleteCandidate(Integer candidateId) {
         DoctoralCandidate candidate = findActiveCandidate(candidateId);
         candidate.setIsDeleted(Boolean.TRUE);

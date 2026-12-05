@@ -9,5 +9,7 @@ public interface GuidanceAssignmentService {
     GuidanceAssignmentResponseDTO getGuidanceById(Integer assignmentId);
     GuidanceAssignmentResponseDTO createGuidance(GuidanceAssignmentRequestDTO request);
     GuidanceAssignmentResponseDTO updateGuidance(Integer assignmentId, GuidanceAssignmentRequestDTO request);
+    GuidanceAssignmentResponseDTO approveGuidance(Integer assignmentId);
+    GuidanceAssignmentResponseDTO requestSupplement(Integer assignmentId, String note);
     void deleteGuidance(Integer assignmentId);
 }

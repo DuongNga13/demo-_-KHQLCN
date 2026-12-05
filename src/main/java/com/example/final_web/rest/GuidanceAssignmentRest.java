@@ -9,6 +9,8 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 @RequestMapping(APIConstants.GUIDANCE_API)
 public interface GuidanceAssignmentRest {
 
@@ -35,4 +37,12 @@ public interface GuidanceAssignmentRest {
 
     @DeleteMapping("/{id}")
     ResponseEntity<ApiResponse<Void>> deleteGuidance(@PathVariable Integer id);
+
+    @PostMapping("/{id}/approve")
+    ResponseEntity<ApiResponse<GuidanceAssignmentResponseDTO>> approveGuidance(@PathVariable Integer id);
+
+    @PostMapping("/{id}/supplement")
+    ResponseEntity<ApiResponse<GuidanceAssignmentResponseDTO>> requestSupplement(
+            @PathVariable Integer id,
+            @RequestBody(required = false) Map<String, Object> body);
 }

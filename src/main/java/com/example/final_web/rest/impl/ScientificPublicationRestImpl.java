@@ -11,6 +11,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Map;
+
 @RestController
 public class ScientificPublicationRestImpl implements ScientificPublicationRest {
 
@@ -50,5 +52,18 @@ public class ScientificPublicationRestImpl implements ScientificPublicationRest 
     public ResponseEntity<ApiResponse<Void>> deletePublication(Integer id) {
         publicationService.deletePublication(id);
         return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_DELETED, null));
+    }
+
+    @Override
+    public ResponseEntity<ApiResponse<ScientificPublicationResponseDTO>> approvePublication(Integer id) {
+        ScientificPublicationResponseDTO response = publicationService.approvePublication(id);
+        return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_UPDATED, response));
+    }
+
+    @Override
+    public ResponseEntity<ApiResponse<ScientificPublicationResponseDTO>> requestSupplement(Integer id, Map<String, Object> body) {
+        String note = body != null && body.get("note") != null ? String.valueOf(body.get("note")) : "";
+        ScientificPublicationResponseDTO response = publicationService.requestSupplement(id, note);
+        return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_UPDATED, response));
     }
 }

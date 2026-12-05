@@ -8,5 +8,7 @@ public interface DoctoralCandidateService {
     DoctoralCandidateDTO getCandidateById(Integer candidateId);
     DoctoralCandidateDTO createCandidate(DoctoralCandidateDTO request);
     DoctoralCandidateDTO updateCandidate(Integer candidateId, DoctoralCandidateDTO request);
+    DoctoralCandidateDTO approveCandidate(Integer candidateId);
+    DoctoralCandidateDTO requestSupplement(Integer candidateId, String note);
     void deleteCandidate(Integer candidateId);
 }

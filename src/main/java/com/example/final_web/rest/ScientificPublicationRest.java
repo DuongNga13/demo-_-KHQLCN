@@ -9,6 +9,8 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 @RequestMapping(APIConstants.PUBLICATIONS_API)
 public interface ScientificPublicationRest {
 
@@ -35,4 +37,12 @@ public interface ScientificPublicationRest {
 
     @DeleteMapping("/{id}")
     ResponseEntity<ApiResponse<Void>> deletePublication(@PathVariable Integer id);
+
+    @PostMapping("/{id}/approve")
+    ResponseEntity<ApiResponse<ScientificPublicationResponseDTO>> approvePublication(@PathVariable Integer id);
+
+    @PostMapping("/{id}/supplement")
+    ResponseEntity<ApiResponse<ScientificPublicationResponseDTO>> requestSupplement(
+            @PathVariable Integer id,
+            @RequestBody(required = false) Map<String, Object> body);
 }

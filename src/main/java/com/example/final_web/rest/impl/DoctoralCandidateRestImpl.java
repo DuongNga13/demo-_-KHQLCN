@@ -10,6 +10,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Map;
+
 @RestController
 public class DoctoralCandidateRestImpl implements DoctoralCandidateRest {
 
@@ -49,5 +51,18 @@ public class DoctoralCandidateRestImpl implements DoctoralCandidateRest {
     public ResponseEntity<ApiResponse<Void>> deleteCandidate(Integer id) {
         candidateService.deleteCandidate(id);
         return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_DELETED, null));
+    }
+
+    @Override
+    public ResponseEntity<ApiResponse<DoctoralCandidateDTO>> approveCandidate(Integer id) {
+        DoctoralCandidateDTO response = candidateService.approveCandidate(id);
+        return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_UPDATED, response));
+    }
+
+    @Override
+    public ResponseEntity<ApiResponse<DoctoralCandidateDTO>> requestSupplement(Integer id, Map<String, Object> body) {
+        String note = body != null && body.get("note") != null ? String.valueOf(body.get("note")) : "";
+        DoctoralCandidateDTO response = candidateService.requestSupplement(id, note);
+        return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_UPDATED, response));
     }
 }

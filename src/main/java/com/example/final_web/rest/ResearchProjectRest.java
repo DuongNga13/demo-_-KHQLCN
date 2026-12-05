@@ -9,6 +9,8 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 @RequestMapping(APIConstants.PROJECTS_API)
 public interface ResearchProjectRest {
 
@@ -42,4 +44,12 @@ public interface ResearchProjectRest {
 
     @PostMapping("/{id}/submit")
     ResponseEntity<ApiResponse<ResearchProjectResponseDTO>> submitForApproval(@PathVariable Integer id);
+
+    @PostMapping("/{id}/approve")
+    ResponseEntity<ApiResponse<ResearchProjectResponseDTO>> approveProject(@PathVariable Integer id);
+
+    @PostMapping("/{id}/supplement")
+    ResponseEntity<ApiResponse<ResearchProjectResponseDTO>> requestSupplement(
+            @PathVariable Integer id,
+            @RequestBody(required = false) Map<String, Object> body);
 }

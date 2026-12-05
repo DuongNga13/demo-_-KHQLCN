@@ -86,6 +86,20 @@ public class ScientificPublicationServiceImpl implements ScientificPublicationSe
     }
 
     @Override
+    public ScientificPublicationResponseDTO approvePublication(Integer publicationId) {
+        ScientificPublication pub = findActivePublication(publicationId);
+        pub.setStatus("Đã phê duyệt");
+        return ScientificPublication.toDTO(publicationCrudDao.save(pub));
+    }
+
+    @Override
+    public ScientificPublicationResponseDTO requestSupplement(Integer publicationId, String note) {
+        ScientificPublication pub = findActivePublication(publicationId);
+        pub.setStatus("Cần bổ sung");
+        return ScientificPublication.toDTO(publicationCrudDao.save(pub));
+    }
+
+    @Override
     public void deletePublication(Integer publicationId) {
         ScientificPublication pub = findActivePublication(publicationId);
         pub.setIsDeleted(Boolean.TRUE);

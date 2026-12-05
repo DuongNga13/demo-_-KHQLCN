@@ -12,6 +12,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Map;
+
 @RestController
 public class ResearchProjectRestImpl implements ResearchProjectRest {
 
@@ -71,5 +73,18 @@ public class ResearchProjectRestImpl implements ResearchProjectRest {
     public ResponseEntity<ApiResponse<ResearchProjectResponseDTO>> submitForApproval(Integer id) {
         ResearchProjectResponseDTO response = projectService.submitForApproval(id);
         return ResponseEntity.ok(ApiResponse.ok("Đề tài đã được gửi phê duyệt thành công", response));
+    }
+
+    @Override
+    public ResponseEntity<ApiResponse<ResearchProjectResponseDTO>> approveProject(Integer id) {
+        ResearchProjectResponseDTO response = projectService.approveProject(id);
+        return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_UPDATED, response));
+    }
+
+    @Override
+    public ResponseEntity<ApiResponse<ResearchProjectResponseDTO>> requestSupplement(Integer id, Map<String, Object> body) {
+        String note = body != null && body.get("note") != null ? String.valueOf(body.get("note")) : "";
+        ResearchProjectResponseDTO response = projectService.requestSupplement(id, note);
+        return ResponseEntity.ok(ApiResponse.ok(MessageConstants.MSG_UPDATED, response));
     }
 }

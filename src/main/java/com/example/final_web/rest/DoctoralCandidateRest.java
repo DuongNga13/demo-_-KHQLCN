@@ -8,6 +8,8 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 @RequestMapping(APIConstants.CANDIDATES_API)
 public interface DoctoralCandidateRest {
 
@@ -33,4 +35,12 @@ public interface DoctoralCandidateRest {
 
     @DeleteMapping("/{id}")
     ResponseEntity<ApiResponse<Void>> deleteCandidate(@PathVariable Integer id);
+
+    @PostMapping("/{id}/approve")
+    ResponseEntity<ApiResponse<DoctoralCandidateDTO>> approveCandidate(@PathVariable Integer id);
+
+    @PostMapping("/{id}/supplement")
+    ResponseEntity<ApiResponse<DoctoralCandidateDTO>> requestSupplement(
+            @PathVariable Integer id,
+            @RequestBody(required = false) Map<String, Object> body);
 }

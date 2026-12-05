@@ -145,6 +145,23 @@ public class GuidanceAssignmentServiceImpl implements GuidanceAssignmentService 
     }
 
     @Override
+    public GuidanceAssignmentResponseDTO approveGuidance(Integer assignmentId) {
+        GuidanceAssignment assignment = findActiveGuidance(assignmentId);
+        assignment.setStatus("Đã phê duyệt");
+        return GuidanceAssignment.toDTO(guidanceCrudDao.save(assignment));
+    }
+
+    @Override
+    public GuidanceAssignmentResponseDTO requestSupplement(Integer assignmentId, String note) {
+        GuidanceAssignment assignment = findActiveGuidance(assignmentId);
+        assignment.setStatus("Cần bổ sung");
+        if (note != null && !note.trim().isEmpty()) {
+            assignment.setEvaluationNotes(note.trim());
+        }
+        return GuidanceAssignment.toDTO(guidanceCrudDao.save(assignment));
+    }
+
+    @Override
     public void deleteGuidance(Integer assignmentId) {
         GuidanceAssignment assignment = findActiveGuidance(assignmentId);
         assignment.setIsDeleted(Boolean.TRUE);

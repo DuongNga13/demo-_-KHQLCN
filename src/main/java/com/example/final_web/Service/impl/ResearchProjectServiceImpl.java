@@ -110,6 +110,23 @@ public class ResearchProjectServiceImpl implements ResearchProjectService {
         return ResearchProject.toDTO(projectCrudDao.save(project));
     }
 
+    @Override
+    public ResearchProjectResponseDTO approveProject(Integer projectId) {
+        ResearchProject project = findActiveProject(projectId);
+        project.setStatus("Đã phê duyệt");
+        return ResearchProject.toDTO(projectCrudDao.save(project));
+    }
+
+    @Override
+    public ResearchProjectResponseDTO requestSupplement(Integer projectId, String note) {
+        ResearchProject project = findActiveProject(projectId);
+        project.setStatus("Cần bổ sung");
+        if (note != null && !note.trim().isEmpty()) {
+            project.setNotes(note.trim());
+        }
+        return ResearchProject.toDTO(projectCrudDao.save(project));
+    }
+
     private ResearchProject findActiveProject(Integer projectId) {
         if (projectId == null) {
             throw new ResourceNotFoundException(MessageConstants.ERR_COMMON_ID_REQUIRED);
