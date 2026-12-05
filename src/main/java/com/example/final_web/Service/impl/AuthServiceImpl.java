@@ -88,7 +88,7 @@ public class AuthServiceImpl implements AuthService {
         }
 
         if (user == null) {
-            throw new UnauthorizedException(MessageConstants.ERR_AUTH_001);
+            throw new UnauthorizedException("Tài khoản hoặc email không tồn tại trong hệ thống.");
         }
 
         validatePortalRole(request.getRole(), user.getRole());
@@ -104,7 +104,7 @@ public class AuthServiceImpl implements AuthService {
 
         // Đối chiếu mật khẩu chuẩn bằng BCrypt (không bypass khi hash bắt đầu bằng $2a$)
         if (!matchesPassword(request.getPassword(), user.getPasswordHash())) {
-            throw new UnauthorizedException(MessageConstants.ERR_AUTH_001);
+            throw new UnauthorizedException("Mật khẩu không chính xác. Vui lòng kiểm tra lại.");
         }
 
         String token = "Bearer-" + UUID.randomUUID();

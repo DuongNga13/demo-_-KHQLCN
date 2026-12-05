@@ -537,25 +537,32 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void seedNotifications(User admin, User teacher, User studentUser) {
-        if (notificationRepository.count() >= 10) return;
         String[][] specs = {
-                {"Nhắc hạn nộp báo cáo đề tài", "Đề tài VJU-CS-2025-01 sắp đến hạn nộp báo cáo tiến độ.", "Đề tài", "false"},
-                {"Lịch duyệt đề cương khóa luận", "Giảng viên hướng dẫn đã cập nhật nhận xét cho đề cương của bạn.", "Hướng dẫn", "false"},
-                {"Hệ thống đã sẵn sàng", "Dữ liệu mẫu QLKHCN VJU đã được khởi tạo thành công.", "Hệ thống", "true"},
-                {"Yêu cầu bổ sung minh chứng công bố", "Bài báo khoa học số 3 cần bổ sung file PDF minh chứng.", "Công bố", "false"},
-                {"Mở đăng ký hội thảo VJU-UTokyo 2026", "Hạn chót nộp tóm tắt bài báo còn 20 ngày.", "Hội thảo", "false"},
-                {"Phê duyệt đề tài NCKH Sinh viên", "Đề tài VJU-SV-2025-12 đã được Hội đồng phê duyệt.", "Đề tài", "true"},
-                {"Thông báo bảo vệ luận án Tiến sĩ", "NCS. Phạm Thu Hà được xếp lịch bảo vệ cấp cơ sở.", "Nghiên cứu sinh", "false"},
-                {"Cập nhật phân quyền tài khoản", "Quản trị viên đã rà soát quyền truy cập các phân hệ.", "Hệ thống", "true"},
-                {"Nhắc nhở rà soát hồ sơ giảng viên", "Vui lòng cập nhật thông tin lý lịch khoa học kỳ mới.", "Giảng viên", "false"},
-                {"Tổng hợp kết quả nghiệm thu quý I", "Báo cáo tổng hợp các đề tài đã nghiệm thu đã sẵn sàng.", "Báo cáo", "true"}
+                {"Nhắc hạn nộp báo cáo đề tài", "Đề tài VJU-CS-2025-01 sắp đến hạn nộp báo cáo tiến độ.", "Đề tài", "false", "teacher"},
+                {"Lịch duyệt đề cương khóa luận", "Giảng viên hướng dẫn đã cập nhật nhận xét cho đề cương của bạn.", "Hướng dẫn", "false", "student"},
+                {"Hệ thống đã sẵn sàng", "Dữ liệu mẫu QLKHCN VJU đã được khởi tạo thành công.", "Hệ thống", "true", "admin"},
+                {"Yêu cầu bổ sung minh chứng công bố", "Bài báo khoa học số 3 cần bổ sung file PDF minh chứng.", "Công bố", "false", "teacher"},
+                {"Mở đăng ký hội thảo VJU-UTokyo 2026", "Hạn chót nộp tóm tắt bài báo còn 20 ngày.", "Hội thảo", "false", "student"},
+                {"Phê duyệt đề tài NCKH Sinh viên", "Đề tài VJU-SV-2025-12 đã được Hội đồng phê duyệt.", "Đề tài", "true", "admin"},
+                {"Thông báo bảo vệ luận án Tiến sĩ", "NCS. Phạm Thu Hà được xếp lịch bảo vệ cấp cơ sở.", "Nghiên cứu sinh", "false", "teacher"},
+                {"Cập nhật phân quyền tài khoản", "Quản trị viên đã rà soát quyền truy cập các phân hệ.", "Hệ thống", "true", "admin"},
+                {"Nhắc nhở rà soát hồ sơ giảng viên", "Vui lòng cập nhật thông tin lý lịch khoa học kỳ mới.", "Giảng viên", "false", "teacher"},
+                {"Tổng hợp kết quả nghiệm thu quý I", "Báo cáo tổng hợp các đề tài đã nghiệm thu đã sẵn sàng.", "Báo cáo", "true", "admin"},
+                {"Có 2 tài khoản mới đang chờ xét duyệt", "Tài khoản giảng viên GV-007 và sinh viên 23020188 đang chờ Admin phê duyệt.", "Hệ thống", "false", "admin"},
+                {"Đề tài VJU-EM-2025-05 cần phê duyệt", "Đề tài cấp Trường của Khoa Kinh tế & Quản lý vừa được gửi lên chờ duyệt.", "Đề tài", "false", "admin"},
+                {"Cảnh báo công bố thiếu minh chứng", "Có 3 bài báo khoa học đang ở trạng thái Cần bổ sung hồ sơ minh chứng.", "Công bố", "false", "admin"},
+                {"Hội thảo quốc tế sắp hết hạn nộp bài", "Hội thảo VJU-UTokyo Joint Symposium 2026 còn 12 ngày trước hạn chót.", "Hội thảo", "false", "admin"},
+                {"Báo cáo KPI nghiên cứu khoa học học kỳ 2", "Số liệu thống kê công bố và đề tài học kỳ 2 năm 2025–2026 đã được đồng bộ.", "Báo cáo", "true", "admin"}
         };
         List<Notification> existing = notificationRepository.findAll();
-        for (int i = 0; i < specs.length; i++) {
-            String[] s = specs[i];
+        for (String[] s : specs) {
             boolean exists = existing.stream().anyMatch(n -> s[0].equalsIgnoreCase(n.getTitle()));
             if (!exists) {
-                Integer uid = i % 3 == 0 ? teacher.getUserId() : (i % 3 == 1 ? studentUser.getUserId() : admin.getUserId());
+                Integer uid = switch (s[4]) {
+                    case "teacher" -> teacher.getUserId();
+                    case "student" -> studentUser.getUserId();
+                    default -> admin.getUserId();
+                };
                 notificationRepository.save(Notification.builder()
                         .userId(uid)
                         .title(s[0])
