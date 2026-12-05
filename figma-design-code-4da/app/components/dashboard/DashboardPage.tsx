@@ -200,7 +200,7 @@ export function DashboardPage({
         />
 
         <main className="figma-screen-content">
-          <div className="figma-interactive-layer">
+          <div key={currentView} className="figma-interactive-layer">
             {currentView === "accounts" && user.role === "admin" && (
               <AccountsModuleView
                 user={user}

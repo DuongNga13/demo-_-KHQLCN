@@ -41,13 +41,13 @@ function normalizeStatus(value: unknown): AccountRecord["status"] {
   return "inactive";
 }
 
-export function normalizeAccount(rawAccount: unknown): AccountRecord {
+export function normalizeAccount(rawAccount: unknown, index = 0): AccountRecord {
   const raw = asRecord(rawAccount) ?? {};
   const role = normalizeRole(raw.role ?? raw.roleKey ?? raw.roleName ?? raw.effectiveRole);
   const status = normalizeStatus(raw.status);
   return {
     id: text(raw.id, raw.userId, raw.username),
-    stt: text(raw.stt, raw.id, raw.userId),
+    stt: text(raw.stt) || String(index + 1),
     unit: text(raw.unit, raw.department, raw.faculty),
     code: text(raw.code, raw.identifierCode, raw.userCode),
     fullName: text(raw.fullName, raw.name),
@@ -105,9 +105,10 @@ export const accountsApi = {
       `${API_ROUTES.users.list}${qs ? `?${qs}` : ""}`,
     );
     const normalized = unwrapPage<unknown>(page);
+    const offset = params.offset ?? 0;
     return {
       ...normalized,
-      items: normalized.items.map(normalizeAccount),
+      items: normalized.items.map((item, idx) => normalizeAccount(item, offset + idx)),
     };
   },
   create: async (payload: Record<string, unknown>) => {

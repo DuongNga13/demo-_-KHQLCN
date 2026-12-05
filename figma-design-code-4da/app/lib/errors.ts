@@ -42,8 +42,18 @@ const BY_STATUS: Record<number, string> = {
 /** Message mặc định do client tạo khi response không có body JSON. */
 const GENERIC_MESSAGE = /^Request failed \(\d{3}\)$/;
 
+function extractFieldErrors(data: unknown): string | undefined {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return undefined;
+  const msgs = Object.values(data as Record<string, unknown>)
+    .map((v) => (typeof v === "string" ? v.trim() : ""))
+    .filter(Boolean);
+  return msgs.length > 0 ? msgs.join(" ") : undefined;
+}
+
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) {
+    const fieldErrors = extractFieldErrors(error.data);
+    if (fieldErrors) return fieldErrors;
     const byCode = error.code ? MESSAGES[error.code] : undefined;
     if (byCode) return byCode;
     // Ưu tiên thông điệp cụ thể từ response (vd. "Tài khoản đang bị tạm khóa",
